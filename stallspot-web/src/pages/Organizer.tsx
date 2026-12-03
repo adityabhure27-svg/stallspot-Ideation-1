@@ -5,6 +5,7 @@ import { checkImage, must, ok, rpc, slugify, storagePath, toMarker } from '../li
 import { useSession } from '../lib/session'
 import { CATEGORIES } from '../components/Brand'
 import { Cover } from './Discover'
+import { NewPasswordForm } from '../components/Password'
 import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, MODE_HELP, ORG, PAYMENT, REQUEST, SUB, ago, assistCat, label, money, when } from '../lib/labels'
 import { StallPicker, loadStalls } from '../components/StallPicker'
 import { expandCodes } from '../lib/stalls'
@@ -151,7 +152,8 @@ export function OrgEventEditor() {
   return (
     <div className="page">
       <Link to="/organizer/events" className="small">← Events</Link>
-      <div className="row between"><h1>{ev.title}</h1><div className="row"><Badge>{MODE[ev.operating_mode]}</Badge><StatusBadge value={label(EVENT, ev.status)} /></div></div>
+      <div className="row between"><h1>{ev.title}</h1><div className="row"><Badge>{MODE[ev.operating_mode]}</Badge><StatusBadge value={label(EVENT, ev.status)} />
+        <a className="btn" href={`/e/${ev.slug}`} target="_blank" rel="noreferrer">{ev.status === 'draft' ? 'Preview event page' : 'View event page'}</a></div></div>
       <StatusPanel ev={ev} onDone={bump} />
       <CoverForm ev={ev} onDone={bump} />
           <DetailsForm ev={ev} onDone={bump} />
@@ -448,7 +450,7 @@ function LeadCard({ l, ev, p, notes, onDone }: { l: Tables<'vendor_leads'>; ev: 
 export function OrgBookings({ view = 'bookings' }: { view?: 'bookings' | 'payments' }) {
   const oid = useOrg().organizer_id
   const payView = view === 'payments'
-  const [filter, setFilter] = useState<'action' | 'all'>('action')
+  const [filter, setFilter] = useState<'action' | 'waiting' | 'all'>('action')
   const { data, error, loading, reload } = useAsync(async () => {
     const evs = await myEvents(oid)
     const evIds = evs.length ? evs.map(e => e.id) : ['00000000-0000-0000-0000-000000000000']
@@ -472,15 +474,18 @@ export function OrgBookings({ view = 'bookings' }: { view?: 'bookings' | 'paymen
     return ['requested', 'under_review'].includes(r.status) || b?.status === 'payment_submitted'
   }
   const bookOf = (r: Tables<'booking_requests'>) => data.B.find(x => x.request_id === r.id && x.status !== 'cancelled')
+  /** The vendor's move: a stall proposed and not answered, info asked for, or a booking awaiting their payment. */
+  const waiting = (r: Tables<'booking_requests'>) => r.status === 'more_info_required' || data.A.some(x => x.request_id === r.id && x.status === 'proposed') || bookOf(r)?.status === 'awaiting_payment'
+  const waitingCount = data.R.filter(waiting).length
   const list = payView
     ? data.R.filter(r => { const b = bookOf(r); return b && (filter === 'all' || b.status === 'payment_submitted') })
-    : data.R.filter(r => filter === 'all' || needs(r))
+    : data.R.filter(r => filter === 'all' || (filter === 'waiting' ? waiting(r) : needs(r)))
   const evTitle = (id: string) => data.evs.find(e => e.id === id)?.title ?? 'Event'
   return (
     <div className="page">
       <div><h1>{payView ? 'Payments' : 'Bookings'}</h1><p className="muted">{payView ? 'Vendors pay you directly. Check each reference in your own bank or UPI app before you verify it.' : 'Review stall requests, propose stalls and follow each booking through to confirmation.'}</p></div>
-      <Pills label="Show" value={filter} onChange={setFilter} options={payView ? [['action', 'To verify'], ['all', 'All bookings with payments']] : [['action', 'Needs you'], ['all', 'All requests']]} />
-      {list.length === 0 && <Empty title={filter === 'action' ? (payView ? 'No payments waiting for verification.' : 'Nothing needs you right now.') : (payView ? 'No bookings yet.' : 'No booking requests yet.')} />}
+      <Pills label="Show" value={filter} onChange={setFilter} options={payView ? [['action', 'To verify'], ['all', 'All bookings with payments']] : [['action', 'Needs you'], ['waiting', `Waiting for vendor (${waitingCount})`], ['all', 'All requests']]} />
+      {list.length === 0 && <Empty title={filter === 'action' ? (payView ? 'No payments waiting for verification.' : 'Nothing needs you right now.') : filter === 'waiting' ? 'Nothing is waiting on vendors.' : (payView ? 'No bookings yet.' : 'No booking requests yet.')} />}
       {list.map(r => <RequestCard key={r.id} r={r} d={data} onDone={reload} />)}
       {payView && data.P.length > 0 && <Card><h2>Payment evidence log</h2><div className="scroll"><table className="t">
         <thead><tr><th>Booking</th><th>Event</th><th>Reference</th><th>Amount</th><th>Received</th><th>Status</th></tr></thead>
@@ -853,6 +858,7 @@ export function OrgSettings() {
         {data.sub ? <p className="small">{(data.sub.plan_snapshot as { name?: string })?.name} · {data.sub.event_quota} events · {data.sub.ends_at ? `until ${when(data.sub.ends_at)}` : 'no end date'}</p>
           : <p className="small muted">Plans are activated by StallSpot. Contact support to subscribe.</p>}
       </Card>
+      <NewPasswordForm />
       <Card><h2>Payment instructions</h2><p className="small muted">Vendors pay you directly. Set UPI or bank instructions on each event, under the event’s Payments section.</p><Link to="/organizer/events" className="btn" style={{ alignSelf: 'flex-start' }}>Go to events</Link></Card>
     </div>
   )

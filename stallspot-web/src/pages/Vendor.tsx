@@ -4,6 +4,7 @@ import { supabase, type Tables } from '../lib/supabase'
 import { checkImage, idem, maybe, must, ok, rpc, storagePath } from '../lib/api'
 import { useSession } from '../lib/session'
 import { Icon } from '../components/Brand'
+import { NewPasswordForm } from '../components/Password'
 import { ALLOCATION, ASSIST, ASSIST_CATS, BOOKING, LEAD, PAYMENT, REQUEST, ago, assistCat, label, money } from '../lib/labels'
 import { Badge, Button, Card, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
 
@@ -344,6 +345,7 @@ export function VendorProfile() {
         <ErrorNote error={a.error} />
         <Button variant="primary" busy={a.busy === 's'} style={{ alignSelf: 'flex-start' }}>Save</Button>
       </form></Card>
+      <NewPasswordForm />
       <Note>Payment evidence and help-request photos are stored privately. <span className="muted">{PAYMENT.submitted[0]} means you’ve sent it but the organizer hasn’t checked it yet.</span></Note>
     </div>
   )

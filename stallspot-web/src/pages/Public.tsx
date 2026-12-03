@@ -7,6 +7,7 @@ import { MODE, when } from '../lib/labels'
 import { StallPicker } from '../components/StallPicker'
 import { BrandLogo, catOf, Icon } from '../components/Brand'
 import { Cover, Footer, SaveButton } from './Discover'
+import { NewPasswordForm } from '../components/Password'
 import { Badge, Button, Card, ErrorNote, Field, Loading, Note, Pills, useAction, useAsync, useTitle } from '../ui'
 
 export { Home } from './Discover'
@@ -66,6 +67,9 @@ export function EventPage() {
   return (
     <>
       <div className="page">
+        {!['published', 'registration_closed', 'ongoing', 'completed'].includes(ev.status) && (
+          <Note tone="warn"><strong>Preview only.</strong> This event is {ev.status === 'draft' ? 'a draft' : ev.status} and isn’t visible to the public. Only you and your event team can see this page.</Note>
+        )}
         <nav aria-label="Breadcrumb" className="small"><Link to="/explore">Explore</Link> / <Link to={`/explore?category=${cat.key}`}>{cat.label}</Link></nav>
         <div className="ev-hero"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: (ev as { cover_image_path?: string | null }).cover_image_path }} /></div>
         <section className="glass-strong ev-title" style={{ padding: 'clamp(18px, 3vw, 28px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -225,6 +229,12 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
     if (error) throw error
     setSent('We emailed you a sign-in link.')
   })
+  // Same message whether or not the address has an account, so the form can't be used to discover accounts.
+  const forgot = () => a.run('forgot', async () => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/reset-password` })
+    if (error) throw error
+    setSent('If there’s a StallSpot account for that email, we’ve sent a link to set a new password. It works once and expires after an hour.')
+  })
   return (
     <div className="page"><Card strong className="auth">
       <BrandLogo height={38} />
@@ -240,6 +250,8 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
           <ErrorNote error={a.error} />
           <Button variant="primary" busy={a.busy === 'go'}>{mode === 'signup' ? 'Create account' : 'Sign in'}</Button>
           {mode === 'signin' && <Button type="button" variant="ghost" busy={a.busy === 'magic'} disabled={!email} onClick={magic}>Email me a sign-in link instead</Button>}
+          {mode === 'signin' && <Button type="button" variant="ghost" busy={a.busy === 'forgot'} disabled={!email} onClick={forgot}>Forgot password?</Button>}
+          {mode === 'signin' && !email && <p className="caption" style={{ textAlign: 'center' }}>Enter your email above to get a sign-in or reset link.</p>}
         </form>
       )}
       <p className="small">{mode === 'signup' ? <>Already have an account? <Link to={`/signin${carry}`}>Sign in</Link></> : <>New here? <Link to={`/signup${carry}`}>Create an account</Link></>}</p>
@@ -332,5 +344,22 @@ export function Start() {
         </form></Card>
       )}
     </div>
+  )
+}
+
+/** Landing page for the "set a new password" email link. Supabase signs the user in from the link first. */
+export function ResetPassword() {
+  const { session, ready } = useSession()
+  const nav = useNavigate()
+  useTitle('Set a new password')
+  return (
+    <div className="page"><div className="auth stack">
+      <BrandLogo height={38} />
+      <h1>Set a new password</h1>
+      {!ready ? <Loading /> : session
+        ? <NewPasswordForm title="Choose a new password" submitLabel="Save new password" onDone={() => nav('/')} />
+        : <Card><p>This link has expired or was already used.</p><Link className="btn btn-primary" to="/signin" style={{ alignSelf: 'flex-start' }}>Back to sign in</Link>
+            <p className="small muted">On the sign-in page, enter your email and choose “Forgot password?” to get a new link.</p></Card>}
+    </div></div>
   )
 }

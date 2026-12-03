@@ -8,3 +8,4 @@ Disallow: /admin
 Disallow: /signin
 Disallow: /signup
 Disallow: /start
+Disallow: /reset-password

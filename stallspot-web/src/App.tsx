@@ -5,7 +5,7 @@ import { SessionProvider, useSession, type Workspace } from './lib/session'
 import { ago } from './lib/labels'
 import { Button, Loading, ToastProvider } from './ui'
 import { BrandLogo, Icon } from './components/Brand'
-import { AdminLogin, AuthPage, EventPage, Start } from './pages/Public'
+import { AdminLogin, AuthPage, EventPage, ResetPassword, Start } from './pages/Public'
 import { Explore, Home } from './pages/Discover'
 import { useTitle } from './ui'
 
@@ -215,6 +215,7 @@ export default function App() {
             <Route path="/e/:slug" element={<PublicShell><EventPage /></PublicShell>} />
             <Route path="/signin" element={<PublicShell><AuthPage mode="signin" /></PublicShell>} />
             <Route path="/signup" element={<PublicShell><AuthPage mode="signup" /></PublicShell>} />
+            <Route path="/reset-password" element={<PublicShell><ResetPassword /></PublicShell>} />
             <Route path="/start" element={<PublicShell><Start /></PublicShell>} />
             <Route path="/vendor" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity /></WorkspaceShell></Need>} />
             <Route path="/vendor/requests" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="requests" /></WorkspaceShell></Need>} />
