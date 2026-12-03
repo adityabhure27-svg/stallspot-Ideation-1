@@ -1,0 +1,10 @@
+# StallSpot: public discovery pages may be indexed; signed-in workspaces may not.
+User-agent: *
+Allow: /
+Disallow: /vendor
+Disallow: /organizer
+Disallow: /staff
+Disallow: /admin
+Disallow: /signin
+Disallow: /signup
+Disallow: /start

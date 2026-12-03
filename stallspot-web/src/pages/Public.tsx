@@ -1,13 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { idem, maybe, rpc } from '../lib/api'
+import { idem, maybe, rpc, safeNext } from '../lib/api'
 import { useSession } from '../lib/session'
 import { MODE, when } from '../lib/labels'
 import { StallPicker } from '../components/StallPicker'
 import { BrandLogo, catOf, Icon } from '../components/Brand'
 import { Cover, Footer, SaveButton } from './Discover'
-import { Badge, Button, Card, ErrorNote, Field, Loading, Note, Pills, useAction, useAsync } from '../ui'
+import { Badge, Button, Card, ErrorNote, Field, Loading, Note, Pills, useAction, useAsync, useTitle } from '../ui'
 
 export { Home } from './Discover'
 
@@ -36,6 +36,19 @@ export function EventPage() {
   const { session, available } = useSession()
   const { data, error, loading, reload } = useAsync(() => loadEvent(slug, session?.user.id), [slug, session?.user.id])
   const [action, setAction] = useState<Action>(null)
+  const [pref, setPref] = useState('')
+  const nav = useNavigate()
+  const formRef = useRef<HTMLDivElement>(null)
+  const ev0 = data?.ev
+  useTitle(ev0 ? ev0.title : loading ? null : 'Event not found',
+    ev0 ? [when(ev0.starts_at, ev0.ends_at, ev0.timezone), [ev0.venue_name, ev0.city].filter(Boolean).join(', '), ev0.description].filter(Boolean).join(' · ') : null)
+  // Bring the form into view when a vendor starts an action (it lives below the event details).
+  useEffect(() => {
+    if (!action || !formRef.current) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    formRef.current.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    formRef.current.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
+  }, [action])
   if (loading && !data) return <div className="page"><Loading /></div>
   if (error) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   if (!data) return <div className="page"><h1>Event not found</h1><p className="muted">It may have been unpublished or the link is wrong.</p><Link className="btn btn-primary" to="/explore" style={{ alignSelf: 'flex-start' }}>Explore events</Link></div>
@@ -82,14 +95,20 @@ export function EventPage() {
               {cats.length > 0 && <><p className="field-label">Vendor categories</p><div className="row">{cats.map(c => <Badge key={c.id} tone={c.is_open ? 'good' : 'neutral'}>{c.name}{c.is_open ? ' · open' : ' · closed'}</Badge>)}</div></>}
             </Card>
             {ev.rules && <Card><h2>Vendor rules</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.rules}</p></Card>}
-            {ev.operating_mode !== 'lead_generation' && <Card><h2>Stall layout</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value="" onChange={() => setAction('book')} purpose="prefer" /></Card>}
+            {ev.operating_mode !== 'lead_generation' && <Card><h2>Stall layout</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value={pref} purpose="prefer" onChange={id => {
+              const back = `/e/${ev.slug}`
+              if (!session) { nav(`/signin?next=${encodeURIComponent(back)}`); return }
+              if (!isVendor) { nav(`/start?next=${encodeURIComponent(back)}`); return }
+              setPref(id); if (canBook) setAction('book')
+            }} />
+            {!session && <p className="small muted">Sign in as a vendor to pick a stall.</p>}</Card>}
           </div>
           <aside className="side">
             <div className="glass-strong cta-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <span className="eyebrow">For vendors</span>
               <h3>{canBook ? 'Want a stall here?' : 'Interested in selling here?'}</h3>
-              {!session && <><p className="small">Sign in as a vendor to {canBook ? 'request a stall or ' : ''}contact the organizer.</p><Link className="btn btn-primary" to={`/signin?next=/e/${ev.slug}`}>Sign in to continue</Link><Link className="btn" to="/signup">Create a free account</Link></>}
-              {session && !isVendor && <><p className="small">Set up your vendor profile first. It takes a minute.</p><Link className="btn btn-primary" to="/start">Set up vendor profile</Link></>}
+              {!session && <><p className="small">Sign in as a vendor to {canBook ? 'request a stall or ' : ''}contact the organizer.</p><Link className="btn btn-primary" to={`/signin?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Sign in to continue</Link><Link className="btn" to={`/signup?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Create a free account</Link></>}
+              {session && !isVendor && <><p className="small">Set up your vendor profile first. It takes a minute.</p><Link className="btn btn-primary" to={`/start?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Set up vendor profile</Link></>}
               {session && isVendor && (
                 <>
                   {canBook && <Button variant="primary" onClick={() => setAction('book')}>Request a stall</Button>}
@@ -106,8 +125,10 @@ export function EventPage() {
             </div>
           </aside>
         </div>
-        {session && isVendor && action === 'book' && <BookForm eventId={ev.id} cats={cats.filter(c => c.is_open)} onDone={() => setAction(null)} />}
-        {session && isVendor && (action === 'enquiry' || action === 'callback') && <LeadForm eventId={ev.id} type={action} onDone={() => setAction(null)} />}
+        <div ref={formRef} style={{ scrollMarginTop: 90 }}>
+          {session && isVendor && action === 'book' && <BookForm eventId={ev.id} cats={cats.filter(c => c.is_open)} pref={pref} setPref={setPref} onDone={() => setAction(null)} />}
+          {session && isVendor && (action === 'enquiry' || action === 'callback') && <LeadForm eventId={ev.id} type={action} onDone={() => setAction(null)} />}
+        </div>
       </div>
       <Footer />
     </>
@@ -128,7 +149,7 @@ function LeadForm({ eventId, type, onDone }: { eventId: string; type: 'enquiry' 
   return (
     <Card strong>
       <form className="stack" onSubmit={submit}>
-        <div className="row between"><h2>{type === 'callback' ? 'Request a callback' : 'Ask the organizer'}</h2><Button type="button" variant="ghost" onClick={onDone}>Close</Button></div>
+        <div className="row between"><h2 tabIndex={-1}>{type === 'callback' ? 'Request a callback' : 'Ask the organizer'}</h2><Button type="button" variant="ghost" onClick={onDone}>Close</Button></div>
         {type === 'callback' && <Pills label="Best time to call" value={win} onChange={setWin} options={[['Morning 9–12', 'Morning 9–12'], ['Afternoon 12–5', 'Afternoon 12–5'], ['Evening 5–8', 'Evening 5–8']]} />}
         <Field label={type === 'callback' ? 'What would you like to discuss? (optional)' : 'Your question'}>
           <textarea required={type === 'enquiry'} maxLength={2000} value={msg} onChange={e => setMsg(e.target.value)} />
@@ -141,11 +162,10 @@ function LeadForm({ eventId, type, onDone }: { eventId: string; type: 'enquiry' 
   )
 }
 
-function BookForm({ eventId, cats, onDone }: { eventId: string; cats: { id: string; name: string }[]; onDone: () => void }) {
+function BookForm({ eventId, cats, pref, setPref, onDone }: { eventId: string; cats: { id: string; name: string }[]; pref: string; setPref: (id: string) => void; onDone: () => void }) {
   const nav = useNavigate()
   const [key] = useState(idem)
   const [cat, setCat] = useState(cats[0]?.id ?? '')
-  const [pref, setPref] = useState('')
   const [power, setPower] = useState<'yes' | 'no'>('no')
   const [space, setSpace] = useState('')
   const [notes, setNotes] = useState('')
@@ -160,7 +180,7 @@ function BookForm({ eventId, cats, onDone }: { eventId: string; cats: { id: stri
   return (
     <Card strong>
       <form className="stack" onSubmit={submit}>
-        <div className="row between"><h2>Request a stall</h2><Button type="button" variant="ghost" onClick={onDone}>Close</Button></div>
+        <div className="row between"><h2 tabIndex={-1}>Request a stall</h2><Button type="button" variant="ghost" onClick={onDone}>Close</Button></div>
         {cats.length > 0 && <Pills label="Category" value={cat} onChange={setCat} options={cats.map(c => [c.id, c.name] as [string, string])} />}
         <StallPicker eventId={eventId} value={pref} onChange={setPref} purpose="prefer" />
         <Pills label="Do you need electricity?" value={power} onChange={setPower} options={[['yes', 'Yes'], ['no', 'No']]} />
@@ -182,15 +202,17 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
   const [name, setName] = useState('')
   const [sent, setSent] = useState<string | null>(null)
   const a = useAction()
-  const next = params.get('next') || '/'
+  const next = safeNext(params.get('next'))
+  const carry = next !== '/' ? `?next=${encodeURIComponent(next)}` : ''
+  useTitle(mode === 'signup' ? 'Join StallSpot' : 'Sign in')
   const submit = (e: FormEvent) => {
     e.preventDefault()
     a.run('go', async () => {
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${location.origin}/start` } })
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${location.origin}/start${carry}` } })
         if (error) throw error
         if (!data.session) { setSent('Check your email to confirm your account, then sign in.'); return }
-        await refresh(); nav('/start')
+        await refresh(); nav(`/start${carry}`)
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
@@ -220,7 +242,7 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
           {mode === 'signin' && <Button type="button" variant="ghost" busy={a.busy === 'magic'} disabled={!email} onClick={magic}>Email me a sign-in link instead</Button>}
         </form>
       )}
-      <p className="small">{mode === 'signup' ? <>Already have an account? <Link to="/signin">Sign in</Link></> : <>New here? <Link to="/signup">Create an account</Link></>}</p>
+      <p className="small">{mode === 'signup' ? <>Already have an account? <Link to={`/signin${carry}`}>Sign in</Link></> : <>New here? <Link to={`/signup${carry}`}>Create an account</Link></>}</p>
     </Card></div>
   )
 }
@@ -228,6 +250,7 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
 /** Separate, protected admin entry. Admin membership is provisioned server-side only. */
 export function AdminLogin() {
   const nav = useNavigate()
+  useTitle('Admin sign-in')
   const { refresh } = useSession()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -263,14 +286,18 @@ export function AdminLogin() {
 export function Start() {
   const { session, ws, refresh, setCurrent } = useSession()
   const nav = useNavigate()
+  const [params] = useSearchParams()
+  const next = safeNext(params.get('next'))
+  const carry = next !== '/' ? `?next=${encodeURIComponent(next)}` : ''
+  useTitle('Set up your workspace')
   const [tab, setTab] = useState<'vendor' | 'organizer'>('vendor')
   const [v, setV] = useState({ business: '', category: '', city: '', phone: '', desc: '' })
   const [o, setO] = useState({ name: '', city: '', legal: '', phone: '', email: '', gst: '' })
   const a = useAction()
-  if (!session) return <div className="page"><h1>Sign in first</h1><Link className="btn btn-primary" to="/signin?next=/start" style={{ alignSelf: 'flex-start' }}>Sign in</Link></div>
+  if (!session) return <div className="page"><h1>Sign in first</h1><Link className="btn btn-primary" to={`/signin?next=${encodeURIComponent(`/start${carry}`)}`} style={{ alignSelf: 'flex-start' }}>Sign in</Link></div>
   const doVendor = (e: FormEvent) => { e.preventDefault(); a.run('v', async () => {
     await rpc('become_vendor', { p_business_name: v.business, p_category: v.category || undefined, p_city: v.city || undefined, p_contact_phone: v.phone || undefined, p_description: v.desc || undefined })
-    await refresh(); setCurrent('vendor'); nav('/')
+    await refresh(); setCurrent('vendor'); nav(next)
   }, 'Vendor profile ready') }
   const doOrg = (e: FormEvent) => { e.preventDefault(); a.run('o', async () => {
     await rpc('apply_as_organizer', { p_display_name: o.name, p_city: o.city || undefined, p_legal_name: o.legal || undefined, p_contact_phone: o.phone || undefined, p_contact_email: o.email || undefined, p_gst_number: o.gst || undefined })

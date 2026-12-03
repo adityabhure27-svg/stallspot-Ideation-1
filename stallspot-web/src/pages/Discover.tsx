@@ -5,7 +5,7 @@ import { friendlyError, must, ok } from '../lib/api'
 import { useSession } from '../lib/session'
 import { MODE, when } from '../lib/labels'
 import { BrandLogo, CATEGORIES, catOf, CoverArt, HeroArt, Icon } from '../components/Brand'
-import { Button, Empty, ErrorNote, useAsync, useToast } from '../ui'
+import { Button, Empty, ErrorNote, useAsync, useTitle, useToast } from '../ui'
 
 export type DiscoverRow = {
   id: string; slug: string; title: string; city: string | null; venue_name: string | null; starts_at: string; ends_at: string | null; timezone: string
@@ -155,6 +155,7 @@ export function CategoryGrid({ active }: { active?: string }) {
 }
 
 export function Home() {
+  useTitle(null)
   const [city, setCity] = useCity()
   const cityQ = useAsync(cities, [])
   const cityList = (cityQ.data ?? []).map(c => c.city)
@@ -231,6 +232,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const [sp, setSp] = useSearchParams()
   const { session } = useSession()
   const q = sp.get('q') ?? '', city = sp.get('city') ?? '', category = sp.get('category') ?? '', date = sp.get('date') ?? ''
+  useTitle(savedOnly ? 'Saved events' : [category && catOf(category).label, city && `in ${city}`].filter(Boolean).join(' ') || 'Explore events')
   const sort = (sp.get('sort') === 'newest' ? 'newest' : 'soonest') as 'soonest' | 'newest'
   const cityQ = useAsync(cities, [])
   const [rows, setRows] = useState<DiscoverRow[] | null>(null)

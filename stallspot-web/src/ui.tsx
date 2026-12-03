@@ -119,3 +119,14 @@ export function ConfirmButton({ label, confirm, onConfirm, variant = 'danger', b
 export function Wordmark({ size = 28, light = false }: { size?: number; light?: boolean }) {
   return <BrandLogo variant={light ? 'dark' : 'light'} height={Math.round(size * 1.2)} />
 }
+
+const SITE = 'StallSpot'
+const DEFAULT_DESC = 'Discover markets, festivals, pop-ups and experiences around you. Discover. Book. Grow.'
+/** Sets the browser-tab title and meta description for the current page. */
+export function useTitle(title?: string | null, description?: string | null) {
+  useEffect(() => {
+    document.title = title ? `${title} · ${SITE}` : `${SITE} · Explore More, Live More.`
+    const meta = document.querySelector('meta[name="description"]')
+    if (meta) meta.setAttribute('content', description?.trim() ? description.trim().slice(0, 160) : DEFAULT_DESC)
+  }, [title, description])
+}

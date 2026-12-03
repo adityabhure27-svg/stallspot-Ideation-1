@@ -71,3 +71,12 @@ describe('labels', () => {
     expect(when(null)).toBe('Dates to be announced')
   })
 })
+
+import { safeNext } from './api'
+describe('safeNext', () => {
+  it('keeps in-app paths', () => { expect(safeNext('/e/winter-mela')).toBe('/e/winter-mela'); expect(safeNext('%2Fvendor%2Frequests')).toBe('/vendor/requests') })
+  it('rejects other sites and tricks', () => {
+    for (const bad of ['https://evil.com', '//evil.com', '/\\evil.com', '/%5Cevil.com', '%2F%2Fevil.com', '/\tevil', 'javascript:alert(1)', '%E0%A4%A']) expect(safeNext(bad)).toBe('/')
+  })
+  it('uses the fallback when empty', () => { expect(safeNext(null, '/vendor')).toBe('/vendor') })
+})

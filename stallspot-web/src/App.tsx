@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { isConfigured } from './lib/supabase'
 import { SessionProvider, useSession, type Workspace } from './lib/session'
@@ -7,10 +7,23 @@ import { Button, Loading, ToastProvider } from './ui'
 import { BrandLogo, Icon } from './components/Brand'
 import { AdminLogin, AuthPage, EventPage, Start } from './pages/Public'
 import { Explore, Home } from './pages/Discover'
-import { VendorActivity, VendorHelp, VendorProfile } from './pages/Vendor'
-import { OrgAnalytics, OrgBookings, OrgEventEditor, OrgEvents, OrgHelp, OrgLeads, OrgOverview, OrgPayments, OrgSettings, OrgStaff } from './pages/Organizer'
-import { StaffHome } from './pages/Staff'
-import { AdminAudit, AdminOrganizers, AdminOverview, AdminPlans, AdminSettings } from './pages/Admin'
+import { useTitle } from './ui'
+
+/* Workspace portals load on demand, so public visitors only download the public pages. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyNamed<M extends Record<string, any>, K extends keyof M>(load: () => Promise<M>, name: K) {
+  return lazy(() => load().then(m => ({ default: m[name] as ComponentType<any> })))
+}
+const vendorPages = () => import('./pages/Vendor')
+const orgPages = () => import('./pages/Organizer')
+const adminPages = () => import('./pages/Admin')
+const VendorActivity = lazyNamed(vendorPages, 'VendorActivity'), VendorHelp = lazyNamed(vendorPages, 'VendorHelp'), VendorProfile = lazyNamed(vendorPages, 'VendorProfile')
+const OrgOverview = lazyNamed(orgPages, 'OrgOverview'), OrgEvents = lazyNamed(orgPages, 'OrgEvents'), OrgEventEditor = lazyNamed(orgPages, 'OrgEventEditor'), OrgLeads = lazyNamed(orgPages, 'OrgLeads'),
+  OrgBookings = lazyNamed(orgPages, 'OrgBookings'), OrgPayments = lazyNamed(orgPages, 'OrgPayments'), OrgAnalytics = lazyNamed(orgPages, 'OrgAnalytics'), OrgHelp = lazyNamed(orgPages, 'OrgHelp'),
+  OrgStaff = lazyNamed(orgPages, 'OrgStaff'), OrgSettings = lazyNamed(orgPages, 'OrgSettings')
+const StaffHome = lazyNamed(() => import('./pages/Staff'), 'StaffHome')
+const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = lazyNamed(adminPages, 'AdminOrganizers'), AdminPlans = lazyNamed(adminPages, 'AdminPlans'),
+  AdminAudit = lazyNamed(adminPages, 'AdminAudit'), AdminSettings = lazyNamed(adminPages, 'AdminSettings')
 
 type Item = [to: string, label: string, icon: string]
 const NAV: Record<Workspace, Item[]> = {
@@ -104,6 +117,8 @@ function WorkspaceShell({ ws, children }: { ws: Workspace; children: ReactNode }
   const [menu, setMenu] = useState(false)
   useEffect(() => setMenu(false), [loc.pathname])
   const items = NAV[ws]
+  const here = [...items].sort((a, b) => b[0].length - a[0].length).find(([to]) => loc.pathname === to || loc.pathname.startsWith(to + '/'))
+  useTitle(`${here?.[1] ?? WS_LABEL[ws]} · ${WS_LABEL[ws]} workspace`)
   const who = ws === 'organizer' ? info?.organizer?.display_name : ws === 'vendor' ? info?.vendor?.business_name : ws === 'staff' ? info?.staff[0]?.organizer_name : 'StallSpot admin'
   const out = async () => { await signOut(); nav('/') }
   return (
@@ -125,7 +140,7 @@ function WorkspaceShell({ ws, children }: { ws: Workspace; children: ReactNode }
           <span className="hide-sm small muted">{WS_LABEL[ws]} workspace{who ? ` · ${who}` : ''}</span>
           <div className="row"><WorkspaceSwitch /><Bell /></div>
         </header>
-        <main id="main">{children}</main>
+        <main id="main"><Suspense fallback={<div className="page"><Loading /></div>}>{children}</Suspense></main>
       </div>
       <nav className="tabbar" aria-label={`${WS_LABEL[ws]} navigation`}>
         {items.slice(0, 4).map(([to, l, ic]) => <NavLink key={to} to={to} end={isEnd(to)} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={22} />{short(l)}</NavLink>)}

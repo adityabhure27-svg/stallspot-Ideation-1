@@ -75,3 +75,13 @@ export function checkImage(file: File, allowPdf = false): string | null {
   if (file.size > (allowPdf ? 10 : 5) * 1024 * 1024) return `File is too large (max ${allowPdf ? 10 : 5} MB).`
   return null
 }
+
+/** Only allow in-app paths as post-login destinations ("/e/x", "/vendor"), never other sites. */
+export function safeNext(raw: string | null | undefined, fallback = '/'): string {
+  if (!raw) return fallback
+  let v = raw
+  try { v = decodeURIComponent(raw) } catch { return fallback }
+  // must be a single-slash absolute path; no protocol-relative, backslash or control-character tricks
+  if (!v.startsWith('/') || v.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(v)) return fallback
+  return v
+}
