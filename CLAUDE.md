@@ -35,3 +35,9 @@ This is the existing StallSpot product. Never create a new project, repository, 
 
 ## Completion report (after every change)
 What changed · files modified · portals affected · tests/build results · database changes · commit/PR · Vercel status · preview URL · open issues.
+
+## Daily EOD log
+- The owner's progress log is the doc **StallSpot — Daily EOD Log**: https://claude.ai/artifact/4S3waXsrRfumwMq2sBb7re (launch plan: https://claude.ai/artifact/S7a8McJsqZRJ4w2NXmLHNR).
+- At the end of each working day (or when the owner asks for the EOD), add a new entry at the top of its *Daily log* in the fixed 8-part format described in the doc's *Report format* section, and refresh *Where we are*, *Needed from you* and the plan timeline.
+- Facts only: commits from `git log`, build status from Vercel, test results from actual runs that day.
+- Target: all workflows complete and audited, website live on stallspot.in on 23 Dec 2026, phone app in store testing by 31 Dec 2026.
