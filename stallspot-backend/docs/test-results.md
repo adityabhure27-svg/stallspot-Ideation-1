@@ -1,6 +1,6 @@
 # Test results
 
-Run: `./tests/run_all.sh` on PostgreSQL 16.15 with the Supabase shim, 2026-12-01T18:14Z.
+Run: `./tests/run_all.sh` on PostgreSQL 16 with the Supabase shim, 2026-12-03T16:24Z. Files: `test_flows_and_security.sql`, `test_discovery.sql`, `test_cancellation.sql`, `test_concurrency.sh`. Pass counts are cumulative across files.
 
 ```
 ✓ signup trigger creates a profile per user
@@ -88,15 +88,36 @@ Run: `./tests/run_all.sh` on PostgreSQL 16.15 with the Supabase shim, 2026-12-01
 ✓ vendor can mark notifications read
  passed | failed 
      83 |      0
+✓ unknown category is refused by the database (new row for relation "events" violates check constraint "events_category_check")
+✓ anon discovery lists only the 2 public events
+✓ category filter works
+✓ city filter is case-insensitive
+✓ search matches titles
+✓ pagination reports the full total
+✓ feed shows the lowest available stall price
+✓ cities come from real public events
+✓ anon cannot save events (permission denied for table saved_events)
+✓ saved flag shows for the saver
+✓ saved-only view
+✓ cannot save on someone else's behalf (new row violates row-level security policy for table "saved_events")
+✓ cannot save a draft event (new row violates row-level security policy for table "saved_events")
+✓ saves are private to each user
+     97 |      0
+✓ accepted proposal leaves the request approved
+✓ vendor cancelling a booking withdraws the request
+✓ withdrawal carries the vendor's reason
+✓ cancelled booking releases the stall
+✓ vendor can send a fresh request after cancelling
+✓ organizer must give a reason to cancel (SS422: A reason is required)
+✓ organizer cancelling a booking closes the request as rejected
+✓ vendor sees the organizer's reason
+✓ request closure is audited
+✓ vendor is told they can request again
+✓ vendor can request again after an organizer cancellation
+    108 |      0
 concurrency: sessions=10 won=1 rejected_SS409=9 active_allocations_on_B12=1
 ✓ concurrent proposals for one stall: exactly one wins
 ✓ database unique index blocks a duplicate even without the RPC
 ```
 
-## Live smoke test on StallSpot Dev (rolled back)
-
-```
-profiles_by_trigger=4; double_alloc_blocked=SS409; vendor_self_confirm_blocked=42501; booking_status=confirmed; mallory_sees_bookings=0; mallory_sees_evidence=0; anon_sees_smoke_event=1; anon_stall_availability=booked; anon_evidence_denied=42501
-```
-
-After the smoke test the project held 0 users, 0 events and 0 audit rows.
+Real-browser workflow test against StallSpot Dev: `stallspot-web/e2e/booking_flow.py` (10/10 on 2026-12-03).

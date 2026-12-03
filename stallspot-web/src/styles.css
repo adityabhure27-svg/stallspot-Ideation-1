@@ -71,10 +71,6 @@ button, input, select, textarea { font: inherit; color: inherit }
 .nav a { text-decoration: none; padding: 8px 14px; border-radius: var(--r-pill); font-weight: 500; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; color: var(--text-primary) }
 .nav a:hover { background: rgba(16, 23, 42, .05) }
 .nav a.active { background: var(--brand-yellow); font-weight: 600 }
-.dot { width: 8px; height: 8px; border-radius: 4px; background: var(--brand-red) }
-.switch { display: inline-flex; border: 1.5px solid var(--brand-navy); border-radius: var(--r-pill); overflow: hidden; background: #fff }
-.switch button { border: 0; background: transparent; padding: 0 14px; min-height: 36px; font-size: 13px; font-weight: 600; cursor: pointer }
-.switch button.on { background: var(--brand-yellow) }
 .icon-btn { position: relative; background: transparent; border: 0; width: 44px; height: 44px; cursor: pointer; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: inherit }
 .icon-btn:hover { background: rgba(16, 23, 42, .06) }
 .icon-btn .count { position: absolute; top: 4px; right: 4px; background: var(--brand-red); color: #fff; font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: flex; align-items: center; justify-content: center }
@@ -100,7 +96,6 @@ button, input, select, textarea { font: inherit; color: inherit }
   .tabbar { display: flex; position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 30; background: rgba(255, 255, 255, .86); border: 1px solid var(--glass-border); box-shadow: var(--shadow-2); border-radius: 22px; padding: 6px; justify-content: space-around; margin-bottom: env(safe-area-inset-bottom) }
   .tabbar a { flex: 1; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 500; min-height: 52px; justify-content: center; border-radius: 16px; position: relative; color: var(--text-primary) }
   .tabbar a.active { background: var(--brand-yellow); font-weight: 700 }
-  .tabbar .dot { position: absolute; top: 6px; right: calc(50% - 18px) }
   .page { padding-bottom: 120px }
   .split > .side { order: -1 }
 }
@@ -151,8 +146,6 @@ textarea { min-height: 90px; resize: vertical }
 .metric { background: var(--glass-bg-strong); border: 1px solid var(--glass-border); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow-1); text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 4px }
 .metric b { font-family: var(--font-head); font-size: 28px; line-height: 1; font-weight: 800 }
 .metric:hover { box-shadow: var(--shadow-2) }
-.stat { background: rgba(255, 255, 255, .7); border-radius: 14px; padding: 12px 14px }
-.stat b { display: block; font-family: var(--font-head); font-size: 26px; line-height: 1; font-weight: 800 }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 14px } .kv dt { color: var(--text-secondary) } .kv dd { margin: 0 }
 .list-item { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--border-subtle) }
 .list-item:first-child { border-top: 0 }

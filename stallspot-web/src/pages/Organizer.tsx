@@ -193,7 +193,7 @@ function CoverForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void })
   const a = useAction()
   const cover = (ev as { cover_image_path?: string | null }).cover_image_path
   const upload = (file: File) => {
-    const bad = checkImage(file); setErr(bad); if (bad) return
+    const bad = checkImage(file, 'event-media'); setErr(bad); if (bad) return
     a.run('up', async () => {
       const path = storagePath(ev.id, file, 'cover')
       const up = await supabase.storage.from('event-media').upload(path, file, { contentType: file.type, upsert: false })
@@ -337,7 +337,7 @@ function LayoutEditor({ ev, stalls, reloadKey, onDone }: { ev: Tables<'events'>;
   const img = useRef<HTMLImageElement>(null)
   const a = useAction()
   const upload = (file: File) => {
-    const err = checkImage(file, true); setFileErr(err); if (err) return
+    const err = checkImage(file, 'event-layouts'); setFileErr(err); if (err) return
     a.run('up', async () => {
       const path = storagePath(ev.id, file)
       const up = await supabase.storage.from('event-layouts').upload(path, file, { contentType: file.type })

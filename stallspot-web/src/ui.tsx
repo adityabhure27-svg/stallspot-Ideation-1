@@ -1,4 +1,3 @@
-import { BrandLogo } from './components/Brand'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { friendlyError } from './lib/api'
 import type { Tone } from './lib/labels'
@@ -115,10 +114,6 @@ export function ConfirmButton({ label, confirm, onConfirm, variant = 'danger', b
   )
 }
 
-/** Kept for older call sites: renders the original logo artwork, never typed text. */
-export function Wordmark({ size = 28, light = false }: { size?: number; light?: boolean }) {
-  return <BrandLogo variant={light ? 'dark' : 'light'} height={Math.round(size * 1.2)} />
-}
 
 const SITE = 'StallSpot'
 const DEFAULT_DESC = 'Discover markets, festivals, pop-ups and experiences around you. Discover. Book. Grow.'

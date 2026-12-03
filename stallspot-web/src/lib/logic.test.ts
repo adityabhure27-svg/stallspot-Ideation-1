@@ -49,10 +49,13 @@ describe('uploads', () => {
   })
   it('validates type and size', () => {
     const f = (type: string, size: number) => ({ type, size } as File)
-    expect(checkImage(f('image/png', 1000))).toBeNull()
-    expect(checkImage(f('application/pdf', 1000))).toMatch(/JPG/)
-    expect(checkImage(f('application/pdf', 1000), true)).toBeNull()
-    expect(checkImage(f('image/png', 6 * 1024 * 1024))).toMatch(/too large/)
+    expect(checkImage(f('image/png', 1000), 'event-media')).toBeNull()
+    expect(checkImage(f('application/pdf', 1000), 'event-media')).toMatch(/JPG/)
+    expect(checkImage(f('application/pdf', 1000), 'payment-evidence')).toBeNull()
+    expect(checkImage(f('image/png', 6 * 1024 * 1024), 'event-media')).toMatch(/too large/)
+    // payment proofs follow their bucket's 5 MB limit even though PDFs are allowed
+    expect(checkImage(f('application/pdf', 7 * 1024 * 1024), 'payment-evidence')).toMatch(/max 5 MB/)
+    expect(checkImage(f('application/pdf', 7 * 1024 * 1024), 'event-layouts')).toBeNull()
   })
 })
 

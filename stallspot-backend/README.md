@@ -10,7 +10,7 @@ Database, security rules and server-side workflows for the StallSpot MVP, built 
 
 ```
 supabase/migrations/   8 SQL migrations, applied in this order to StallSpot Dev
-types/database.types.ts  TypeScript types generated from the live dev project
+(types)                  generated into stallspot-web/src/lib/database.types.ts (single copy)
 tests/                 local Postgres test suite (flows, RLS isolation, concurrency)
 docs/                  decisions, security review, test results, owner actions
 ```
@@ -65,7 +65,7 @@ Private files are read with signed URLs. MIME types and size limits are enforced
 
 ```ts
 import { createClient } from '@supabase/supabase-js'
-import type { Database } from './types/database.types'
+import type { Database } from '../stallspot-web/src/lib/database.types'
 export const supabase = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,      // https://fyqdyvkrxywhzerdcunx.supabase.co
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!  // publishable key from Dashboard → Project Settings → API

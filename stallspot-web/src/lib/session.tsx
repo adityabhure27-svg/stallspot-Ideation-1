@@ -5,7 +5,7 @@ import { rpc } from './api'
 
 export type Workspace = 'vendor' | 'organizer' | 'staff' | 'admin'
 
-export type Workspaces = {
+type Workspaces = {
   user_id: string | null
   vendor: { status: string; business_name: string | null } | null
   organizer: { organizer_id: string; display_name: string; status: string; membership_status: string } | null

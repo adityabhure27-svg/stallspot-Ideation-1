@@ -10,7 +10,6 @@ import { Cover, Footer, SaveButton } from './Discover'
 import { NewPasswordForm } from '../components/Password'
 import { Badge, Button, Card, ErrorNote, Field, Loading, Note, Pills, useAction, useAsync, useTitle } from '../ui'
 
-export { Home } from './Discover'
 
 async function loadEvent(slug: string, uid?: string) {
   const ev = maybe(await supabase.from('events').select('*').eq('slug', slug).maybeSingle())

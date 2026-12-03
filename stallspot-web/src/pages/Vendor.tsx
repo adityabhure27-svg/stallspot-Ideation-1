@@ -236,7 +236,7 @@ function PaymentForm({ booking, pay, rejected, onDone }: { booking: Tables<'book
         {rejected && <Note tone="bad">Couldn’t verify your last reference: {rejected.review_reason}</Note>}
         <Field label="UPI / UTR / bank reference"><input required minLength={4} maxLength={60} value={ref} onChange={e => setRef(e.target.value)} /></Field>
         <Field label="Screenshot (optional)" error={fileErr} hint="JPG, PNG, WebP or PDF up to 5 MB. Only you and the organizer can see it.">
-          <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => { const f = e.target.files?.[0] ?? null; const err = f ? checkImage(f, true) : null; setFileErr(err); setFile(err ? null : f) }} />
+          <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => { const f = e.target.files?.[0] ?? null; const err = f ? checkImage(f, 'payment-evidence') : null; setFileErr(err); setFile(err ? null : f) }} />
         </Field>
         <ErrorNote error={a.error} />
         <Button variant="primary" busy={a.busy === 'pay'}>Submit payment evidence</Button>
@@ -296,7 +296,7 @@ export function VendorHelp() {
         <Pills label="What do you need?" value={cat} onChange={setCat} options={ASSIST_CATS} />
         <Pills label="Urgency" value={urg} onChange={setUrg} options={[['normal', 'Normal'], ['urgent', 'Urgent']]} />
         <Field label="Describe it"><textarea required minLength={3} maxLength={1000} value={desc} onChange={e => setDesc(e.target.value)} /></Field>
-        <Field label="Photo (optional)" error={fileErr}><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => { const f = e.target.files?.[0] ?? null; const err = f ? checkImage(f) : null; setFileErr(err); setFile(err ? null : f) }} /></Field>
+        <Field label="Photo (optional)" error={fileErr}><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => { const f = e.target.files?.[0] ?? null; const err = f ? checkImage(f, 'assistance-attachments') : null; setFileErr(err); setFile(err ? null : f) }} /></Field>
         <p className="small muted">Goes to this event’s organizer, who may pass it to their event staff. It isn’t live chat: you’ll see status and replies under Event assistance.</p>
         <ErrorNote error={a.error} />
         <Button variant="primary" busy={a.busy === 'go'} style={{ alignSelf: 'flex-start' }}>Send request</Button>

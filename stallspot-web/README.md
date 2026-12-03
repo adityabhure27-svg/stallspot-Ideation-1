@@ -36,12 +36,9 @@ Also try: the homepage search and category cards, *Explore* filters and *Load mo
 
 To try layout markers: as Rohan, open the Mela event → *Layout* → upload any image → pick a stall → tap the map.
 
-## Deploy to Vercel
+## Deployment (already set up)
 
-1. Push this folder to a GitHub repo, then in Vercel choose **Add New → Project → Import** that repo (framework: Vite, detected automatically).
-2. Add environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (same values as `.env`).
-3. Deploy. `vercel.json` already routes every path to the app.
-4. In Supabase → **Authentication → URL Configuration**, set *Site URL* to your Vercel URL and add it (plus `http://localhost:3000`) under *Redirect URLs*.
+The Vercel project `stallspot-webv2` is connected to this GitHub repo. Every push to `develop` builds a preview; `main` is production and only changes through an approved pull request. The repo-root `vercel.json` builds this folder and routes every path to the app. `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set in Vercel for Production and Preview.
 
 ## What's where
 
@@ -60,16 +57,12 @@ src/pages/Admin.tsx        overview, organizer approval + subscriptions, plans, 
 src/components/StallPicker.tsx  layout markers + accessible dropdown fallback
 ```
 
-## How it was checked
-- `npm run typecheck`: passes against types generated from the live StallSpot Dev database.
-- `npm test`: 13 unit tests (error mapping, stall-code ranges, marker maths, upload paths and limits, labels, dates).
-- `npm run build`: passes.
-- Rendered in Chrome at 1280 px and 390 px with no horizontal overflow: 14 screens across public, vendor and organizer views (using sample data, because this build machine can't reach Supabase).
-- Text contrast checked against WCAG AA: every text/background pair is 5:1 or higher, except the large red hero headline at 3.75:1, which meets the 3:1 rule for large text. Animations respect *reduce motion*. Glass panels fall back to solid white where blur isn't supported or reduced transparency is on.
-- Analytics use only live records, one measure per chart in a single colour, with a table view for each chart. No chart library was added.
-- The backend flows behind every button were tested separately: 99 database checks plus a live smoke test (see the backend package).
+## How it's checked (every change)
 
-**Not yet tested:** clicking through the app against the live project from a browser. That's the first thing to do with the walkthrough above. Report anything odd and I'll fix it.
+- `npm run check` = `npm run hygiene` + unit tests + production build.
+- `npm run hygiene` = type check with no unused variables or parameters, **knip** (no unused files, exports or packages), and a dead-CSS check (`scripts/check-css.mjs`).
+- `e2e/booking_flow.py`: the full booking workflow in a real browser against StallSpot Dev.
+- Backend: `stallspot-backend/tests/run_all.sh` (108 database checks plus a 10-session race test).
 
 ## Known gaps
 - **Email for real users:** Supabase's built-in email only delivers to your Supabase team members. Before inviting real vendors, add a custom SMTP provider (Supabase → Authentication → SMTP).

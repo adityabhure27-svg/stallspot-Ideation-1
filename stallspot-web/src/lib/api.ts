@@ -68,11 +68,19 @@ export function storagePath(folder: string, file: { name: string }, sub?: string
   return [folder, sub, `${idem()}.${ext}`].filter(Boolean).join('/')
 }
 
-export const MAX_UPLOAD = 5 * 1024 * 1024
-export function checkImage(file: File, allowPdf = false): string | null {
-  const ok = ['image/jpeg', 'image/png', 'image/webp', ...(allowPdf ? ['application/pdf'] : [])]
-  if (!ok.includes(file.type)) return allowPdf ? 'Use a JPG, PNG, WebP or PDF.' : 'Use a JPG, PNG or WebP image.'
-  if (file.size > (allowPdf ? 10 : 5) * 1024 * 1024) return `File is too large (max ${allowPdf ? 10 : 5} MB).`
+/** Upload rules per storage bucket. Must match file_size_limit / allowed_mime_types in migration 0700. */
+const UPLOADS = {
+  'event-media': { mb: 5, pdf: false },
+  'event-layouts': { mb: 10, pdf: true },
+  'payment-evidence': { mb: 5, pdf: true },
+  'assistance-attachments': { mb: 5, pdf: false },
+} as const
+type Bucket = keyof typeof UPLOADS
+export function checkImage(file: File, bucket: Bucket): string | null {
+  const { mb, pdf } = UPLOADS[bucket]
+  const ok = ['image/jpeg', 'image/png', 'image/webp', ...(pdf ? ['application/pdf'] : [])]
+  if (!ok.includes(file.type)) return pdf ? 'Use a JPG, PNG, WebP or PDF.' : 'Use a JPG, PNG or WebP image.'
+  if (file.size > mb * 1024 * 1024) return `File is too large (max ${mb} MB).`
   return null
 }
 

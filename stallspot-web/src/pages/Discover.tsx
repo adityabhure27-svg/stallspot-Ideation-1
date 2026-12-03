@@ -7,26 +7,26 @@ import { MODE, when } from '../lib/labels'
 import { BrandLogo, CATEGORIES, catOf, CoverArt, HeroArt, Icon } from '../components/Brand'
 import { Button, Empty, ErrorNote, useAsync, useTitle, useToast } from '../ui'
 
-export type DiscoverRow = {
+type DiscoverRow = {
   id: string; slug: string; title: string; city: string | null; venue_name: string | null; starts_at: string; ends_at: string | null; timezone: string
   category: string; operating_mode: keyof typeof MODE; status: string; pricing_display: string | null; cover_image_path: string | null
   organizer_name: string | null; min_price: number | null; published_at: string | null; is_saved: boolean; total_count: number
 }
-export type Query = { q?: string; city?: string; category?: string; from?: string; to?: string; sort?: 'soonest' | 'newest'; saved?: boolean; limit?: number; offset?: number }
+type Query = { q?: string; city?: string; category?: string; from?: string; to?: string; sort?: 'soonest' | 'newest'; saved?: boolean; limit?: number; offset?: number }
 
-export async function discover(p: Query): Promise<DiscoverRow[]> {
+async function discover(p: Query): Promise<DiscoverRow[]> {
   const res = await supabase.rpc('discover_events', {
     p_q: likeText(p.q), p_city: likeText(p.city), p_category: p.category || undefined, p_from: p.from || undefined, p_to: p.to || undefined,
     p_sort: p.sort ?? 'soonest', p_saved_only: p.saved ?? false, p_limit: p.limit ?? 12, p_offset: p.offset ?? 0,
   })
   return must(res) as unknown as DiscoverRow[]
 }
-export async function cities() { return must(await supabase.rpc('public_event_cities')) as { city: string; event_count: number }[] }
+async function cities() { return must(await supabase.rpc('public_event_cities')) as { city: string; event_count: number }[] }
 
-export const coverUrl = (path?: string | null) => (path ? supabase.storage.from('event-media').getPublicUrl(path).data.publicUrl : null)
+const coverUrl = (path?: string | null) => (path ? supabase.storage.from('event-media').getPublicUrl(path).data.publicUrl : null)
 
 /** Date windows in the visitor's local time. */
-export function dateWindow(kind: string, now = new Date()): { from?: string; to?: string } {
+function dateWindow(kind: string, now = new Date()): { from?: string; to?: string } {
   const start = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x }
   const end = (d: Date) => { const x = new Date(d); x.setHours(23, 59, 59, 999); return x }
   if (kind === 'today') return { from: now.toISOString(), to: end(now).toISOString() }
@@ -82,7 +82,7 @@ export function Cover({ row, wide = false }: { row: { id: string; category?: str
   return url ? <img src={url} alt="" loading="lazy" /> : <CoverArt seed={row.id} category={row.category} wide={wide} />
 }
 
-export function EventCard({ e }: { e: DiscoverRow }) {
+function EventCard({ e }: { e: DiscoverRow }) {
   const cat = catOf(e.category)
   const price = e.min_price != null ? `Stalls from ₹${Number(e.min_price).toLocaleString('en-IN')}` : e.pricing_display
   return (
@@ -141,7 +141,7 @@ function SearchBar({ initial, cityList, compact = false }: { initial?: { q?: str
   )
 }
 
-export function CategoryGrid({ active }: { active?: string }) {
+function CategoryGrid({ active }: { active?: string }) {
   const items = [...CATEGORIES.filter(c => c.key !== 'other'), { key: '', label: 'All Events', icon: 'grid', bg: '#10172A', fg: '#FECF03' }]
   return (
     <nav className="cats" aria-label="Browse by category">

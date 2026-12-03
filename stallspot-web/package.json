@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "hygiene": "tsc --noEmit && knip && node scripts/check-css.mjs",
+    "check": "npm run hygiene && vitest run && vite build"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
@@ -20,6 +22,7 @@
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.7.0",
+    "knip": "5.88.1",
     "typescript": "5.6.3",
     "vite": "6.4.6",
     "vitest": "4.1.12"

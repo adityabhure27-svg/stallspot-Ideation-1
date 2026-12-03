@@ -3,7 +3,6 @@ import { rpc } from '../lib/api'
 import { AVAIL, label, money } from '../lib/labels'
 import { ErrorNote, Field, Loading, useAsync } from '../ui'
 
-export type StallRow = Awaited<ReturnType<typeof loadStalls>>['stalls'][number]
 
 export async function loadStalls(eventId: string) {
   const [stalls, layout] = await Promise.all([
