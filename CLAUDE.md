@@ -42,3 +42,17 @@ What changed · files modified · portals affected · tests/build results · hyg
 - At the end of each working day (or when the owner asks for the EOD), add a new entry at the top of its *Daily log* in the fixed 8-part format described in the doc's *Report format* section, and refresh *Where we are*, *Needed from you* and the plan timeline.
 - Facts only: commits from `git log`, build status from Vercel, test results from actual runs that day.
 - Target: all workflows complete and audited, website live on stallspot.in on 23 Dec 2026, phone app in store testing by 31 Dec 2026.
+
+## Start-of-day and end-of-day routine (owner's rule)
+**Start of day** — triggered by "start day", "good morning", "happy evening" or a similar greeting:
+1. Pull `develop`; confirm the latest Vercel preview build is READY (Vercel connector).
+2. Run the full checks: `npm ci && npm run check`, `stallspot-backend/tests/run_all.sh`, and `e2e/booking_flow.py` against StallSpot Dev.
+3. Read the EOD log: yesterday's *Next* and *Needed from you*; note anything the owner has done since.
+4. Reply with a short start-of-day brief: status (on track / at risk), anything broken, what the owner owes, and today's plan.
+
+**End of day** — triggered by "bye bye" (or "bye", "end day", "good night"):
+1. Make sure all work is committed and pushed to `develop` and the preview build is READY.
+2. Run the full checks plus the whole-repo hygiene pass (rule 4a); fix or report what they find.
+3. Write today's EOD entry in the 8-part format (top of *Daily log*); refresh *Where we are*, *Needed from you* and the plan timeline.
+4. Set up tomorrow: the *Next* line names the first task; open questions for the owner are listed.
+5. Reply with a short end-of-day summary and the EOD link.
