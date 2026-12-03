@@ -1,0 +1,37 @@
+# StallSpot — working rules for Claude
+
+This is the existing StallSpot product. Never create a new project, repository, database, Vercel project or deployment unless the owner explicitly asks.
+
+## Infrastructure (use what exists)
+- **GitHub:** `adityabhure27-svg/stallspot-Ideation-1`. `main` = production (protected). Development branch: `develop`. Ordinary changes never go straight to `main`.
+- **Vercel:** the existing project linked to this repo, root directory `stallspot-web`. Pushes to `develop` produce preview deployments; `main` produces production. Never replace the project.
+- **Supabase:** StallSpot Dev (`fyqdyvkrxywhzerdcunx`, Mumbai). Do not touch the live StallSpot project (`xsqpxdpcwfpjjxjlmdzi`) or its data unless the owner explicitly says so.
+- **Secrets:** only `VITE_SUPABASE_URL` and the publishable `VITE_SUPABASE_ANON_KEY` reach the browser, via Vercel env vars / local `.env` (git-ignored). Never commit `.env`. Never put the service-role key in frontend code.
+
+## Layout
+- `stallspot-web/` — Vite + React 18 + TypeScript + supabase-js. Pages in `src/pages/` (Discover, Public, Vendor, Organizer, Staff, Admin), shell in `src/App.tsx`, tokens in `src/styles.css`, brand assets in `public/brand/` (official logo master: `stallspot-logo-master.jpg`).
+- `stallspot-backend/` — versioned migrations in `supabase/migrations/`, SQL tests in `tests/`, docs in `docs/`.
+
+## Workflow for every request
+1. Inspect the existing implementation; list the pages/components that will change and any cross-portal impact **before** editing.
+2. Keep the change to the requested scope. No unrelated redesigns. Don't remove features for convenience.
+3. Make the change on `develop`.
+4. Run checks in the cloud: `cd stallspot-web && npm ci && npm run typecheck && npm test && npm run build`. Backend changes: `stallspot-backend/tests/run_all.sh` against local Postgres. Fix anything you broke.
+5. Commit and push to `develop`; let Vercel deploy the preview.
+6. Report success only after Vercel confirms the deployment.
+7. Don't ask the owner to download files, install packages, open a terminal or upload anything.
+
+## Database rules
+- Preserve existing records. Never reset or recreate the database.
+- Schema changes = new versioned migration file, reviewed and explained before applying; test locally first.
+- Keep RLS and role permissions intact. Ask before anything destructive (drops, data deletes, column type changes).
+
+## Product rules
+- Separate Public, Vendor, Organizer (+ event staff) and Admin experiences. Never merge their permissions or navigation.
+- All portals share the same event, inventory (stalls), lead, booking request, allocation, booking and payment-evidence records.
+- Keep these states distinct: enquiry ≠ stall request ≠ proposed allocation ≠ payment submitted ≠ confirmed booking. Confirmation requires organizer-verified payment.
+- Out of scope unless approved: commissions, platform fees, escrow, payment gateways, auto-allocation, AI layout parsing.
+- Don't change agreed business logic without explaining the impact and getting approval.
+
+## Completion report (after every change)
+What changed · files modified · portals affected · tests/build results · database changes · commit/PR · Vercel status · preview URL · open issues.
