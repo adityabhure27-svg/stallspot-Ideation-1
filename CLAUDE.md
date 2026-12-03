@@ -4,7 +4,7 @@ This is the existing StallSpot product. Never create a new project, repository, 
 
 ## Infrastructure (use what exists)
 - **GitHub:** `adityabhure27-svg/stallspot-Ideation-1`. `main` = production (protected). Development branch: `develop`. Ordinary changes never go straight to `main`.
-- **Vercel:** the existing project linked to this repo, root directory `stallspot-web`. Pushes to `develop` produce preview deployments; `main` produces production. Never replace the project.
+- **Vercel:** project `stallspot-webv2` (team `adhi-designs`), root directory `stallspot-web`. Pushes to `develop` produce preview deployments; `main` produces production. Never replace the project.
 - **Supabase:** StallSpot Dev (`fyqdyvkrxywhzerdcunx`, Mumbai). Do not touch the live StallSpot project (`xsqpxdpcwfpjjxjlmdzi`) or its data unless the owner explicitly says so.
 - **Secrets:** only `VITE_SUPABASE_URL` and the publishable `VITE_SUPABASE_ANON_KEY` reach the browser, via Vercel env vars / local `.env` (git-ignored). Never commit `.env`. Never put the service-role key in frontend code.
 
