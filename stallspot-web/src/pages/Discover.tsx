@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { friendlyError, must, ok } from '../lib/api'
+import { friendlyError, likeText, must, ok } from '../lib/api'
 import { useSession } from '../lib/session'
 import { MODE, when } from '../lib/labels'
 import { BrandLogo, CATEGORIES, catOf, CoverArt, HeroArt, Icon } from '../components/Brand'
@@ -16,7 +16,7 @@ export type Query = { q?: string; city?: string; category?: string; from?: strin
 
 export async function discover(p: Query): Promise<DiscoverRow[]> {
   const res = await supabase.rpc('discover_events', {
-    p_q: p.q || undefined, p_city: p.city || undefined, p_category: p.category || undefined, p_from: p.from || undefined, p_to: p.to || undefined,
+    p_q: likeText(p.q), p_city: likeText(p.city), p_category: p.category || undefined, p_from: p.from || undefined, p_to: p.to || undefined,
     p_sort: p.sort ?? 'soonest', p_saved_only: p.saved ?? false, p_limit: p.limit ?? 12, p_offset: p.offset ?? 0,
   })
   return must(res) as unknown as DiscoverRow[]
@@ -131,7 +131,7 @@ function SearchBar({ initial, cityList, compact = false }: { initial?: { q?: str
   }
   return (
     <form className="searchbar" role="search" onSubmit={go} style={compact ? { boxShadow: 'var(--shadow-1)' } : undefined}>
-      <label className="seg"><span>What</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Markets, festivals, pop-ups" maxLength={80} /></label>
+      <label className="seg"><span>What</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search events" aria-label="Search events by name, city or venue" maxLength={80} /></label>
       <label className="seg"><span>Where</span>
         <select value={city} onChange={e => setCity(e.target.value)}><option value="">Any city</option>{cityList.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
       <label className="seg"><span>When</span>
@@ -280,7 +280,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
         {rows && rows.length === 0 && (savedOnly
           ? <Empty title="No saved events yet.">Tap the heart on any event to keep it here.</Empty>
           : <Empty title="No events match these filters.">Try a different city, date or category.</Empty>)}
-        {rows && rows.length > 0 && <div className="grid">{rows.map(e => <EventCard key={e.id} e={e} />)}</div>}
+        {rows && rows.length > 0 && <section aria-labelledby="results-h"><h2 id="results-h" className="sr-only">{savedOnly ? 'Your saved events' : 'Matching events'}</h2><div className="grid">{rows.map(e => <EventCard key={e.id} e={e} />)}</div></section>}
         {rows && rows.length < total && <Button busy={busy} onClick={() => load(rows.length)} style={{ alignSelf: 'center' }}>Load more events</Button>}
         {savedOnly && <Link to="/explore" className="btn" style={{ alignSelf: 'center' }}>Explore events</Link>}
       </div>
@@ -298,10 +298,10 @@ export function Footer() {
           <p className="script" style={{ fontSize: 20 }}>Explore More, Live More.</p>
           <p className="small" style={{ color: '#C7CEDB' }}>Discover. Book. Grow.</p>
         </div>
-        <div><h4>Discover</h4><ul><li><Link to="/explore">All events</Link></li><li><Link to="/explore?date=weekend">This weekend</Link></li><li><Link to="/explore?sort=newest">Newly announced</Link></li><li><Link to="/saved">Saved events</Link></li></ul></div>
-        <div><h4>Categories</h4><ul>{CATEGORIES.slice(0, 4).map(c => <li key={c.key}><Link to={`/explore?category=${c.key}`}>{c.label}</Link></li>)}</ul></div>
-        <div><h4>Vendors</h4><ul><li><Link to="/signup">Join as a vendor</Link></li><li><Link to="/vendor">Vendor dashboard</Link></li></ul></div>
-        <div><h4>Organizers</h4><ul><li><Link to="/start">List your event</Link></li><li><Link to="/organizer">Organizer workspace</Link></li></ul></div>
+        <div><h2 className="footer-h">Discover</h2><ul><li><Link to="/explore">All events</Link></li><li><Link to="/explore?date=weekend">This weekend</Link></li><li><Link to="/explore?sort=newest">Newly announced</Link></li><li><Link to="/saved">Saved events</Link></li></ul></div>
+        <div><h2 className="footer-h">Categories</h2><ul>{CATEGORIES.slice(0, 4).map(c => <li key={c.key}><Link to={`/explore?category=${c.key}`}>{c.label}</Link></li>)}</ul></div>
+        <div><h2 className="footer-h">Vendors</h2><ul><li><Link to="/signup">Join as a vendor</Link></li><li><Link to="/vendor">Vendor dashboard</Link></li></ul></div>
+        <div><h2 className="footer-h">Organizers</h2><ul><li><Link to="/start">List your event</Link></li><li><Link to="/organizer">Organizer workspace</Link></li></ul></div>
       </div>
       <div style={{ borderTop: '1px solid rgba(255,255,255,.12)' }}><p className="small" style={{ maxWidth: 1200, margin: '0 auto', padding: '14px 20px', color: '#AEB6C7' }}>© {new Date().getFullYear()} StallSpot. Payments are made directly to organizers; StallSpot doesn’t hold or process money.</p></div>
     </footer>

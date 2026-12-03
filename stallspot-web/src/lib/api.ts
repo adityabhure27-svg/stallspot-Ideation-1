@@ -85,3 +85,6 @@ export function safeNext(raw: string | null | undefined, fallback = '/'): string
   if (!v.startsWith('/') || v.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(v)) return fallback
   return v
 }
+
+/** Search text is matched literally: % and _ (wildcards in SQL ILIKE) and \\ are escaped. */
+export const likeText = (v?: string | null) => (v && v.trim() ? v.trim().replace(/[\\%_]/g, m => `\\${m}`) : undefined)

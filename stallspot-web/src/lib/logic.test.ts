@@ -72,11 +72,18 @@ describe('labels', () => {
   })
 })
 
-import { safeNext } from './api'
+import { likeText, safeNext } from './api'
 describe('safeNext', () => {
   it('keeps in-app paths', () => { expect(safeNext('/e/winter-mela')).toBe('/e/winter-mela'); expect(safeNext('%2Fvendor%2Frequests')).toBe('/vendor/requests') })
   it('rejects other sites and tricks', () => {
     for (const bad of ['https://evil.com', '//evil.com', '/\\evil.com', '/%5Cevil.com', '%2F%2Fevil.com', '/\tevil', 'javascript:alert(1)', '%E0%A4%A']) expect(safeNext(bad)).toBe('/')
   })
   it('uses the fallback when empty', () => { expect(safeNext(null, '/vendor')).toBe('/vendor') })
+})
+
+describe('likeText', () => {
+  it('escapes wildcards so search is literal', () => {
+    expect(likeText('50% off')).toBe('50\\% off'); expect(likeText('a_b')).toBe('a\\_b'); expect(likeText('c\\d')).toBe('c\\\\d')
+  })
+  it('trims and drops empty input', () => { expect(likeText('  Mela ')).toBe('Mela'); expect(likeText('   ')).toBeUndefined(); expect(likeText(null)).toBeUndefined() })
 })

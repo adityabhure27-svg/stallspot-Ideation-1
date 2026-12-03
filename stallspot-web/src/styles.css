@@ -197,7 +197,7 @@ textarea { min-height: 90px; resize: vertical }
 .footer a { color: #E7EAF1; text-decoration: none } .footer a:hover { color: var(--brand-yellow) }
 .footer-in { max-width: 1200px; margin: 0 auto; padding: 40px 20px 28px; display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 24px }
 @media (max-width: 860px) { .footer-in { grid-template-columns: 1fr 1fr; padding-bottom: 120px } }
-.footer h4 { color: #fff; font-size: 14px; margin-bottom: 10px } .footer li { list-style: none; margin: 6px 0; font-size: 14px } .footer ul { padding: 0; margin: 0 }
+.footer h4, .footer .footer-h { color: #fff; font-size: 14px; margin-bottom: 10px; font-weight: 700 } .footer li { list-style: none; margin: 6px 0; font-size: 14px } .footer ul { padding: 0; margin: 0 }
 .script { font-family: var(--font-head); font-style: italic; font-weight: 700; color: var(--brand-yellow) }
 
 /* event detail */
@@ -251,3 +251,5 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px } table.t th, 
 }
 .searchbar.searchbar .seg input, .searchbar.searchbar .seg select { border: 0; padding: 2px 0; min-height: 30px; background: transparent; box-shadow: none; font-weight: 600 }
 .searchbar .seg:focus-within { background: var(--brand-yellow-soft) }
+
+.card-title { font-size: 19px; font-weight: 700 }

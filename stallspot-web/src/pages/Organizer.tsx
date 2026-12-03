@@ -698,7 +698,7 @@ function HBars({ title, data, unit = '', max, empty }: { title: string; data: Da
   const top = max ?? Math.max(1, ...data.map(d => d.value))
   return (
     <Card>
-      <h3>{title}</h3>
+      <h2 className="card-title">{title}</h2>
       {data.length === 0 ? <p className="small muted">{empty}</p> : (
         <div className="chart" role="img" aria-label={`${title}: ${data.map(d => `${d.label} ${d.value}${unit}`).join(', ')}`}>
           {data.map(d => (
@@ -721,7 +721,7 @@ function Columns({ title, sub, data }: { title: string; sub: string; data: Datum
   const total = data.reduce((n, d) => n + d.value, 0)
   return (
     <Card>
-      <div><h3>{title}</h3><p className="small muted">{sub}</p></div>
+      <div><h2 className="card-title">{title}</h2><p className="small muted">{sub}</p></div>
       {total === 0 ? <p className="small muted">No vendor activity in this period yet.</p> : (
         <div role="img" aria-label={`${title}: ${data.map(d => `${d.label} ${d.value}`).join(', ')}`}>
           <div className="cols">{data.map(d => (
@@ -745,8 +745,8 @@ export function OrgAnalytics() {
     const [stalls, reqs, allocs, books, leads] = await Promise.all([
       supabase.from('event_stalls').select('id,event_id,base_status').in('event_id', ids),
       supabase.from('booking_requests').select('id,event_id,status,created_at').eq('organizer_id', oid),
-      supabase.from('allocation_proposals').select('id,event_id,status').in('event_id', ids),
-      supabase.from('bookings').select('id,event_id,status,amount_due').eq('organizer_id', oid),
+      supabase.from('allocation_proposals').select('id,event_id,status,request_id').in('event_id', ids),
+      supabase.from('bookings').select('id,event_id,status,amount_due,request_id').eq('organizer_id', oid),
       supabase.from('vendor_leads').select('id,event_id,status,lead_type,created_at').eq('organizer_id', oid),
     ])
     return { evs, S: must(stalls), R: must(reqs), A: must(allocs), B: must(books), L: must(leads) }
@@ -755,7 +755,6 @@ export function OrgAnalytics() {
   if (error || !data) return <div className="page"><h1>Analytics</h1><ErrorNote error={error} onRetry={reload} /></div>
   const f = <T extends { event_id: string }>(xs: T[]) => (evId ? xs.filter(x => x.event_id === evId) : xs)
   const S = f(data.S), R = f(data.R), A = f(data.A), B = f(data.B), L = f(data.L)
-  const live = B.filter(b => b.status !== 'cancelled')
   const confirmed = B.filter(b => b.status === 'confirmed')
   const value = confirmed.reduce((n, b) => n + Number(b.amount_due ?? 0), 0)
   const sellable = S.filter(s => s.base_status !== 'unavailable').length
@@ -764,12 +763,14 @@ export function OrgAnalytics() {
     const conf = data.B.filter(b => b.event_id === e.id && b.status === 'confirmed').length
     return { label: e.title, value: total ? Math.round((conf / total) * 100) : 0, note: `${conf} of ${total} stalls confirmed`, total }
   }).filter(d => d.total > 0)
+  const reqs = (xs: { request_id: string }[]) => new Set(xs.map(x => x.request_id)).size
   const funnel: Datum[] = [
-    { label: 'Stall requests', value: R.length },
-    { label: 'Stalls proposed', value: A.length },
-    { label: 'Proposals accepted', value: live.length + B.filter(b => b.status === 'cancelled').length },
-    { label: 'Payment sent', value: B.filter(b => ['payment_submitted', 'confirmed'].includes(b.status)).length },
-    { label: 'Confirmed (verified)', value: confirmed.length },
+    // Each step counts stall requests (not proposals or bookings), so a request proposed twice counts once.
+    { label: 'Stall requests', value: R.length, note: 'Requests received' },
+    { label: 'Stall proposed', value: reqs(A), note: 'Requests that got at least one stall proposal' },
+    { label: 'Proposal accepted', value: reqs(B), note: 'Requests where the vendor accepted a stall' },
+    { label: 'Payment sent', value: reqs(B.filter(b => ['payment_submitted', 'confirmed'].includes(b.status))), note: 'Vendor sent payment proof' },
+    { label: 'Confirmed (verified)', value: reqs(confirmed), note: 'You verified the payment' },
   ]
   const leadOutcomes: Datum[] = Object.entries(L.reduce<Record<string, number>>((m, l) => ({ ...m, [l.status]: (m[l.status] ?? 0) + 1 }), {}))
     .map(([k, v]) => ({ label: label(LEAD, k)[0], value: v })).sort((x, y) => y.value - x.value)

@@ -266,9 +266,9 @@ export function AdminLogin() {
     })
   }
   return (
-    <div className="admin-gate">
+    <main id="main" className="admin-gate">
       <div className="card">
-        <BrandLogo variant="light" height={40} /><p className="field-label">Admin sign-in</p>
+        <BrandLogo variant="light" height={40} /><h1 style={{ fontSize: 24 }}>Admin sign-in</h1>
         <p className="small muted">Admin accounts are provisioned by StallSpot. There’s no public signup.</p>
         <form className="stack" onSubmit={submit}>
           <Field label="Work email"><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" /></Field>
@@ -278,7 +278,7 @@ export function AdminLogin() {
         </form>
         <Link to="/" className="small">← Back to StallSpot</Link>
       </div>
-    </div>
+    </main>
   )
 }
 
