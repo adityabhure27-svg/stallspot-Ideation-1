@@ -1,0 +1,233 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { isConfigured } from './lib/supabase'
+import { SessionProvider, useSession, type Workspace } from './lib/session'
+import { ago } from './lib/labels'
+import { Button, Loading, ToastProvider } from './ui'
+import { BrandLogo, Icon } from './components/Brand'
+import { AdminLogin, AuthPage, EventPage, Start } from './pages/Public'
+import { Explore, Home } from './pages/Discover'
+import { VendorActivity, VendorHelp, VendorProfile } from './pages/Vendor'
+import { OrgAnalytics, OrgBookings, OrgEventEditor, OrgEvents, OrgHelp, OrgLeads, OrgOverview, OrgPayments, OrgSettings, OrgStaff } from './pages/Organizer'
+import { StaffHome } from './pages/Staff'
+import { AdminAudit, AdminOrganizers, AdminOverview, AdminPlans, AdminSettings } from './pages/Admin'
+
+type Item = [to: string, label: string, icon: string]
+const NAV: Record<Workspace, Item[]> = {
+  vendor: [['/vendor', 'Overview', 'home'], ['/explore', 'Discover', 'search'], ['/vendor/requests', 'My stall requests', 'inbox'], ['/vendor/bookings', 'My bookings', 'ticket'],
+    ['/vendor/payments', 'Payments', 'wallet'], ['/vendor/help', 'Event assistance', 'help'], ['/vendor/profile', 'Profile', 'user']],
+  organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/bookings', 'Bookings', 'ticket'],
+    ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings']],
+  staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
+  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/audit', 'Audit log', 'list'], ['/admin/settings', 'Settings', 'settings']],
+}
+const HOME: Record<Workspace, string> = { vendor: '/vendor', organizer: '/organizer', staff: '/staff', admin: '/admin' }
+const WS_LABEL: Record<Workspace, string> = { vendor: 'Vendor', organizer: 'Organizer', staff: 'Staff', admin: 'Admin' }
+const isEnd = (to: string) => to.split('/').length === 2
+const short = (l: string) => l.replace('My stall requests', 'Requests').replace('My bookings', 'Bookings').replace('Event assistance', 'Help')
+
+function Bell() {
+  const { notifications, unread, markRead } = useSession()
+  const loc = useLocation()
+  const [open, setOpen] = useState(false)
+  useEffect(() => setOpen(false), [loc.pathname])
+  return (
+    <>
+      <button className="icon-btn" aria-label={`Notifications, ${unread} unread`} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <Icon name="bell" size={22} />{unread > 0 && <span className="count">{unread}</span>}
+      </button>
+      {open && (
+        <div className="panel" role="dialog" aria-label="Notifications">
+          <div className="row between"><h3>Notifications</h3>{unread > 0 && <Button variant="ghost" onClick={() => markRead()}>Mark all read</Button>}</div>
+          {notifications.length === 0 && <p className="muted small">Nothing yet.</p>}
+          {notifications.map(n => (
+            <Link key={n.id} to={n.deep_link?.startsWith('/') ? routeFor(n.deep_link) : '/'} className={`notif ${n.read_at ? '' : 'unread'}`} onClick={() => !n.read_at && markRead([n.id])}>
+              <strong className="small">{n.title}</strong>
+              {n.body && <p className="small muted">{n.body}</p>}
+              <p className="small muted">{ago(n.created_at)}</p>
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
+function WorkspaceSwitch() {
+  const { current, available, setCurrent } = useSession()
+  const nav = useNavigate()
+  if (available.length < 2) return current ? <span className="badge badge-neutral">{WS_LABEL[current]}</span> : null
+  return (
+    <select aria-label="Switch workspace" value={current ?? ''} onChange={e => { const w = e.target.value as Workspace; setCurrent(w); nav(HOME[w]) }} style={{ width: 'auto', minHeight: 38, fontWeight: 600 }}>
+      {available.map(w => <option key={w} value={w}>{WS_LABEL[w]}</option>)}
+    </select>
+  )
+}
+
+/** Public pages: glass top bar, discovery-first. */
+function PublicShell({ children }: { children: ReactNode }) {
+  const { session, current, signOut } = useSession()
+  const nav = useNavigate()
+  const links: Item[] = [['/', 'Discover', 'home'], ['/explore', 'Explore', 'search'], ['/saved', 'Saved', 'heart'], ['/start', 'For organizers', 'store']]
+  const mobile: Item[] = [['/', 'Discover', 'home'], ['/explore', 'Explore', 'search'], ['/saved', 'Saved', 'heart'],
+    session && current ? [HOME[current], 'Workspace', 'grid'] : ['/signin', 'Sign in', 'user']]
+  return (
+    <>
+      <a href="#main" className="sr-only">Skip to content</a>
+      <header className="top">
+        <div className="top-in">
+          <Link to="/" className="logo" aria-label="StallSpot home"><BrandLogo height={46} /></Link>
+          <nav className="nav" aria-label="Main">{links.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>{l}</NavLink>)}</nav>
+          <div className="row">
+            {session ? <>
+              <Bell />
+              {current && <Link className="btn btn-dark hide-sm" to={HOME[current]}>My workspace</Link>}
+              <Button variant="ghost" onClick={async () => { await signOut(); nav('/') }}>Sign out</Button>
+            </> : <>
+              <Link className="btn btn-ghost hide-sm" to="/signin">Sign in</Link>
+              <Link className="btn btn-primary" to="/signup">Join StallSpot</Link>
+            </>}
+          </div>
+        </div>
+      </header>
+      <main id="main">{children}</main>
+      <nav className="tabbar" aria-label="Main">{mobile.map(([to, l, ic]) => <NavLink key={to + l} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={22} />{l}</NavLink>)}</nav>
+    </>
+  )
+}
+
+/** Workspace pages: navy sidebar on desktop, glass bottom bar (+ More sheet) on phones. */
+function WorkspaceShell({ ws, children }: { ws: Workspace; children: ReactNode }) {
+  const { signOut, ws: info } = useSession()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const [menu, setMenu] = useState(false)
+  useEffect(() => setMenu(false), [loc.pathname])
+  const items = NAV[ws]
+  const who = ws === 'organizer' ? info?.organizer?.display_name : ws === 'vendor' ? info?.vendor?.business_name : ws === 'staff' ? info?.staff[0]?.organizer_name : 'StallSpot admin'
+  const out = async () => { await signOut(); nav('/') }
+  return (
+    <div className="ws">
+      <a href="#main" className="sr-only">Skip to content</a>
+      <aside className="side-nav" aria-label={`${WS_LABEL[ws]} navigation`}>
+        <Link to="/" className="logo" aria-label="StallSpot home"><BrandLogo variant="dark" height={42} /></Link>
+        <p className="ws-label">{WS_LABEL[ws].toUpperCase()} WORKSPACE</p>
+        {who && <p className="small" style={{ color: '#fff', fontWeight: 600, margin: '0 12px 8px' }}>{who}</p>}
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {items.map(([to, l, ic]) => <NavLink key={to} to={to} end={isEnd(to)} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={20} />{l}</NavLink>)}
+        </nav>
+        <div style={{ flex: 1 }} />
+        <button className="btn btn-ghost" style={{ color: '#E7EAF1', justifyContent: 'flex-start' }} onClick={out}><Icon name="logout" size={20} />Sign out</button>
+      </aside>
+      <div className="ws-main">
+        <header className="ws-top">
+          <Link to="/" className="logo show-sm" aria-label="StallSpot home"><BrandLogo height={38} /></Link>
+          <span className="hide-sm small muted">{WS_LABEL[ws]} workspace{who ? ` · ${who}` : ''}</span>
+          <div className="row"><WorkspaceSwitch /><Bell /></div>
+        </header>
+        <main id="main">{children}</main>
+      </div>
+      <nav className="tabbar" aria-label={`${WS_LABEL[ws]} navigation`}>
+        {items.slice(0, 4).map(([to, l, ic]) => <NavLink key={to} to={to} end={isEnd(to)} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={22} />{short(l)}</NavLink>)}
+        <a href="#more" aria-expanded={menu} onClick={e => { e.preventDefault(); setMenu(m => !m) }}><Icon name="list" size={22} />More</a>
+      </nav>
+      {menu && (
+        <div className="panel" role="dialog" aria-label="More" style={{ position: 'fixed', top: 'auto', bottom: 92, right: 10, left: 10, width: 'auto' }}>
+          <nav className="stack" style={{ gap: 4 }}>
+            {items.slice(4).map(([to, l, ic]) => <Link key={to} to={to} className="btn btn-ghost" style={{ justifyContent: 'flex-start' }}><Icon name={ic} />{l}</Link>)}
+            <button className="btn btn-ghost" style={{ justifyContent: 'flex-start' }} onClick={out}><Icon name="logout" />Sign out</button>
+          </nav>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Notification links point at sections; map them onto this app's routes. */
+function routeFor(link: string) {
+  if (link.startsWith('/organizer/leads')) return '/organizer/leads'
+  if (link.startsWith('/organizer/bookings')) return '/organizer/bookings'
+  if (link.startsWith('/organizer/assistance')) return '/organizer/help'
+  if (link.startsWith('/organizer/subscription') || link === '/organizer') return '/organizer'
+  if (link.startsWith('/staff')) return '/staff'
+  if (link.startsWith('/admin')) return '/admin/organizers'
+  if (link.startsWith('/vendor/assistance') || link.startsWith('/vendor/help')) return '/vendor/help'
+  if (link.startsWith('/vendor')) return '/vendor'
+  return '/'
+}
+
+/** Route guard: the UI check is convenience; the database enforces the real rule. */
+function Need({ ws, children }: { ws: Workspace; children: ReactNode }) {
+  const { ready, session, available, current, setCurrent } = useSession()
+  const loc = useLocation()
+  useEffect(() => { if (available.includes(ws) && current !== ws) setCurrent(ws) }, [ws, available, current, setCurrent])
+  if (!ready) return <div className="page"><Loading /></div>
+  if (!session) return <Navigate to={ws === 'admin' ? '/admin/login' : `/signin?next=${encodeURIComponent(loc.pathname)}`} replace />
+  if (!available.includes(ws)) {
+    return (
+      <PublicShell><div className="page">
+        <h1>No access</h1>
+        <p className="muted">{ws === 'admin' ? 'This area is for StallSpot admins only.' : ws === 'staff' ? 'You haven’t been added as event staff yet.' : `You don’t have a ${WS_LABEL[ws].toLowerCase()} workspace yet.`}</p>
+        {(ws === 'vendor' || ws === 'organizer') && <Link className="btn btn-primary" to="/start" style={{ alignSelf: 'flex-start' }}>Set it up</Link>}
+      </div></PublicShell>
+    )
+  }
+  return <>{children}</>
+}
+
+function Setup() {
+  return (
+    <div className="page" style={{ maxWidth: 640 }}>
+      <BrandLogo height={44} />
+      <h1>Connect to Supabase</h1>
+      <p>Copy <code>.env.example</code> to <code>.env</code> and set <code>VITE_SUPABASE_ANON_KEY</code> to the publishable key from Supabase Dashboard → Project Settings → API Keys. Then restart <code>npm run dev</code>.</p>
+      <p className="muted small">Never use the service-role key in this app.</p>
+    </div>
+  )
+}
+
+export default function App() {
+  if (!isConfigured) return <Setup />
+  return (
+    <ToastProvider>
+      <SessionProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/" element={<PublicShell><Home /></PublicShell>} />
+            <Route path="/explore" element={<PublicShell><Explore /></PublicShell>} />
+            <Route path="/saved" element={<PublicShell><Explore savedOnly /></PublicShell>} />
+            <Route path="/e/:slug" element={<PublicShell><EventPage /></PublicShell>} />
+            <Route path="/signin" element={<PublicShell><AuthPage mode="signin" /></PublicShell>} />
+            <Route path="/signup" element={<PublicShell><AuthPage mode="signup" /></PublicShell>} />
+            <Route path="/start" element={<PublicShell><Start /></PublicShell>} />
+            <Route path="/vendor" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity /></WorkspaceShell></Need>} />
+            <Route path="/vendor/requests" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="requests" /></WorkspaceShell></Need>} />
+            <Route path="/vendor/bookings" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="bookings" /></WorkspaceShell></Need>} />
+            <Route path="/vendor/payments" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="payments" /></WorkspaceShell></Need>} />
+            <Route path="/vendor/help" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="help" /></WorkspaceShell></Need>} />
+            <Route path="/vendor/help/:eventId" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorHelp /></WorkspaceShell></Need>} />
+            <Route path="/vendor/profile" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorProfile /></WorkspaceShell></Need>} />
+            <Route path="/organizer" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgOverview /></WorkspaceShell></Need>} />
+            <Route path="/organizer/events" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgEvents /></WorkspaceShell></Need>} />
+            <Route path="/organizer/events/:id" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgEventEditor /></WorkspaceShell></Need>} />
+            <Route path="/organizer/leads" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgLeads /></WorkspaceShell></Need>} />
+            <Route path="/organizer/bookings" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgBookings /></WorkspaceShell></Need>} />
+            <Route path="/organizer/payments" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgPayments /></WorkspaceShell></Need>} />
+            <Route path="/organizer/analytics" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgAnalytics /></WorkspaceShell></Need>} />
+            <Route path="/organizer/help" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgHelp /></WorkspaceShell></Need>} />
+            <Route path="/organizer/staff" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgStaff /></WorkspaceShell></Need>} />
+            <Route path="/organizer/settings" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgSettings /></WorkspaceShell></Need>} />
+            <Route path="/staff" element={<Need ws="staff"><WorkspaceShell ws="staff"><StaffHome /></WorkspaceShell></Need>} />
+            <Route path="/admin" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOverview /></WorkspaceShell></Need>} />
+            <Route path="/admin/organizers" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOrganizers /></WorkspaceShell></Need>} />
+            <Route path="/admin/plans" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminPlans /></WorkspaceShell></Need>} />
+            <Route path="/admin/audit" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminAudit /></WorkspaceShell></Need>} />
+            <Route path="/admin/settings" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSettings /></WorkspaceShell></Need>} />
+            <Route path="*" element={<PublicShell><div className="page"><h1>Page not found</h1><Link to="/" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>Back to Discover</Link></div></PublicShell>} />
+          </Routes>
+        </BrowserRouter>
+      </SessionProvider>
+    </ToastProvider>
+  )
+}

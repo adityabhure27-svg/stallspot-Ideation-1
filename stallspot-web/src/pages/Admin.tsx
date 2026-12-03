@@ -1,0 +1,163 @@
+import { useState, type FormEvent } from 'react'
+import { supabase, type Tables } from '../lib/supabase'
+import { must, rpc } from '../lib/api'
+import { EVENT, ORG, SUB, ago, label, money, when } from '../lib/labels'
+import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, StatusBadge, useAction, useAsync } from '../ui'
+
+export function AdminOverview() {
+  const { data, error, loading, reload } = useAsync(async () => {
+    const [orgs, evs, subs, books, help, leads] = await Promise.all([
+      supabase.from('organizer_profiles').select('status'), supabase.from('events').select('status'),
+      supabase.from('organizer_subscriptions').select('status'), supabase.from('bookings').select('status'),
+      supabase.from('assistance_requests').select('status'), supabase.from('vendor_leads').select('id', { count: 'exact', head: true }),
+    ])
+    return { orgs: must(orgs), evs: must(evs), subs: must(subs), books: must(books), help: must(help), leads: leads.count ?? 0 }
+  }, [])
+  if (loading && !data) return <div className="page"><Loading /></div>
+  if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
+  const c = (a: { status: string }[], ...s: string[]) => a.filter(x => s.includes(x.status)).length
+  const stats: [number, string][] = [
+    [c(data.orgs, 'approved'), 'Approved organizers'], [c(data.orgs, 'pending'), 'Awaiting approval'], [c(data.subs, 'active'), 'Active subscriptions'],
+    [c(data.evs, 'published', 'registration_closed', 'ongoing'), 'Live listings'], [data.leads, 'Leads (all time)'], [c(data.books, 'confirmed'), 'Confirmed bookings'],
+    [c(data.help, 'new', 'acknowledged', 'assigned', 'in_progress'), 'Open help requests'],
+  ]
+  return (
+    <div className="page">
+      <h1>Platform overview</h1>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>{stats.map(([n, l]) => <div key={l} className="metric"><span className="small muted">{l}</span><b>{n}</b></div>)}</div>
+      <p className="small muted">Live counts from the database.</p>
+      <Note>Admin oversees the platform. Stall allocation and payment verification stay with each organizer.</Note>
+    </div>
+  )
+}
+
+export function AdminOrganizers() {
+  const { data, error, loading, reload } = useAsync(async () => {
+    const [orgs, priv, subs, plans] = await Promise.all([
+      supabase.from('organizer_profiles').select('*').order('created_at', { ascending: false }),
+      supabase.from('organizer_private_details').select('*'),
+      supabase.from('organizer_subscriptions').select('*').order('created_at', { ascending: false }),
+      supabase.from('subscription_plans').select('*').eq('is_active', true).order('name'),
+    ])
+    return { orgs: must(orgs), priv: must(priv), subs: must(subs), plans: must(plans) }
+  }, [])
+  if (loading && !data) return <div className="page"><Loading /></div>
+  if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
+  return (
+    <div className="page">
+      <h1>Organizers</h1>
+      {data.orgs.length === 0 && <Empty title="No organizers yet." />}
+      {data.orgs.map(o => <OrgRow key={o.id} o={o} p={data.priv.find(x => x.organizer_id === o.id)} subs={data.subs.filter(s => s.organizer_id === o.id)} plans={data.plans} onDone={reload} />)}
+    </div>
+  )
+}
+function OrgRow({ o, p, subs, plans, onDone }: { o: Tables<'organizer_profiles'>; p?: Tables<'organizer_private_details'>; subs: Tables<'organizer_subscriptions'>[]; plans: Tables<'subscription_plans'>[]; onDone: () => void }) {
+  const [reason, setReason] = useState('')
+  const [plan, setPlan] = useState('')
+  const [note, setNote] = useState('')
+  const a = useAction()
+  const status = (s: Tables<'organizer_profiles'>['status'], ok: string) => a.run(s, () => rpc('admin_set_organizer_status', { p_organizer: o.id, p_status: s, p_reason: reason || undefined }), ok).then(onDone)
+  const active = subs.find(s => s.status === 'active')
+  return (
+    <Card strong>
+      <div className="row between"><div><h2>{o.display_name}</h2><p className="small muted">{o.city ?? '—'} · applied {ago(o.created_at)}</p></div><StatusBadge value={label(ORG, o.status)} /></div>
+      {p && <dl className="kv"><dt>Legal name</dt><dd>{p.legal_name || '—'}</dd><dt>Phone</dt><dd>{p.contact_phone || '—'}</dd><dt>Email</dt><dd>{p.contact_email || '—'}</dd><dt>GST</dt><dd>{p.gst_number || '—'}</dd>{p.status_reason && <><dt>Last reason</dt><dd>{p.status_reason}</dd></>}</dl>}
+      <div className="row">
+        <input aria-label="Reason" placeholder="Reason (required to reject or suspend)" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: '1 1 220px' }} />
+        {o.status !== 'approved' && <Button variant="primary" busy={a.busy === 'approved'} onClick={() => status('approved', o.status === 'suspended' ? 'Reactivated' : 'Approved')}>{o.status === 'suspended' ? 'Reactivate' : 'Approve'}</Button>}
+        {o.status === 'pending' && <Button variant="danger" busy={a.busy === 'rejected'} onClick={() => status('rejected', 'Rejected')}>Reject</Button>}
+        {o.status === 'approved' && <ConfirmButton label="Suspend" confirm="Suspend this organizer?" busy={a.busy === 'suspended'} onConfirm={() => status('suspended', 'Suspended')} />}
+      </div>
+      <div className="note stack">
+        <div className="row between"><span className="field-label">Subscription</span>{active ? <StatusBadge value={label(SUB, 'active')} /> : <Badge>None active</Badge>}</div>
+        {active && <p className="small">{(active.plan_snapshot as { name?: string }).name} · {active.event_quota} events · until {when(active.ends_at)} · “{active.activation_note}”</p>}
+        <div className="row">
+          <select aria-label="Plan" value={plan} onChange={e => setPlan(e.target.value)} style={{ flex: '1 1 160px' }}><option value="">Choose plan</option>{plans.map(pl => <option key={pl.id} value={pl.id}>{pl.name} · {pl.event_quota} events · {pl.duration_days} days</option>)}</select>
+          <input aria-label="How payment was confirmed" placeholder="How was payment confirmed?" value={note} onChange={e => setNote(e.target.value)} style={{ flex: '2 1 220px' }} />
+          <Button disabled={!plan} busy={a.busy === 'sub'} onClick={() => a.run('sub', () => rpc('admin_activate_subscription', { p_organizer: o.id, p_plan: plan, p_note: note }), 'Subscription activated').then(onDone)}>Activate</Button>
+        </div>
+        <p className="small muted">No payment gateway is connected. Activation is manual and recorded in the audit log.</p>
+      </div>
+      <ErrorNote error={a.error} />
+    </Card>
+  )
+}
+
+export function AdminPlans() {
+  const { data, error, loading, reload } = useAsync(async () => must(await supabase.from('subscription_plans').select('*').order('created_at')), [])
+  if (loading && !data) return <div className="page"><Loading /></div>
+  if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
+  return (
+    <div className="page">
+      <h1>Subscription plans</h1>
+      <Note tone="warn">Plans can’t be published until they have an approved price. Earlier example prices aren’t approved, so set prices only after the owner decides.</Note>
+      <PlanForm onDone={reload} />
+      {data.length === 0 && <Empty title="No plans yet." />}
+      {data.map(p => <PlanForm key={p.id} plan={p} onDone={reload} />)}
+    </div>
+  )
+}
+function PlanForm({ plan, onDone }: { plan?: Tables<'subscription_plans'>; onDone: () => void }) {
+  const [f, setF] = useState({ name: plan?.name ?? '', description: plan?.description ?? '', price: plan?.price_amount?.toString() ?? '', days: plan?.duration_days?.toString() ?? '90', quota: plan?.event_quota?.toString() ?? '3', active: plan?.is_active ?? true })
+  const a = useAction()
+  const save = (e: FormEvent) => { e.preventDefault(); a.run('s', () => rpc('admin_upsert_plan', { p_id: plan?.id ?? (null as unknown as string), p_name: f.name, p_description: f.description, p_price: f.price ? +f.price : (null as unknown as number), p_duration_days: +f.days, p_event_quota: +f.quota, p_is_active: f.active }), 'Plan saved').then(ok => { if (ok) { if (!plan) setF({ ...f, name: '', description: '', price: '' }); onDone() } }) }
+  return (
+    <Card strong={!plan}><form className="stack" onSubmit={save}>
+      <div className="row between"><h2>{plan ? plan.name : 'New plan'}</h2>{plan && <div className="row"><Badge tone={plan.is_published ? 'good' : 'neutral'}>{plan.is_published ? 'Published' : 'Draft'}</Badge><Badge>{money(plan.price_amount)}</Badge></div>}</div>
+      <div className="grid">
+        <Field label="Name"><input required minLength={2} maxLength={60} value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
+        <Field label="Price (₹)" hint="Leave empty until approved"><input type="number" min={0} value={f.price} onChange={e => setF({ ...f, price: e.target.value })} /></Field>
+        <Field label="Duration (days)"><input type="number" min={1} max={1095} required value={f.days} onChange={e => setF({ ...f, days: e.target.value })} /></Field>
+        <Field label="Event limit"><input type="number" min={1} max={1000} required value={f.quota} onChange={e => setF({ ...f, quota: e.target.value })} /></Field>
+      </div>
+      <Field label="Description"><input maxLength={500} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} /></Field>
+      <label className="row small"><input type="checkbox" checked={f.active} onChange={e => setF({ ...f, active: e.target.checked })} /> Active</label>
+      <ErrorNote error={a.error} />
+      <div className="row"><Button variant="primary" busy={a.busy === 's'}>{plan ? 'Save' : 'Create plan'}</Button>
+        {plan && <Button type="button" busy={a.busy === 'p'} onClick={() => a.run('p', () => rpc('admin_publish_plan', { p_id: plan.id, p_publish: !plan.is_published }), plan.is_published ? 'Unpublished' : 'Published').then(onDone)}>{plan.is_published ? 'Unpublish' : 'Publish'}</Button>}</div>
+    </form></Card>
+  )
+}
+
+export function AdminAudit() {
+  const [q, setQ] = useState('')
+  const { data, error, loading, reload } = useAsync(async () => must(await supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(300)), [])
+  if (loading && !data) return <div className="page"><Loading /></div>
+  if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
+  const list = data.filter(l => !q || `${l.action} ${l.entity_type} ${l.reason ?? ''}`.toLowerCase().includes(q.toLowerCase()))
+  return (
+    <div className="page">
+      <div className="row between"><h1>Audit log</h1><Button onClick={reload}>Refresh</Button></div>
+      <Field label="Filter"><input value={q} onChange={e => setQ(e.target.value)} placeholder="e.g. payment, allocation, admin" /></Field>
+      <div className="scroll"><table className="t"><thead><tr><th>When</th><th>Action</th><th>Change</th><th>Actor</th><th>Reason</th></tr></thead><tbody>
+        {list.map(l => <tr key={l.id}><td style={{ whiteSpace: 'nowrap' }}>{ago(l.created_at)}</td><td>{l.action}</td><td>{l.from_state ?? ''}{l.to_state ? ` → ${l.to_state}` : ''}</td><td>{l.actor_role ?? ''}</td><td>{l.reason ?? ''}</td></tr>)}
+      </tbody></table></div>
+      {list.length === 0 && <Empty title="No entries." />}
+      <p className="small muted">Showing the latest {data.length} entries. Status words like {label(EVENT, 'published')[0].toLowerCase()} are recorded as stored.</p>
+    </div>
+  )
+}
+
+export function AdminSettings() {
+  const { data, error, loading, reload } = useAsync(async () => must(await supabase.from('platform_settings').select('*').order('key')), [])
+  const a = useAction()
+  if (loading && !data) return <div className="page"><Loading /></div>
+  if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
+  return (
+    <div className="page">
+      <h1>Platform settings</h1>
+      <ErrorNote error={a.error} />
+      {data.map(s => {
+        const isBool = typeof s.value === 'boolean'
+        return (
+          <Card key={s.key}><div className="row between">
+            <div><strong>{s.key.replace(/_/g, ' ')}</strong><p className="small muted">{s.description}</p></div>
+            {isBool ? <Button busy={a.busy === s.key} onClick={() => a.run(s.key, () => rpc('admin_set_setting', { p_key: s.key, p_value: !s.value }), 'Setting saved').then(reload)}>{s.value ? 'On' : 'Off'}</Button>
+              : <form className="row" onSubmit={e => { e.preventDefault(); const v = Number((e.currentTarget.elements.namedItem('v') as HTMLInputElement).value); a.run(s.key, () => rpc('admin_set_setting', { p_key: s.key, p_value: v }), 'Setting saved').then(reload) }}>
+                  <input name="v" type="number" min={1} defaultValue={String(s.value)} aria-label={s.key} style={{ width: 100 }} /><Button busy={a.busy === s.key}>Save</Button></form>}
+          </div></Card>
+        )
+      })}
+    </div>
+  )
+}

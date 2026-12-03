@@ -1,0 +1,69 @@
+// Human status language. Every status also shows its text; colour is never the only signal.
+export type Tone = 'neutral' | 'info' | 'warn' | 'good' | 'bad' | 'brand'
+
+type Map = Record<string, [label: string, tone: Tone]>
+
+export const LEAD: Map = {
+  new: ['New', 'warn'], contacted: ['Contacted', 'info'], follow_up_required: ['Follow-up required', 'warn'],
+  converted: ['Converted', 'good'], not_proceeding: ['Not proceeding', 'bad'], closed: ['Closed', 'neutral'],
+}
+export const REQUEST: Map = {
+  requested: ['Requested', 'warn'], under_review: ['Under review', 'warn'], more_info_required: ['More info needed', 'info'],
+  approved: ['Stall proposed', 'brand'], rejected: ['Not selected', 'bad'], withdrawn: ['Withdrawn', 'neutral'], expired: ['Expired', 'neutral'],
+}
+export const ALLOCATION: Map = {
+  proposed: ['Proposed', 'brand'], accepted: ['Accepted', 'good'], declined: ['Declined', 'bad'], expired: ['Expired', 'neutral'], cancelled: ['Withdrawn', 'neutral'],
+}
+export const BOOKING: Map = {
+  awaiting_payment: ['Awaiting payment', 'brand'], payment_submitted: ['Verification pending', 'warn'],
+  confirmed: ['Confirmed', 'good'], cancelled: ['Cancelled', 'bad'], expired: ['Expired', 'neutral'],
+}
+export const PAYMENT: Map = {
+  submitted: ['Submitted · not verified', 'warn'], verified: ['Verified', 'good'], rejected: ['Rejected', 'bad'], resubmission_requested: ['Resubmit requested', 'bad'],
+}
+export const ASSIST: Map = {
+  new: ['New', 'bad'], acknowledged: ['Acknowledged', 'warn'], assigned: ['Assigned', 'info'], in_progress: ['In progress', 'info'], resolved: ['Resolved', 'good'], closed: ['Closed', 'neutral'],
+}
+export const EVENT: Map = {
+  draft: ['Draft', 'neutral'], published: ['Published', 'brand'], registration_closed: ['Registration closed', 'warn'],
+  ongoing: ['Live now', 'good'], completed: ['Completed', 'neutral'], cancelled: ['Cancelled', 'bad'], archived: ['Archived', 'neutral'],
+}
+export const ORG: Map = { pending: ['Pending review', 'warn'], approved: ['Approved', 'good'], rejected: ['Rejected', 'bad'], suspended: ['Suspended', 'bad'] }
+export const SUB: Map = { pending_payment: ['Pending payment', 'warn'], active: ['Active', 'good'], expired: ['Expired', 'neutral'], suspended: ['Suspended', 'bad'], cancelled: ['Cancelled', 'neutral'] }
+export const AVAIL: Map = { available: ['Available', 'good'], held: ['Taken', 'neutral'], booked: ['Booked', 'neutral'], unavailable: ['Unavailable', 'neutral'] }
+
+export const MODE: Record<string, string> = { lead_generation: 'Lead generation', website_booking: 'Website booking', combined: 'Combined' }
+export const MODE_HELP: Record<string, string> = {
+  lead_generation: 'Vendors can enquire and request callbacks. You follow up and record outcomes.',
+  website_booking: 'Vendors request a stall; you propose one, they pay you directly, you verify.',
+  combined: 'Enquiries and callbacks alongside online stall booking.',
+}
+export const ASSIST_CATS: [string, string][] = [
+  ['water', 'Water'], ['electricity', 'Electricity / power'], ['stall_setup', 'Stall setup'], ['infrastructure', 'Infrastructure'],
+  ['cleaning', 'Cleaning'], ['security', 'Security'], ['event_rules', 'Event rules'], ['supplies', 'Supplies'], ['other', 'Other'],
+]
+export const assistCat = (k: string) => ASSIST_CATS.find(c => c[0] === k)?.[1] ?? k
+
+export function label(map: Map, key: string | null | undefined): [string, Tone] {
+  return (key && map[key]) || [key ?? '—', 'neutral']
+}
+
+const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+export const money = (n: number | null | undefined) => (n == null ? 'Price on request' : inr.format(n))
+
+export function when(start?: string | null, end?: string | null, tz = 'Asia/Kolkata') {
+  if (!start) return 'Dates to be announced'
+  const d = (s: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-IN', { timeZone: tz, ...o }).format(new Date(s))
+  const a = d(start, { day: 'numeric', month: 'short', year: 'numeric' })
+  if (!end) return a
+  const b = d(end, { day: 'numeric', month: 'short', year: 'numeric' })
+  return a === b ? a : `${d(start, { day: 'numeric', month: 'short' })} – ${b}`
+}
+export const ago = (s: string) => {
+  const m = Math.round((Date.now() - new Date(s).getTime()) / 60000)
+  if (m < 1) return 'just now'
+  if (m < 60) return `${m} min ago`
+  const h = Math.round(m / 60)
+  if (h < 24) return `${h} h ago`
+  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(new Date(s))
+}

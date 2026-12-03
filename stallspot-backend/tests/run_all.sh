@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fresh DB → migrations → helpers → flow/security tests → concurrency test.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PSQL="psql -h /tmp -p 54322 -U postgres -d stallspot_test -v ON_ERROR_STOP=1 -q"
+./tests/reset_local.sh >/dev/null
+$PSQL -f tests/test_helpers.sql
+$PSQL -f tests/test_flows_and_security.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|passed|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
+$PSQL -f tests/test_discovery.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
+./tests/test_concurrency.sh
