@@ -69,7 +69,7 @@ export function EventPage() {
         {!['published', 'registration_closed', 'ongoing', 'completed'].includes(ev.status) && (
           <Note tone="warn"><strong>Preview only.</strong> This event is {ev.status === 'draft' ? 'a draft' : ev.status} and isn’t visible to the public. Only you and your event team can see this page.</Note>
         )}
-        <nav aria-label="Breadcrumb" className="small"><Link to="/explore">Explore</Link> / <Link to={`/explore?category=${cat.key}`}>{cat.label}</Link></nav>
+        <nav aria-label="Breadcrumb" className="small crumbs"><Link to="/explore">Explore</Link> / <Link to={`/explore?category=${cat.key}`}>{cat.label}</Link></nav>
         <div className="ev-hero"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: (ev as { cover_image_path?: string | null }).cover_image_path }} /></div>
         <section className="glass-strong ev-title" style={{ padding: 'clamp(18px, 3vw, 28px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="row"><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="info">{MODE[ev.operating_mode]}</Badge>

@@ -89,7 +89,7 @@ function PublicShell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only">Skip to content</a>
       <header className="top">
         <div className="top-in">
-          <Link to="/" className="logo" aria-label="StallSpot home"><BrandLogo height={46} /></Link>
+          <Link to="/" className="logo" aria-label="StallSpot home"><BrandLogo height={44} /></Link>
           <nav className="nav" aria-label="Main">{links.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>{l}</NavLink>)}</nav>
           <div className="row">
             {session ? <>

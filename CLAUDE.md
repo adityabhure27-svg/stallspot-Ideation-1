@@ -18,6 +18,7 @@ This is the existing StallSpot product. Never create a new project, repository, 
 3. Make the change on `develop`.
 4. Run checks in the cloud: `cd stallspot-web && npm ci && npm run check` (hygiene + tests + build). Backend changes: `stallspot-backend/tests/run_all.sh` against local Postgres. Workflow changes: `python3 stallspot-web/e2e/booking_flow.py <url>` against StallSpot Dev. Fix anything you broke.
 4a. Codebase hygiene on EVERY change, across the whole repo (not just touched files): `npm run hygiene` must pass (no unused code, exports, packages or CSS); also look for duplicate or conflicting files and config, stale docs, and mismatches between app and database rules (limits, statuses, messages). Delete what is clearly unused; report anything uncertain before deleting. List what was removed in the completion report and the EOD entry.
+4b. Visual check on every UI change and every day: `python3 stallspot-web/e2e/visual_audit.py <url>` against StallSpot Dev demo data must report 0 issues. It screenshots every Public, Vendor, Organizer and Admin page at phone (360), tablet (768) and desktop (1280) widths and flags sideways scrolling, overlapping text, text hard to read on glass/gradient backgrounds (WCAG AA), tap targets under 40 px on phones, and content hidden behind the bottom bar. Also look at the screenshots: logo and button sizes consistent, nothing cramped. Demo data (`@demo.stallspot.test`, Dev only) stays realistic so pages are checked full, not empty.
 5. Commit and push to `develop`; let Vercel deploy the preview.
 6. Report success only after Vercel confirms the deployment.
 7. Don't ask the owner to download files, install packages, open a terminal or upload anything.
@@ -46,13 +47,13 @@ What changed · files modified · portals affected · tests/build results · hyg
 ## Start-of-day and end-of-day routine (owner's rule)
 **Start of day** — triggered by "start day", "good morning", "happy evening" or a similar greeting:
 1. Pull `develop`; confirm the latest Vercel preview build is READY (Vercel connector).
-2. Run the full checks: `npm ci && npm run check`, `stallspot-backend/tests/run_all.sh`, and `e2e/booking_flow.py` against StallSpot Dev.
+2. Run the full checks: `npm ci && npm run check`, `stallspot-backend/tests/run_all.sh`, `e2e/booking_flow.py` and `e2e/visual_audit.py` (phone, tablet, desktop) against StallSpot Dev; confirm the demo data is still in place.
 3. Read the EOD log: yesterday's *Next* and *Needed from you*; note anything the owner has done since.
 4. Reply with a short start-of-day brief: status (on track / at risk), anything broken, what the owner owes, and today's plan.
 
 **End of day** — triggered by "bye bye" (or "bye", "end day", "good night"):
 1. Make sure all work is committed and pushed to `develop` and the preview build is READY.
-2. Run the full checks plus the whole-repo hygiene pass (rule 4a); fix or report what they find.
+2. Run the full checks plus the whole-repo hygiene pass (rule 4a) and the visual check on all three sizes (rule 4b); fix or report what they find.
 3. Write today's EOD entry in the 8-part format (top of *Daily log*); refresh *Where we are*, *Needed from you* and the plan timeline.
 4. Set up tomorrow: the *Next* line names the first task; open questions for the owner are listed.
 5. Reply with a short end-of-day summary and the EOD link.

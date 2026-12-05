@@ -178,7 +178,7 @@ export function VendorActivity({ section = 'overview' }: { section?: VendorSecti
       {data.P.length > 0 && <Card><h2>Payment history</h2><div className="scroll"><table className="t">
         <thead><tr><th>Event</th><th>Reference</th><th>Amount</th><th>Sent</th><th>Status</th></tr></thead>
         <tbody>{data.P.map(p => { const b = data.B.find(x => x.id === p.booking_id); const r = data.R.find(x => x.id === b?.request_id); return (
-          <tr key={p.id}><td>{evName(r?.event_id ?? '')}</td><td>{p.reference}</td><td>{money(p.amount_paid)}</td><td>{ago(p.created_at)}</td><td><StatusBadge value={label(PAYMENT, p.status)} /></td></tr>) })}</tbody>
+          <tr key={p.id}><td>{evName(r?.event_id ?? '')}</td><td>{p.reference}</td><td>{money(p.amount_paid ?? b?.amount_due)}</td><td>{ago(p.created_at)}</td><td><StatusBadge value={label(PAYMENT, p.status)} /></td></tr>) })}</tbody>
       </table></div></Card>}
     </div>
   )

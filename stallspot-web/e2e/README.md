@@ -11,3 +11,13 @@ npm run dev                                   # or use a Vercel preview URL you 
 python e2e/booking_flow.py http://localhost:3000
 ```
 Never point it at production.
+
+## Visual audit (phone, tablet, desktop)
+
+`visual_audit.py` signs in as the demo organizer, vendor and admin and visits every page at 360, 768 and 1280 px wide.
+It saves a full-page screenshot of each and fails if it finds sideways scrolling, overlapping text, text below WCAG AA
+contrast (glass layers are blended), phone tap targets under 40 px, or content left under the bottom bar.
+
+```bash
+python e2e/visual_audit.py http://localhost:5173 /tmp/visual-audit   # report.json + screenshots
+```

@@ -180,7 +180,7 @@ function StatusPanel({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
         <Button variant="primary" busy={a.busy === 'pub'} style={{ alignSelf: 'flex-start' }} onClick={() => a.run('pub', () => rpc('publish_event', { p_event: ev.id }), 'Event published').then(onDone)}>Publish event</Button></>}
       <div className="row">{(next[ev.status] ?? []).map(([s, l]) => <Button key={s} busy={a.busy === s} onClick={() => a.run(s, () => rpc('set_event_status', { p_event: ev.id, p_status: s as Tables<'events'>['status'] }), 'Status updated').then(onDone)}>{l}</Button>)}</div>
       {['published', 'registration_closed', 'ongoing'].includes(ev.status) && (
-        <div className="row"><input aria-label="Cancellation reason" placeholder="Reason, if cancelling the event" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: 1 }} />
+        <div className="row"><input aria-label="Cancellation reason" placeholder="Reason, if cancelling the event" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: '1 1 220px' }} />
           <ConfirmButton label="Cancel event" confirm="Notify all booked vendors?" busy={a.busy === 'cx'} onConfirm={() => a.run('cx', () => rpc('set_event_status', { p_event: ev.id, p_status: 'cancelled', p_reason: reason }), 'Event cancelled').then(onDone)} /></div>
       )}
       <ErrorNote error={a.error} />
@@ -490,7 +490,7 @@ export function OrgBookings({ view = 'bookings' }: { view?: 'bookings' | 'paymen
       {payView && data.P.length > 0 && <Card><h2>Payment evidence log</h2><div className="scroll"><table className="t">
         <thead><tr><th>Booking</th><th>Event</th><th>Reference</th><th>Amount</th><th>Received</th><th>Status</th></tr></thead>
         <tbody>{data.P.map(p => { const b = data.B.find(x => x.id === p.booking_id); return (
-          <tr key={p.id}><td>{b?.reference ?? '—'}</td><td>{b ? evTitle(b.event_id) : '—'}</td><td>{p.reference}</td><td>{money(p.amount_paid)}</td><td>{ago(p.created_at)}</td><td><StatusBadge value={label(PAYMENT, p.status)} /></td></tr>) })}</tbody>
+          <tr key={p.id}><td>{b?.reference ?? '—'}</td><td>{b ? evTitle(b.event_id) : '—'}</td><td>{p.reference}</td><td>{money(p.amount_paid ?? b?.amount_due)}</td><td>{ago(p.created_at)}</td><td><StatusBadge value={label(PAYMENT, p.status)} /></td></tr>) })}</tbody>
       </table></div></Card>}
     </div>
   )
@@ -558,14 +558,14 @@ function RequestCard({ r, d, onDone }: { r: Tables<'booking_requests'>; d: Booki
           <p className="small"><strong>Find this reference in your own bank or UPI app first.</strong> A screenshot isn’t proof.</p>
           <div className="row">
             <ConfirmButton variant="primary" label="Verify & confirm booking" confirm="Payment found in your account?" busy={a.busy === 'ok'} onConfirm={() => a.run('ok', () => rpc('review_payment', { p_evidence: pending.id, p_decision: 'verified' }), 'Payment verified. Booking confirmed').then(done)} />
-            <input aria-label="Reason" placeholder="Reason if not found" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: '1 1 180px' }} />
+            <input aria-label="Reason" placeholder="Reason if not found" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: '1 1 220px' }} />
             <Button variant="danger" busy={a.busy === 'no'} onClick={() => a.run('no', () => rpc('review_payment', { p_evidence: pending.id, p_decision: 'resubmission_requested', p_reason: reason }), 'Asked vendor to resubmit').then(done)}>Not found · ask to resubmit</Button>
           </div>
         </div>
       )}
       {book?.status === 'confirmed' && <Note tone="good">Confirmed · {book.reference} · stall {code(book.stall_id)} · verified {book.confirmed_at ? ago(book.confirmed_at) : ''}</Note>}
       {book && ['awaiting_payment', 'payment_submitted', 'confirmed'].includes(book.status) && (
-        <div className="row"><input aria-label="Cancellation reason" placeholder="Reason, if cancelling this booking" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: 1 }} />
+        <div className="row"><input aria-label="Cancellation reason" placeholder="Reason, if cancelling this booking" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: '1 1 220px' }} />
           <ConfirmButton label="Cancel booking" confirm="Cancel and release the stall? No refund is processed automatically." busy={a.busy === 'cb'} onConfirm={() => a.run('cb', () => rpc('cancel_booking', { p_booking: book.id, p_reason: reason }), 'Booking cancelled').then(done)} /></div>
       )}
       {evidence.filter(e => e.status !== 'submitted').map(e => <p key={e.id} className="small muted">Earlier evidence {e.reference}: {label(PAYMENT, e.status)[0]}{e.review_reason ? ` (${e.review_reason})` : ''}</p>)}

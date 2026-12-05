@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 const LOGO_RATIO = 331 / 120
 export function BrandLogo({ variant = 'light', height = 34, className = '' }: { variant?: 'light' | 'dark' | 'original'; height?: number; className?: string }) {
   const width = Math.round(height * LOGO_RATIO)
-  return <img src={`/brand/stallspot-logo-${variant}.png`} alt="StallSpot" width={width} height={height} decoding="async" style={{ height, width, alignSelf: 'flex-start', flex: 'none' }} className={className} />
+  return <img src={`/brand/stallspot-logo-${variant}.png`} alt="StallSpot" width={width} height={height} decoding="async" style={{ ['--logo-h' as string]: `${height}px`, alignSelf: 'flex-start', flex: 'none' }} className={`brand-logo ${className}`.trim()} />
 }
 
 /* ---------- icons: 24px stroke, currentColor ---------- */
@@ -98,7 +98,7 @@ export function HeroArt() {
     { x: 860, c1: '#DE252D', c2: '#FFF7ED', w: 150 }, { x: 1020, c1: '#FF8A65', c2: '#10172A', w: 170 },
   ]
   return (
-    <svg className="hero-art" viewBox="0 0 1200 480" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <svg className="hero-art" viewBox="480 0 720 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <radialGradient id="sun" cx="0.75" cy="0.2" r="0.5"><stop offset="0" stopColor="#FECF03" stopOpacity=".55" /><stop offset="1" stopColor="#FECF03" stopOpacity="0" /></radialGradient>
         <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE2C6" /><stop offset="1" stopColor="#FFC9A8" /></linearGradient>
