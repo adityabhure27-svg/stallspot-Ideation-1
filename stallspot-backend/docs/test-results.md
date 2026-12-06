@@ -1,6 +1,6 @@
 # Test results
 
-Run: `./tests/run_all.sh` on PostgreSQL 16 with the Supabase shim, 2026-12-03T16:24Z. Files: `test_flows_and_security.sql`, `test_discovery.sql`, `test_cancellation.sql`, `test_concurrency.sh`. Pass counts are cumulative across files.
+Run: `./tests/run_all.sh` on PostgreSQL 16 with the Supabase shim, 2026-12-06T07:56Z. Files: `test_flows_and_security.sql`, `test_discovery.sql`, `test_cancellation.sql`, `test_geo.sql`, `test_concurrency.sh`. 129 checks, all passing.
 
 ```
 ✓ signup trigger creates a profile per user
@@ -86,8 +86,6 @@ Run: `./tests/run_all.sh` on PostgreSQL 16 with the Supabase shim, 2026-12-03T16
 ✓ suspended organizer cannot create events (SS403: Your organizer account is not active)
 ✓ users only ever see their own notifications
 ✓ vendor can mark notifications read
- passed | failed 
-     83 |      0
 ✓ unknown category is refused by the database (new row for relation "events" violates check constraint "events_category_check")
 ✓ anon discovery lists only the 2 public events
 ✓ category filter works
@@ -102,7 +100,6 @@ Run: `./tests/run_all.sh` on PostgreSQL 16 with the Supabase shim, 2026-12-03T16
 ✓ cannot save on someone else's behalf (new row violates row-level security policy for table "saved_events")
 ✓ cannot save a draft event (new row violates row-level security policy for table "saved_events")
 ✓ saves are private to each user
-     97 |      0
 ✓ accepted proposal leaves the request approved
 ✓ vendor cancelling a booking withdraws the request
 ✓ withdrawal carries the vendor's reason
@@ -114,10 +111,25 @@ Run: `./tests/run_all.sh` on PostgreSQL 16 with the Supabase shim, 2026-12-03T16
 ✓ request closure is audited
 ✓ vendor is told they can request again
 ✓ vendor can request again after an organizer cancellation
-    108 |      0
-concurrency: sessions=10 won=1 rejected_SS409=9 active_allocations_on_B12=1
+✓ vendor cannot load locations (SS403: Only admins can load location data)
+✓ vendor cannot see unlisted places (SS403: Only admins can see unlisted places)
+✓ admin loads a country (code upper-cased)
+✓ admin loads states
+✓ admin loads cities
+✓ loading again updates in place
+✓ unknown kind is refused (SS422: Unknown location kind)
+✓ loads are audited
+✓ existing records are re-linked after a load
+✓ existing Pune event linked to Pune
+✓ organizer profile city (Nagpur) linked
+✓ named state picks the right Aurangabad
+✓ no state given: the larger Aurangabad
+✓ unlisted town kept as typed, state still linked
+✓ admin sees the unlisted town
+✓ event back on a listed city
+✓ visitors can read the location list
+✓ visitors cannot write locations (permission denied for table geo_cities)
+✓ signed-in users cannot edit locations (permission denied for table geo_cities)
 ✓ concurrent proposals for one stall: exactly one wins
 ✓ database unique index blocks a duplicate even without the RPC
 ```
-
-Real-browser workflow test against StallSpot Dev: `stallspot-web/e2e/booking_flow.py` (10/10 on 2026-12-03).

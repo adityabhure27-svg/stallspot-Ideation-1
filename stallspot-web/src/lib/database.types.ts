@@ -776,6 +776,8 @@ export type Database = {
           created_by: string | null
           description: string | null
           ends_at: string | null
+          geo_city_id: number | null
+          geo_state_id: number | null
           id: string
           operating_mode: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
@@ -810,6 +812,8 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           ends_at?: string | null
+          geo_city_id?: number | null
+          geo_state_id?: number | null
           id?: string
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
@@ -843,6 +847,8 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           ends_at?: string | null
+          geo_city_id?: number | null
+          geo_state_id?: number | null
           id?: string
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id?: string
@@ -873,11 +879,144 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "events_geo_city_id_fkey"
+            columns: ["geo_city_id"]
+            isOneToOne: false
+            referencedRelation: "geo_cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_geo_state_id_fkey"
+            columns: ["geo_state_id"]
+            isOneToOne: false
+            referencedRelation: "geo_states"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "events_organizer_id_fkey"
             columns: ["organizer_id"]
             isOneToOne: false
             referencedRelation: "organizer_profiles"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      geo_cities: {
+        Row: {
+          country_code: string
+          id: number
+          lat: number | null
+          lng: number | null
+          name: string
+          population: number | null
+          state_id: number
+          timezone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          country_code: string
+          id: number
+          lat?: number | null
+          lng?: number | null
+          name: string
+          population?: number | null
+          state_id: number
+          timezone?: string | null
+        }
+        Update: {
+          country_code?: string
+          id?: number
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          population?: number | null
+          state_id?: number
+          timezone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "geo_cities_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "geo_countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "geo_cities_state_id_fkey"
+            columns: ["state_id"]
+            isOneToOne: false
+            referencedRelation: "geo_states"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      geo_countries: {
+        Row: {
+          code: string
+          currency: string | null
+          emoji: string | null
+          name: string
+          phone_code: string | null
+          timezone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          currency?: string | null
+          emoji?: string | null
+          name: string
+          phone_code?: string | null
+          timezone?: string | null
+        }
+        Update: {
+          code?: string
+          currency?: string | null
+          emoji?: string | null
+          name?: string
+          phone_code?: string | null
+          timezone?: string | null
+        }
+        Relationships: []
+      }
+      geo_states: {
+        Row: {
+          code: string | null
+          country_code: string
+          id: number
+          kind: string | null
+          lat: number | null
+          lng: number | null
+          name: string
+          timezone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string | null
+          country_code: string
+          id: number
+          kind?: string | null
+          lat?: number | null
+          lng?: number | null
+          name: string
+          timezone?: string | null
+        }
+        Update: {
+          code?: string | null
+          country_code?: string
+          id?: number
+          kind?: string | null
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          timezone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "geo_states_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "geo_countries"
+            referencedColumns: ["code"]
           },
         ]
       }
@@ -1036,6 +1175,7 @@ export type Database = {
           city: string | null
           created_at: string
           display_name: string
+          geo_city_id: number | null
           id: string
           owner_user_id: string
           reviewed_at: string | null
@@ -1047,6 +1187,7 @@ export type Database = {
           city?: string | null
           created_at?: string
           display_name: string
+          geo_city_id?: number | null
           id?: string
           owner_user_id: string
           reviewed_at?: string | null
@@ -1057,6 +1198,7 @@ export type Database = {
           city?: string | null
           created_at?: string
           display_name?: string
+          geo_city_id?: number | null
           id?: string
           owner_user_id?: string
           reviewed_at?: string | null
@@ -1064,6 +1206,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "organizer_profiles_geo_city_id_fkey"
+            columns: ["geo_city_id"]
+            isOneToOne: false
+            referencedRelation: "geo_cities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "organizer_profiles_owner_user_id_fkey"
             columns: ["owner_user_id"]
@@ -1559,6 +1708,7 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           description: string | null
+          geo_city_id: number | null
           instagram: string | null
           updated_at: string
           user_id: string
@@ -1572,6 +1722,7 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           description?: string | null
+          geo_city_id?: number | null
           instagram?: string | null
           updated_at?: string
           user_id: string
@@ -1584,12 +1735,20 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           description?: string | null
+          geo_city_id?: number | null
           instagram?: string | null
           updated_at?: string
           user_id?: string
           website?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "vendor_profiles_geo_city_id_fkey"
+            columns: ["geo_city_id"]
+            isOneToOne: false
+            referencedRelation: "geo_cities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "vendor_profiles_user_id_fkey"
             columns: ["user_id"]
@@ -1612,10 +1771,15 @@ export type Database = {
         Args: { p_note: string; p_organizer: string; p_plan: string }
         Returns: string
       }
+      admin_load_geo: {
+        Args: { p_kind: string; p_rows: Json }
+        Returns: number
+      }
       admin_publish_plan: {
         Args: { p_id: string; p_publish: boolean }
         Returns: undefined
       }
+      admin_relink_geo: { Args: Record<PropertyKey, never>; Returns: number }
       admin_set_organizer_status: {
         Args: {
           p_organizer: string
@@ -1635,6 +1799,16 @@ export type Database = {
           p_subscription: string
         }
         Returns: undefined
+      }
+      admin_unlisted_places: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          city: string
+          country: string
+          records: number
+          region: string
+          source: string
+        }[]
       }
       admin_upsert_plan: {
         Args: {
