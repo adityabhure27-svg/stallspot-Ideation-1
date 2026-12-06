@@ -91,24 +91,34 @@ export function CoverArt({ seed, category, wide = false }: { seed: string; categ
   )
 }
 
-/** Hero: a stylised market ground (canopies, bunting, string lights). Decorative, no text on it. */
+/** Hero: a stylised market ground (canopies, bunting, string lights). Decorative, no text on it.
+ *  The viewBox frames the four stalls; `meet` keeps them whole at every size, and the bunting, lights
+ *  and ground run far past the frame so wider or taller boxes fill with scene instead of empty space. */
 export function HeroArt() {
   const tents = [
     { x: 520, c1: '#FECF03', c2: '#DE252D', w: 150 }, { x: 680, c1: '#10172A', c2: '#FECF03', w: 170 },
     { x: 860, c1: '#DE252D', c2: '#FFF7ED', w: 150 }, { x: 1020, c1: '#FF8A65', c2: '#10172A', w: 170 },
   ]
+  const spans = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(k => 560 + k * 640) // repeating 640-wide strings
+  const sag = (t: number) => Math.sin(t * Math.PI)
   return (
-    <svg className="hero-art" viewBox="480 0 720 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg className="hero-art" viewBox="440 40 830 440" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs>
-        <radialGradient id="sun" cx="0.75" cy="0.2" r="0.5"><stop offset="0" stopColor="#FECF03" stopOpacity=".55" /><stop offset="1" stopColor="#FECF03" stopOpacity="0" /></radialGradient>
-        <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE2C6" /><stop offset="1" stopColor="#FFC9A8" /></linearGradient>
+        <radialGradient id="sun" cx="900" cy="90" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FECF03" stopOpacity=".55" /><stop offset="1" stopColor="#FECF03" stopOpacity="0" /></radialGradient>
+        <linearGradient id="ground" x1="0" y1="380" x2="0" y2="480" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFE2C6" /><stop offset="1" stopColor="#FFC9A8" /></linearGradient>
       </defs>
-      <rect width="1200" height="480" fill="url(#sun)" />
-      <path d="M560 70 Q 860 150 1200 60" stroke="#10172A" strokeOpacity=".35" fill="none" />
-      {Array.from({ length: 16 }, (_, i) => { const t = i / 15; const x = 560 + t * 640; const y = 70 + Math.sin(t * Math.PI) * 50 - t * 10; return <circle key={i} cx={x} cy={y + 6} r="5" fill={i % 3 === 0 ? '#FECF03' : i % 3 === 1 ? '#FF8A65' : '#fff'} /> })}
-      <path d="M500 120 Q 840 190 1200 110" stroke="#10172A" strokeOpacity=".3" fill="none" />
-      {Array.from({ length: 14 }, (_, i) => { const t = i / 13; const x = 510 + t * 680; const y = 120 + Math.sin(t * Math.PI) * 48 - t * 10; return <path key={i} d={`M${x} ${y}l16 26 16-26Z`} fill={['#DE252D', '#FECF03', '#10172A', '#FF8A65'][i % 4]} /> })}
-      <rect x="0" y="380" width="1200" height="100" fill="url(#ground)" />
+      <rect x="-2400" y="-600" width="6000" height="1080" fill="url(#sun)" />
+      {spans.map(x0 => (
+        <g key={x0}>
+          <path d={`M${x0} -10 Q ${x0 + 320} 60 ${x0 + 640} -10`} stroke="#10172A" strokeOpacity=".25" fill="none" />
+          {Array.from({ length: 9 }, (_, i) => { const t = (i + 0.5) / 9; return <circle key={i} cx={x0 + t * 640} cy={-10 + sag(t) * 35 + 5} r="4.5" fill={i % 3 === 0 ? '#FECF03' : i % 3 === 1 ? '#FF8A65' : '#fff'} /> })}
+          <path d={`M${x0} 70 Q ${x0 + 320} 170 ${x0 + 640} 70`} stroke="#10172A" strokeOpacity=".35" fill="none" />
+          {Array.from({ length: 15 }, (_, i) => { const t = (i + 0.5) / 15; return <circle key={i} cx={x0 + t * 640} cy={70 + sag(t) * 50 + 6} r="5" fill={i % 3 === 0 ? '#FECF03' : i % 3 === 1 ? '#FF8A65' : '#fff'} /> })}
+          <path d={`M${x0 - 40} 120 Q ${x0 + 280} 210 ${x0 + 600} 120`} stroke="#10172A" strokeOpacity=".3" fill="none" />
+          {Array.from({ length: 13 }, (_, i) => { const t = (i + 0.5) / 13; const x = x0 - 40 + t * 640; const y = 120 + sag(t) * 45; return <path key={i} d={`M${x - 16} ${y}l16 26 16-26Z`} fill={['#DE252D', '#FECF03', '#10172A', '#FF8A65'][i % 4]} /> })}
+        </g>
+      ))}
+      <rect x="-2400" y="380" width="6000" height="600" fill="url(#ground)" />
       {tents.map((t, i) => (
         <g key={i} transform={`translate(${t.x} ${232 + (i % 2) * 14})`}>
           <rect x="10" y="60" width={t.w - 20} height="96" fill="#FFF7ED" />

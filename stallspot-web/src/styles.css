@@ -156,9 +156,11 @@ textarea { min-height: 90px; resize: vertical }
 
 /* hero + discovery */
 .hero { position: relative; border-radius: 28px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); background: linear-gradient(120deg, #FFF3C4 0%, #FFE7D6 55%, #FFD9C9 100%) }
-.hero-art { display: block; width: 100%; height: clamp(150px, 32vw, 230px); grid-row: 1 }
+.hero-art { display: block; width: 100%; height: clamp(170px, 36vw, 270px); grid-row: 1 }
+@media (max-width: 1199px) { .hero-art { -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent) } }
+.hero-copy .badge { white-space: normal; line-height: 1.35 }
 .hero-copy { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(20px, 4vw, 48px); padding-top: 4px; justify-content: center; grid-row: 2 }
-@media (min-width: 1100px) { .hero { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); min-height: 440px } .hero-art { grid-column: 2; grid-row: 1; height: 100% } .hero-copy { grid-column: 1; grid-row: 1; padding-top: 48px } .hero .searchbar .seg { flex-basis: 110px } }
+@media (min-width: 1200px) { .hero { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); min-height: 440px } .hero-art { grid-column: 2; grid-row: 1; height: 100%; -webkit-mask-image: linear-gradient(to right, transparent, #000 9%); mask-image: linear-gradient(to right, transparent, #000 9%) } .hero-copy { grid-column: 1; grid-row: 1; padding-top: 48px } .hero .searchbar .seg { flex-basis: 110px } .hero .searchbar .seg:first-child { flex-basis: 150px } }
 .hero h1 { font-size: clamp(36px, 5.4vw, 60px); font-weight: 800; line-height: 1.02; letter-spacing: -.02em }
 .hero h1 em { font-style: normal; color: var(--brand-red) }
 .searchbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: 22px; background: rgba(255, 255, 255, .92); border: 1px solid #fff; box-shadow: var(--shadow-2) }
