@@ -29,6 +29,7 @@ export const EVENT: Map = {
   ongoing: ['Live now', 'good'], completed: ['Completed', 'neutral'], cancelled: ['Cancelled', 'bad'], archived: ['Archived', 'neutral'],
 }
 export const ORG: Map = { pending: ['Pending review', 'warn'], approved: ['Approved', 'good'], rejected: ['Rejected', 'bad'], suspended: ['Suspended', 'bad'] }
+export const PLAN_ORDER: Map = { awaiting_payment: ['Waiting for payment', 'warn'], payment_submitted: ['Payment being checked', 'info'], active: ['Active', 'good'], rejected: ['Payment not verified', 'bad'], cancelled: ['Cancelled', 'neutral'] }
 export const SUB: Map = { pending_payment: ['Pending payment', 'warn'], active: ['Active', 'good'], expired: ['Expired', 'neutral'], suspended: ['Suspended', 'bad'], cancelled: ['Cancelled', 'neutral'] }
 export const AVAIL: Map = { available: ['Available', 'good'], held: ['On hold', 'warn'], booked: ['Booked', 'neutral'], unavailable: ['Not for sale', 'neutral'] }
 
@@ -67,3 +68,6 @@ export const ago = (s: string) => {
   if (h < 24) return `${h} h ago`
   return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(new Date(s))
 }
+
+export const HOST_TYPES: [key: string, label: string][] = [['event_organizer', 'Event organizer'], ['company', 'Company or office (cafeteria, campus)'], ['venue', 'Venue or space'], ['individual', 'Individual host']]
+export const hostLabel = (k?: string | null) => (k === 'company' ? 'Office & cafeteria host' : k === 'venue' ? 'Venue' : k === 'individual' ? 'Individual host' : null)

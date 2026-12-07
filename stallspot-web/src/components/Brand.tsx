@@ -56,6 +56,7 @@ export const CATEGORIES: { key: string; label: string; icon: string; bg: string;
   { key: 'spiritual', label: 'Spiritual', icon: 'lotus', bg: '#FFE6DC', fg: '#8A3417' },
   { key: 'exhibition', label: 'Exhibitions', icon: 'easel', bg: '#DDF0EA', fg: '#1E5A4C' },
   { key: 'lifestyle', label: 'Lifestyle', icon: 'sparkle', bg: '#FFF0D9', fg: '#7A4A00' },
+  { key: 'corporate', label: 'Office & Cafeteria Days', icon: 'store', bg: '#E8F1EE', fg: '#1E5A4C' },
   { key: 'other', label: 'Other', icon: 'grid', bg: '#F3F4F6', fg: '#374151' },
 ]
 export const catOf = (k?: string | null) => CATEGORIES.find(c => c.key === k) ?? CATEGORIES[CATEGORIES.length - 1]

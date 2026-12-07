@@ -56,7 +56,7 @@ select t.put('plan', public.admin_upsert_plan(null, 'Growth', 'Draft plan', null
 select t.throws($$select public.admin_publish_plan(t.get('plan'), true)$$, 'SS422', 'plan without an approved price cannot be published');
 
 select t.login(t.get('rohan'));
-select t.ok((select count(*) from public.subscription_plans) = 0, 'organizers cannot see unpublished plans');
+select t.ok((select count(*) from public.subscription_plans where id = t.get('plan')) = 0 and (select count(*) from public.subscription_plans where not is_published) = 0, 'organizers cannot see unpublished plans');
 -- inventory via RLS-guarded direct writes
 insert into public.event_categories (event_id, name, target_count, max_count) values
   (t.get('mela'), 'Handmade crafts', 1, 2), (t.get('mela'), 'Food & beverages', 4, 6);

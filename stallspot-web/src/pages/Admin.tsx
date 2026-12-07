@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase, type Tables } from '../lib/supabase'
 import { must, rpc } from '../lib/api'
+import { AdminCoupons } from './Plans'
 import { EVENT, ORG, SUB, ago, label, money, when } from '../lib/labels'
 import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, StatusBadge, useAction, useAsync } from '../ui'
 
@@ -64,7 +65,7 @@ function OrgRow({ o, p, subs, plans, onDone }: { o: Tables<'organizer_profiles'>
       {p && <dl className="kv"><dt>Legal name</dt><dd>{p.legal_name || '—'}</dd><dt>Phone</dt><dd>{p.contact_phone || '—'}</dd><dt>Email</dt><dd>{p.contact_email || '—'}</dd><dt>GST</dt><dd>{p.gst_number || '—'}</dd>{p.status_reason && <><dt>Last reason</dt><dd>{p.status_reason}</dd></>}</dl>}
       <div className="row">
         <input aria-label="Reason" placeholder="Reason (required to reject or suspend)" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: '1 1 220px' }} />
-        {o.status !== 'approved' && <Button variant="primary" busy={a.busy === 'approved'} onClick={() => status('approved', o.status === 'suspended' ? 'Reactivated' : 'Approved')}>{o.status === 'suspended' ? 'Reactivate' : 'Approve'}</Button>}
+        {o.status !== 'approved' && <Button variant="dark" busy={a.busy === 'approved'} onClick={() => status('approved', o.status === 'suspended' ? 'Reactivated' : 'Approved')}>{o.status === 'suspended' ? 'Reactivate' : 'Approve'}</Button>}
         {o.status === 'pending' && <Button variant="danger" busy={a.busy === 'rejected'} onClick={() => status('rejected', 'Rejected')}>Reject</Button>}
         {o.status === 'approved' && <ConfirmButton label="Suspend" confirm="Suspend this organizer?" busy={a.busy === 'suspended'} onConfirm={() => status('suspended', 'Suspended')} />}
       </div>
@@ -89,8 +90,10 @@ export function AdminPlans() {
   if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   return (
     <div className="page">
-      <h1>Subscription plans</h1>
-      <Note tone="warn">Plans can’t be published until they have an approved price. Earlier example prices aren’t approved, so set prices only after the owner decides.</Note>
+      <h1>Plans &amp; coupons</h1>
+      <p className="small muted">Organizers buy published plans on their Plans &amp; billing page and pay StallSpot by UPI. A plan needs a price before it can be published.</p>
+      <AdminCoupons plans={data} />
+      <h2>Plans</h2>
       <PlanForm onDone={reload} />
       {data.length === 0 && <Empty title="No plans yet." />}
       {data.map(p => <PlanForm key={p.id} plan={p} onDone={reload} />)}
@@ -113,7 +116,7 @@ function PlanForm({ plan, onDone }: { plan?: Tables<'subscription_plans'>; onDon
       <Field label="Description"><input maxLength={500} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} /></Field>
       <label className="row small"><input type="checkbox" checked={f.active} onChange={e => setF({ ...f, active: e.target.checked })} /> Active</label>
       <ErrorNote error={a.error} />
-      <div className="row"><Button variant="primary" busy={a.busy === 's'}>{plan ? 'Save' : 'Create plan'}</Button>
+      <div className="row"><Button variant={plan ? 'default' : 'primary'} busy={a.busy === 's'}>{plan ? 'Save' : 'Create plan'}</Button>
         {plan && <Button type="button" busy={a.busy === 'p'} onClick={() => a.run('p', () => rpc('admin_publish_plan', { p_id: plan.id, p_publish: !plan.is_published }), plan.is_published ? 'Unpublished' : 'Published').then(onDone)}>{plan.is_published ? 'Unpublish' : 'Publish'}</Button>}</div>
     </form></Card>
   )
@@ -147,7 +150,8 @@ export function AdminSettings() {
     <div className="page">
       <h1>Platform settings</h1>
       <ErrorNote error={a.error} />
-      {data.map(s => {
+      <PlatformPayment value={data.find(s => s.key === 'platform_payment')?.value as PayTo | undefined} onDone={reload} />
+      {data.filter(s => s.key !== 'platform_payment').map(s => {
         const isBool = typeof s.value === 'boolean'
         return (
           <Card key={s.key}><div className="row between">
@@ -159,5 +163,26 @@ export function AdminSettings() {
         )
       })}
     </div>
+  )
+}
+
+type PayTo = { upi_id: string | null; payee_name: string | null; instructions: string | null }
+function PlatformPayment({ value, onDone }: { value?: PayTo; onDone: () => void }) {
+  const [f, setF] = useState({ upi: value?.upi_id ?? '', payee: value?.payee_name ?? 'StallSpot', instructions: value?.instructions ?? '' })
+  const a = useAction()
+  const save = (e: FormEvent) => { e.preventDefault(); a.run('pp', () => rpc('admin_set_setting', { p_key: 'platform_payment', p_value: { upi_id: f.upi.trim() || null, payee_name: f.payee.trim() || 'StallSpot', instructions: f.instructions.trim() || null } }), 'Payment details saved').then(onDone) }
+  return (
+    <Card strong><form className="stack" onSubmit={save}>
+      <h2>Where organizers pay StallSpot</h2>
+      <p className="small muted">Shown on the organizer’s Plans &amp; billing page when they buy a plan.</p>
+      {!value?.upi_id && <Note tone="warn">No UPI ID yet: organizers can’t pay for plans until one is set.</Note>}
+      <div className="grid">
+        <Field label="UPI ID"><input value={f.upi} maxLength={80} pattern="[A-Za-z0-9._\-]{2,}@[A-Za-z0-9.\-]{2,}" onChange={e => setF({ ...f, upi: e.target.value })} placeholder="name@bank" /></Field>
+        <Field label="Payee name"><input value={f.payee} maxLength={80} onChange={e => setF({ ...f, payee: e.target.value })} /></Field>
+      </div>
+      <Field label="Instructions"><textarea rows={2} maxLength={400} value={f.instructions} onChange={e => setF({ ...f, instructions: e.target.value })} /></Field>
+      <ErrorNote error={a.error} />
+      <Button variant="primary" busy={a.busy === 'pp'} style={{ alignSelf: 'flex-start' }}>Save payment details</Button>
+    </form></Card>
   )
 }

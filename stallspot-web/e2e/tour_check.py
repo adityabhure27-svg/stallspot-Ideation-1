@@ -1,6 +1,6 @@
 """First-time walkthroughs, checked for real against StallSpot Dev. Usage: python3 tour_check.py <base_url>
 
-For each walkthrough (home, event page, vendor workspace, organizer workspace, organizer event setup) at phone (390)
+For each walkthrough (home, event page, vendor workspace, organizer workspace, organizer event setup, plans & billing) at phone (390)
 and desktop (1280) widths: it starts on its own for a first-time visitor, every planned step finds its element,
 the card stays fully on screen and never covers the highlighted element, Back/Next/Done work, and it doesn't come
 back once finished. Demo accounts' "seen" list is reset at the end so the team still gets the tours.
@@ -25,8 +25,9 @@ org_tok = api('/auth/v1/token?grant_type=password', {'email': ORG, 'password': P
 ev_id = api('/rest/v1/events?slug=eq.koregaon-park-winter-flea&select=id', token=org_tok)[0]['id']
 
 TOURS = [  # name, who signs in, path, planned steps
-    ('home', None, '/', 5), ('event', None, '/e/koregaon-park-winter-flea', 5),
-    ('vendor', VENDOR, '/vendor', 6), ('organizer', ORG, '/organizer', 6), ('org-event', ORG, f'/organizer/events/{ev_id}', 5),
+    ('home', None, '/', 5), ('event', None, '/e/koregaon-park-winter-flea', 6),
+    ('vendor', VENDOR, '/vendor', 7), ('organizer', ORG, '/organizer', 7), ('org-event', ORG, f'/organizer/events/{ev_id}', 5),
+    ('plans', ORG, '/organizer/plans', 3),
 ]
 WALK = r"""() => { const c = document.querySelector('.tour-card'); if (!c) return null; const s = document.querySelector('.tour-spot');
   const r = c.getBoundingClientRect(), q = s ? s.getBoundingClientRect() : null;

@@ -17,13 +17,12 @@ OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/visual-audit')
 PW = 'Demo-34fesufDb8BWlE'
 SIZES = {'phone': (360, 780), 'tablet': (768, 1024), 'desktop': (1280, 800)}
 PAGES = {
-    'admin': ['/admin', '/admin/organizers', '/admin/plans', '/admin/audit', '/admin/settings'],
     None: ['/', '/explore', '/e/koregaon-park-winter-flea', '/e/viman-nagar-sunday-popup', '/e/pashan-lakeside-organic-market',
            '/saved', '/signin', '/signup', '/admin/login'],
     'candle-craft-co': ['/vendor', '/vendor/requests', '/vendor/bookings', '/vendor/payments', '/vendor/help', '/vendor/profile'],
     'kp-collective': ['/organizer', '/organizer/events', '/organizer/events/#first', '/organizer/leads', '/organizer/bookings',
-                      '/organizer/payments', '/organizer/analytics', '/organizer/help', '/organizer/staff', '/organizer/settings'],
-    'admin': ['/admin', '/admin/organizers', '/admin/plans', '/admin/audit', '/admin/settings'],
+                      '/organizer/payments', '/organizer/plans', '/organizer/analytics', '/organizer/help', '/organizer/staff', '/organizer/settings'],
+    'admin': ['/admin', '/admin/organizers', '/admin/plans', '/admin/payments', '/admin/audit', '/admin/settings'],
 }
 
 PROBE = r"""(isPhone) => {
@@ -64,6 +63,13 @@ PROBE = r"""(isPhone) => {
     if (cr < (big ? 3 : 4.5) && !el.closest('button:disabled,[disabled]')) out.push(['contrast', `${cr.toFixed(2)}:1 ${name(el)}${img ? ' (on gradient)' : ''}`]); }
   if (isPhone) for (const el of all.filter(e => e.matches('button, input:not([type=checkbox]):not([type=radio]), select, textarea, a.btn, [role=button], nav a, .tab, a[class*=btn]')).filter(e => !hidden(e))) {
     const r = el.getBoundingClientRect(); if (r.height < 40 || r.width < 40) out.push(['tap', `${Math.round(r.width)}×${Math.round(r.height)} ${name(el)}`]); }
+  // button hierarchy: at most one yellow (primary) button on any phone screen (see BUTTONS in styles.css)
+  if (isPhone) { const shown = e => { for (let p = e; p; p = p.parentElement) if (+getComputedStyle(p).opacity < 0.05) return false; return true };
+    const prim = all.filter(e => e.matches('.btn-primary') && vis(e) && shown(e) && !e.closest('.tour-card'));
+    const fixedN = prim.filter(pinned).length, ys = prim.filter(e => !pinned(e)).map(e => e.getBoundingClientRect().top + scrollY);
+    const docH = document.scrollingElement.scrollHeight; let worst = 0;
+    for (let y = 0; y < docH; y += 80) worst = Math.max(worst, fixedN + ys.filter(v => v >= y && v < y + innerHeight - 160).length);
+    if (worst > 1) out.push(['buttons', `${worst} yellow buttons on one screen: ${prim.map(e => e.textContent.trim().slice(0, 24)).join(' | ')}`]); }
   // nothing may stay hidden behind a pinned bottom bar once you scroll to the end
   const bars = all.filter(el => getComputedStyle(el).position === 'fixed' && el.getBoundingClientRect().bottom >= innerHeight - 2 && el.getBoundingClientRect().height < 140);
   if (bars.length) { window.scrollTo(0, 1e7); const top = Math.min(...bars.map(b => b.getBoundingClientRect().top));

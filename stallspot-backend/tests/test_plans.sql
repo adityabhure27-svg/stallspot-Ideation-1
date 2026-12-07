@@ -1,0 +1,57 @@
+-- Organizer plans: coupons, ordering, paying StallSpot by UPI reference, admin verification, carry-over (runs last).
+\set ON_ERROR_STOP 1
+select t.root();
+select t.anon();
+select t.ok((select count(*) from public.public_plans()) >= 4, 'anyone can see published plans and prices');
+select t.login(t.get('rohan'));
+select t.put('p_single', (select id from public.public_plans() where name = 'Single Event'));
+select t.put('p_starter', (select id from public.public_plans() where name = 'Starter 3'));
+select t.ok((public.quote_plan(t.get('p_single')) ->> 'amount_due')::numeric = 199, 'Single Event costs ₹199');
+select t.ok((public.quote_plan(t.get('p_single'), 'firstevent') ->> 'amount_due')::numeric = 0, 'FIRSTEVENT makes the first event free (code is case-insensitive)');
+select t.ok(public.quote_plan(t.get('p_single'), 'NOPE123') ->> 'coupon_error' = 'This coupon code isn’t valid', 'unknown coupon explained in plain words');
+select t.ok(public.quote_plan(t.get('p_starter'), 'FIRSTEVENT') ->> 'coupon_error' = 'This coupon doesn’t apply to this plan', 'plan-limited coupon refused on other plans');
+select t.ok((public.quote_plan(t.get('p_starter'), 'LAUNCH50') ->> 'amount_due')::numeric = 249, 'LAUNCH50 halves Starter 3 to ₹249 (discount rounded in the organizer''s favour)');
+select t.throws($$select public.order_plan(t.get('p_starter'), 'BADCODE')$$, 'SS422', 'an order with a refused coupon is not created');
+select t.put('o1', public.order_plan(t.get('p_starter'), 'LAUNCH50'));
+select t.ok((select status::text from public.plan_orders where id = t.get('o1')) = 'awaiting_payment' and (select amount_due from public.plan_orders where id = t.get('o1')) = 249, 'order waits for payment at the discounted amount');
+select t.throws($$select public.order_plan(t.get('p_single'))$$, 'SS409', 'only one order in progress at a time');
+select t.throws($$select public.submit_plan_payment(t.get('o1'), '123')$$, 'SS422', 'payment reference must look like a UTR');
+select public.submit_plan_payment(t.get('o1'), 'utr 4471 2290 1234');
+select t.ok((select payment_reference from public.plan_orders where id = t.get('o1')) = 'UTR447122901234', 'reference stored without spaces');
+select t.login(t.get('admin'));
+select t.ok(exists (select 1 from public.notifications where kind = 'plan.payment_submitted' and entity_id = t.get('o1')), 'admins are told a plan payment needs checking');
+select t.throws($$select public.admin_review_plan_payment(t.get('o1'), false, ' ')$$, 'SS422', 'rejecting needs a reason');
+select public.admin_review_plan_payment(t.get('o1'), false, 'No payment with this UTR reached our account');
+select t.login(t.get('rohan'));
+select t.ok((select status::text from public.plan_orders where id = t.get('o1')) = 'rejected', 'rejected payment shown to the organizer with the reason');
+select public.submit_plan_payment(t.get('o1'), 'UTR447122909999');
+select t.put('old_sub', (select id from public.organizer_subscriptions where organizer_id = t.get('org_rohan') and status = 'active'));
+select t.login(t.get('admin'));
+select public.admin_review_plan_payment(t.get('o1'), true);
+select t.login(t.get('rohan'));
+select t.ok((select status::text from public.plan_orders where id = t.get('o1')) = 'active', 'verified payment activates the plan');
+select t.ok((select event_quota from public.organizer_subscriptions where organizer_id = t.get('org_rohan') and status = 'active') >= 3, 'new plan gives 3 events plus any unused ones');
+select t.ok((select status::text from public.organizer_subscriptions where id = t.get('old_sub')) = 'expired', 'previous plan is closed, not stacked');
+select t.ok(exists (select 1 from public.notifications where kind = 'plan.active' and entity_id = t.get('o1')), 'organizer is told the plan is active');
+select t.ok(public.quote_plan(t.get('p_single'), 'LAUNCH50') ->> 'coupon_error' = 'You’ve already used this coupon', 'a coupon works once per organizer');
+select t.ok(public.quote_plan(t.get('p_single'), 'FIRSTEVENT') ->> 'coupon_error' = 'This coupon is for your first plan only', 'first-plan coupon refused after a purchase');
+-- a free order activates at once; a used UTR can't be reused by another organizer
+select t.login(t.get('admin'));
+select public.admin_set_organizer_status(t.get('org_neha'), 'approved');
+select t.login(t.get('neha'));
+select t.put('o2', public.order_plan(t.get('p_single'), 'FIRSTEVENT'));
+select t.ok((select status::text from public.plan_orders where id = t.get('o2')) = 'active', 'a free order activates immediately');
+select t.throws($$select public.submit_plan_payment(t.get('o1'), 'UTR000000001')$$, 'SS404', 'organizers cannot touch another organizer''s order');
+select t.put('o3', public.order_plan(t.get('p_starter')));
+select t.throws($$select public.submit_plan_payment(t.get('o3'), 'UTR447122909999')$$, 'SS409', 'a payment reference can only be used once');
+select public.cancel_plan_order(t.get('o3'));
+select t.ok((select status::text from public.plan_orders where id = t.get('o3')) = 'cancelled', 'organizer can cancel an unpaid order');
+-- roles
+select t.login(t.get('mallory'));
+select t.throws($$select public.order_plan(t.get('p_single'))$$, 'SS403', 'vendors cannot buy organizer plans');
+select t.throws($$select public.admin_upsert_coupon(null, 'HACK10', null, 10, null, null, false, null, null, null)$$, 'SS403', 'only admins create coupons');
+select t.ok((select count(*) from public.plan_orders) = 0, 'vendors see no plan orders');
+select t.login(t.get('admin'));
+select t.ok(public.admin_upsert_coupon(null, 'diwali25', 'Festival offer', 25, null, null, false, 100, null, '2027-11-15') is not null, 'admin creates a coupon');
+select t.throws($$select public.admin_upsert_coupon(null, 'BOTH', null, 10, 100, null, false, null, null, null)$$, '23514', 'a coupon is percent off or flat off, not both');
+select t.root();

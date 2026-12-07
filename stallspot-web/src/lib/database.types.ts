@@ -539,6 +539,66 @@ export type Database = {
           },
         ]
       }
+      coupons: {
+        Row: {
+          amount_off: number | null
+          code: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_at: string | null
+          first_purchase_only: boolean
+          id: string
+          is_active: boolean
+          max_redemptions: number | null
+          percent_off: number | null
+          plan_ids: string[] | null
+          starts_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_off?: number | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          first_purchase_only?: boolean
+          id?: string
+          is_active?: boolean
+          max_redemptions?: number | null
+          percent_off?: number | null
+          plan_ids?: string[] | null
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_off?: number | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          first_purchase_only?: boolean
+          id?: string
+          is_active?: boolean
+          max_redemptions?: number | null
+          percent_off?: number | null
+          plan_ids?: string[] | null
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coupons_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_categories: {
         Row: {
           created_at: string
@@ -1176,6 +1236,7 @@ export type Database = {
           created_at: string
           display_name: string
           geo_city_id: number | null
+          host_type: string
           id: string
           owner_user_id: string
           reviewed_at: string | null
@@ -1188,6 +1249,7 @@ export type Database = {
           created_at?: string
           display_name: string
           geo_city_id?: number | null
+          host_type?: string
           id?: string
           owner_user_id: string
           reviewed_at?: string | null
@@ -1199,6 +1261,7 @@ export type Database = {
           created_at?: string
           display_name?: string
           geo_city_id?: number | null
+          host_type?: string
           id?: string
           owner_user_id?: string
           reviewed_at?: string | null
@@ -1424,6 +1487,106 @@ export type Database = {
           },
         ]
       }
+      plan_orders: {
+        Row: {
+          amount_due: number
+          coupon_id: string | null
+          created_at: string
+          discount: number
+          id: string
+          list_price: number
+          organizer_id: string
+          payment_reference: string | null
+          plan_id: string
+          plan_snapshot: NonNullable<Json>
+          proof_path: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["plan_order_status"]
+          submitted_at: string | null
+          subscription_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_due: number
+          coupon_id?: string | null
+          created_at?: string
+          discount?: number
+          id?: string
+          list_price: number
+          organizer_id: string
+          payment_reference?: string | null
+          plan_id: string
+          plan_snapshot: NonNullable<Json>
+          proof_path?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["plan_order_status"]
+          submitted_at?: string | null
+          subscription_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_due?: number
+          coupon_id?: string | null
+          created_at?: string
+          discount?: number
+          id?: string
+          list_price?: number
+          organizer_id?: string
+          payment_reference?: string | null
+          plan_id?: string
+          plan_snapshot?: NonNullable<Json>
+          proof_path?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["plan_order_status"]
+          submitted_at?: string | null
+          subscription_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_orders_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_orders_organizer_id_fkey"
+            columns: ["organizer_id"]
+            isOneToOne: false
+            referencedRelation: "organizer_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_orders_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_orders_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_orders_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "organizer_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_settings: {
         Row: {
           description: string | null
@@ -1629,6 +1792,39 @@ export type Database = {
           },
         ]
       }
+      vendor_alerts: {
+        Row: {
+          categories: string[] | null
+          cities: string[] | null
+          is_on: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          categories?: string[] | null
+          cities?: string[] | null
+          is_on?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          categories?: string[] | null
+          cities?: string[] | null
+          is_on?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_alerts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "vendor_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       vendor_leads: {
         Row: {
           callback_window: string | null
@@ -1780,6 +1976,10 @@ export type Database = {
         Returns: undefined
       }
       admin_relink_geo: { Args: Record<PropertyKey, never>; Returns: number }
+      admin_review_plan_payment: {
+        Args: { p_approve: boolean; p_note?: string; p_order: string }
+        Returns: undefined
+      }
       admin_set_organizer_status: {
         Args: {
           p_organizer: string
@@ -1809,6 +2009,22 @@ export type Database = {
           region: string
           source: string
         }[]
+      }
+      admin_upsert_coupon: {
+        Args: {
+          p_amount_off: number
+          p_code: string
+          p_description: string
+          p_ends_at: string
+          p_first_purchase_only: boolean
+          p_id: string
+          p_is_active?: boolean
+          p_max_redemptions: number
+          p_percent_off: number
+          p_plan_ids: string[]
+          p_starts_at: string
+        }
+        Returns: string
       }
       admin_upsert_plan: {
         Args: {
@@ -1855,6 +2071,7 @@ export type Database = {
         Args: { p_booking: string; p_reason: string }
         Returns: undefined
       }
+      cancel_plan_order: { Args: { p_order: string }; Returns: undefined }
       create_assistance_request: {
         Args: {
           p_attachment_path?: string
@@ -1914,6 +2131,7 @@ export type Database = {
           warning: string
         }[]
       }
+      get_platform_payment: { Args: Record<PropertyKey, never>; Returns: Json }
       get_stall_availability: {
         Args: { p_event: string }
         Returns: {
@@ -1942,6 +2160,10 @@ export type Database = {
       }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
       my_workspaces: { Args: Record<PropertyKey, never>; Returns: Json }
+      order_plan: {
+        Args: { p_coupon?: string; p_plan: string }
+        Returns: string
+      }
       post_assistance_message: {
         Args: { p_body: string; p_request: string }
         Returns: string
@@ -1963,7 +2185,19 @@ export type Database = {
           event_count: number
         }[]
       }
+      public_plans: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          description: string
+          duration_days: number
+          event_quota: number
+          id: string
+          name: string
+          price_amount: number
+        }[]
+      }
       publish_event: { Args: { p_event: string }; Returns: undefined }
+      quote_plan: { Args: { p_coupon?: string; p_plan: string }; Returns: Json }
       respond_to_allocation: {
         Args: { p_accept: boolean; p_allocation: string }
         Returns: string
@@ -2000,6 +2234,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_vendor_alerts: {
+        Args: { p_categories?: string[]; p_cities?: string[]; p_on: boolean }
+        Returns: undefined
+      }
       submit_booking_request: {
         Args: {
           p_category?: string
@@ -2032,6 +2270,10 @@ export type Database = {
           p_storage_path?: string
         }
         Returns: string
+      }
+      submit_plan_payment: {
+        Args: { p_order: string; p_proof_path?: string; p_reference: string }
+        Returns: undefined
       }
       update_event: { Args: { p: Json; p_event: string }; Returns: undefined }
       update_lead: {
@@ -2103,6 +2345,12 @@ export type Database = {
         | "verified"
         | "rejected"
         | "resubmission_requested"
+      plan_order_status:
+        | "awaiting_payment"
+        | "payment_submitted"
+        | "active"
+        | "rejected"
+        | "cancelled"
       request_status:
         | "requested"
         | "under_review"
@@ -2302,6 +2550,13 @@ export const Constants = {
         "verified",
         "rejected",
         "resubmission_requested",
+      ],
+      plan_order_status: [
+        "awaiting_payment",
+        "payment_submitted",
+        "active",
+        "rejected",
+        "cancelled",
       ],
       request_status: [
         "requested",

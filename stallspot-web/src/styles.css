@@ -4,6 +4,12 @@ IDEA    a sunny festival ground seen through frosted glass: warm cream light, ye
 PICTURE branded event covers (category patterns) + a hero market scene; real photos replace covers when uploaded
 COLOUR  tokens below: yellow = primary action, red = brand accent, navy = text/nav, cream/white = space, sage/coral = support
 TYPE    Plus Jakarta Sans (headings, prominent UI) + Inter (body, controls)
+BUTTONS one clear hierarchy (checked by e2e/visual_audit.py: at most one yellow button on any phone screen)
+        primary   .btn-primary (yellow)  the one main next step on a screen
+        strong    .btn-dark (navy)       the deciding action on each item in a list or queue; the header Join button
+        secondary .btn (white outline)   other options, secondary saves (password, row saves)
+        tertiary  .btn-ghost (text)      back, cancel, close, edit, try again
+        danger    .btn-danger            destructive, always behind a confirmation
 */
 :root {
   /* brand */
@@ -256,6 +262,7 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px } table.t th, 
 input[type=file] { min-height: 44px; padding: 6px; font-size: 14px }
 input[type=file]::file-selector-button { min-height: 34px; padding: 0 14px; margin-right: 10px; border-radius: 999px; border: 1px solid var(--border-subtle); background: #fff; color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer }
 @media (max-width: 600px) { .scroll > table.t { min-width: 560px } }
+table.t td.nowrap { white-space: nowrap }
 
 /* stall board (vendor layout view) */
 .layout-pic { margin: 0; display: grid; gap: 6px }
@@ -295,6 +302,39 @@ input[type=file]::file-selector-button { min-height: 34px; padding: 0 14px; marg
   .ev-bar { position: fixed; left: 10px; right: 10px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 10px 10px 10px 16px; border-radius: 18px; background: #fff; color: var(--text-primary); box-shadow: 0 10px 30px rgba(16, 23, 42, .22) }
   .ev-bar .btn { flex: none }
+  .ev-bar { transition: transform .2s ease, opacity .2s ease }
+  .ev-bar-off { transform: translateY(24px); opacity: 0; pointer-events: none }
   .page:has(.ev-bar) { padding-bottom: 170px }
 }
 .quick-join { border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 4px }
+
+/* Plans & billing */
+.plan-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.plan-price { font-size: 1.9rem; font-weight: 800; margin: 0; line-height: 1.1; }
+.plan-picked { outline: 2px solid var(--brand-red); outline-offset: -2px; }
+.pay-steps { margin: 0; padding-left: 20px; display: grid; gap: 12px; }
+.pay-steps li { overflow-wrap: anywhere; }
+.quote dl.kv { margin: 0; }
+.plan-prices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.plan-prices li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 10px 0; border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); }
+.plan-prices li > .small { grid-column: 1 / -1; }
+
+/* Zoomable layout picture */
+.zoom { position: relative }
+.zoom-spacer { aspect-ratio: 4 / 3; border-radius: var(--r); background: rgba(16, 23, 42, .06) }
+.zoom-box { position: relative; min-height: 120px; background: #fff; overflow: hidden; border-radius: var(--r); user-select: none; -webkit-user-select: none }
+.zoom-layer { transform-origin: 0 0; will-change: transform }
+.zoom-layer .marker { transform: translate(-50%, -50%) scale(calc(1 / var(--z, 1))) }
+.zoom-box .map, .zoom-box .layout-pic img { border-radius: 0 }
+.zoom-ctl { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 2 }
+.zoom-ctl button { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(16, 23, 42, .15); background: rgba(255, 255, 255, .94); color: var(--brand-navy); font: 700 18px/1 var(--font-head); box-shadow: var(--shadow-1); cursor: pointer }
+.zoom-ctl button:disabled { opacity: .45; cursor: default }
+.zoom-full { position: fixed; inset: 0; z-index: 1000; background: rgba(16, 23, 42, .94); display: grid; grid-template-rows: auto 1fr; padding: 10px }
+.zoom-full .zoom-head { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: 4px 4px 10px }
+.zoom-full .zoom-box { height: 100%; background: #fff }
+.zoom-full .zoom-ctl { bottom: 22px; right: 22px }
+
+/* StallSpot family (home) */
+.family { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)) }
+.family-card { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; border-radius: var(--r-lg) }
+.family-card img { width: 100%; height: auto; aspect-ratio: 560 / 300; object-fit: contain }

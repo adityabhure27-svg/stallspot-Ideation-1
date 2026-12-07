@@ -2,11 +2,13 @@ import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase, type Tables } from '../lib/supabase'
 import { checkImage, must, ok, rpc, slugify, storagePath, toMarker } from '../lib/api'
+import { PlanSummary } from './Plans'
+import { ZoomPan } from '../components/ZoomPan'
 import { useSession } from '../lib/session'
 import { CATEGORIES } from '../components/Brand'
 import { Cover } from './Discover'
 import { NewPasswordForm } from '../components/Password'
-import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, MODE_HELP, ORG, PAYMENT, REQUEST, SUB, ago, assistCat, label, money, when } from '../lib/labels'
+import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, MODE_HELP, ORG, PAYMENT, REQUEST, HOST_TYPES, ago, assistCat, label, money, when } from '../lib/labels'
 import { StallPicker, loadStalls } from '../components/StallPicker'
 import { nextRowPrefix, rowCodes } from '../lib/stalls'
 import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
@@ -69,11 +71,7 @@ export function OrgOverview() {
       <div className="row between"><h1>{org.display_name}</h1><StatusBadge value={label(ORG, org.status)} /></div>
       {org.status === 'pending' && <Note tone="warn">StallSpot is reviewing your organizer account. You can build events as drafts; publishing unlocks after approval.</Note>}
       {org.status === 'suspended' && <Note tone="bad">Your organizer account is suspended. Contact StallSpot support.</Note>}
-      <Card>
-        <div className="row between"><h2>Subscription</h2>{data.sub ? <StatusBadge value={label(SUB, data.sub.status)} /> : <Badge>None</Badge>}</div>
-        {data.sub ? <p className="small">{(data.sub.plan_snapshot as { name?: string })?.name} · {data.sub.event_quota} events · {data.sub.ends_at ? `until ${when(data.sub.ends_at)}` : 'no end date'}</p>
-          : <p className="small muted">You need an active subscription to publish events. Plans are activated by StallSpot; contact support to subscribe.</p>}
-      </Card>
+      <PlanSummary sub={data.sub} />
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
         {stats.map(([n, l, to]) => <Link key={l} to={to} className="metric"><b>{n}</b><span className="small">{l}</span></Link>)}
       </div>
@@ -208,7 +206,7 @@ function CoverForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void })
       <div className="ev-hero" style={{ aspectRatio: '21 / 8', minHeight: 140 }}><Cover wide row={{ id: ev.id, category: (ev as { category?: string }).category, cover_image_path: cover }} /></div>
       <p className="small muted">{cover ? 'Shown on your event page and listing cards.' : 'Until you upload a photo, visitors see a branded StallSpot cover for this category.'} Landscape JPG, PNG or WebP up to 5 MB.</p>
       <div className="row">
-        <label className="btn btn-primary" style={{ cursor: 'pointer' }}>{a.busy === 'up' ? 'Uploading…' : cover ? 'Replace photo' : 'Upload photo'}
+        <label className="btn" style={{ cursor: 'pointer' }}>{a.busy === 'up' ? 'Uploading…' : cover ? 'Replace photo' : 'Upload photo'}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = '' }} /></label>
         {cover && <Button variant="ghost" busy={a.busy === 'rm'} onClick={() => a.run('rm', async () => { await rpc('update_event', { p_event: ev.id, p: { cover_image_path: null } }); await supabase.storage.from('event-media').remove([cover]) }, 'Cover removed').then(onDone)}>Use branded cover</Button>}
       </div>
@@ -335,8 +333,8 @@ function Stalls({ ev, stalls, cats, onDone }: { ev: Tables<'events'>; stalls: Ta
       {stalls.length > 0 && <div className="scroll"><table className="t"><thead><tr><th>Stall</th><th>Row</th><th>Size</th><th>Price</th><th>Included</th><th>Status</th><th /></tr></thead><tbody>
         {stalls.map(s => editing === s.id
           ? <tr key={s.id}><td colSpan={7}><StallEdit stall={s} cats={cats} onClose={() => setEditing('')} onDone={onDone} /></td></tr>
-          : <tr key={s.id}><td><strong>{s.code}</strong></td><td>{s.zone ?? '—'}</td><td>{s.dimensions ?? '—'}</td><td>{money(s.price_amount)}</td>
-            <td className="small">{[s.has_power && 'Power', s.description].filter(Boolean).join(' · ') || '—'}</td>
+          : <tr key={s.id}><td className="nowrap"><strong>{s.code}</strong></td><td className="nowrap">{s.zone ?? '—'}</td><td className="nowrap">{s.dimensions ?? '—'}</td><td className="nowrap">{money(s.price_amount)}</td>
+            <td className="small" style={{ minWidth: 160 }}>{[s.has_power && 'Power', s.description].filter(Boolean).join(' · ') || '—'}</td>
             <td><Button variant="ghost" onClick={() => a.run(`s${s.id}`, async () => { ok(await supabase.from('event_stalls').update({ base_status: s.base_status === 'available' ? 'unavailable' : 'available' }).eq('id', s.id)) }).then(onDone)}>{s.base_status === 'available' ? 'For sale' : 'Not for sale'}</Button></td>
             <td><div className="row"><Button variant="ghost" onClick={() => setEditing(s.id)}>Edit</Button>
               <ConfirmButton label="Delete" confirm={`Delete ${s.code}?`} onConfirm={() => a.run(`d${s.id}`, async () => { ok(await supabase.from('event_stalls').delete().eq('id', s.id)) }, 'Stall deleted').then(onDone)} /></div></td></tr>)}
@@ -404,12 +402,12 @@ function LayoutEditor({ ev, stalls, reloadKey, onDone }: { ev: Tables<'events'>;
       {data?.img && (
         <>
           <div className="row"><Field label="Optional: pin a stall on the picture"><select value={placing} onChange={e => setPlacing(e.target.value)}><option value="">Choose a stall, then tap the picture</option>{stalls.map(s => <option key={s.id} value={s.id}>{s.code}{data.stalls.find(x => x.stall_id === s.id)?.marker_x != null ? ' (move)' : ''}</option>)}</select></Field></div>
-          <div className={`map ${placing ? 'placing' : ''}`} onClick={place}>
-            <img ref={img} src={data.img} alt="Event layout" />
+          <ZoomPan label="Your layout"><div className={`map ${placing ? 'placing' : ''}`} onClick={place}>
+            <img ref={img} src={data.img} alt="Event layout" draggable={false} />
             {data.stalls.filter(s => s.marker_x != null).map(s => (
               <span key={s.stall_id} className={`marker ${s.availability} ${placing === s.stall_id ? 'on' : ''}`} style={{ left: `${Number(s.marker_x) * 100}%`, top: `${Number(s.marker_y) * 100}%`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{s.code}</span>
             ))}
-          </div>
+          </div></ZoomPan>
         </>
       )}
       {data?.pdf && <a href={data.pdf} target="_blank" rel="noreferrer">Open current layout (PDF). Markers need an image layout.</a>}
@@ -476,7 +474,7 @@ function LeadCard({ l, ev, p, notes, onDone }: { l: Tables<'vendor_leads'>; ev: 
         {notes.map(n => <p key={n.id} className="small">• {n.body} <span className="muted">({ago(n.created_at)})</span></p>)}
         <input aria-label="Add a private note" maxLength={2000} value={note} onChange={e => setNote(e.target.value)} placeholder="Add a private note" /></div>
       <div className="row">
-        <Button variant="primary" busy={a.busy === 'r'} onClick={() => go()}>Save</Button>
+        <Button busy={a.busy === 'r'} onClick={() => go()}>Save</Button>
         {([['contacted', 'Mark contacted'], ['follow_up_required', 'Needs follow-up'], ['converted', 'Converted'], ['not_proceeding', 'Not proceeding'], ['closed', 'Close']] as const)
           .filter(([s]) => s !== l.status).map(([s, t]) => <Button key={s} busy={a.busy === s} onClick={() => go(s)}>{t}</Button>)}
       </div>
@@ -567,7 +565,7 @@ function RequestCard({ r, d, onDone }: { r: Tables<'booking_requests'>; d: Booki
       {['requested', 'under_review'].includes(r.status) && !live && (
         <div className="stack">
           {!proposing ? <div className="row">
-            <Button variant="primary" onClick={() => setProposing(true)}>Propose a stall</Button>
+            <Button variant="dark" onClick={() => setProposing(true)}>Propose a stall</Button>
             {r.status === 'requested' && <Button busy={a.busy === 'rv'} onClick={() => a.run('rv', () => rpc('review_booking_request', { p_request: r.id, p_action: 'under_review' }), 'Marked under review').then(done)}>Mark under review</Button>}
           </div> : (
             <div className="note stack">
@@ -596,7 +594,7 @@ function RequestCard({ r, d, onDone }: { r: Tables<'booking_requests'>; d: Booki
           {pending.storage_path && <Button variant="ghost" busy={a.busy === 'v'} onClick={() => viewEvidence(pending.storage_path!)} style={{ alignSelf: 'flex-start' }}>View screenshot (private link)</Button>}
           <p className="small"><strong>Find this reference in your own bank or UPI app first.</strong> A screenshot isn’t proof.</p>
           <div className="row">
-            <ConfirmButton variant="primary" label="Verify & confirm booking" confirm="Payment found in your account?" busy={a.busy === 'ok'} onConfirm={() => a.run('ok', () => rpc('review_payment', { p_evidence: pending.id, p_decision: 'verified' }), 'Payment verified. Booking confirmed').then(done)} />
+            <ConfirmButton variant="dark" label="Verify & confirm booking" confirm="Payment found in your account?" busy={a.busy === 'ok'} onConfirm={() => a.run('ok', () => rpc('review_payment', { p_evidence: pending.id, p_decision: 'verified' }), 'Payment verified. Booking confirmed').then(done)} />
             <input aria-label="Reason" placeholder="Reason if not found" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: '1 1 220px' }} />
             <Button variant="danger" busy={a.busy === 'no'} onClick={() => a.run('no', () => rpc('review_payment', { p_evidence: pending.id, p_decision: 'resubmission_requested', p_reason: reason }), 'Asked vendor to resubmit').then(done)}>Not found · ask to resubmit</Button>
           </div>
@@ -864,11 +862,11 @@ export function OrgSettings() {
   const a = useAction()
   if (loading && !data) return <div className="page"><h1>Settings</h1><Loading /></div>
   if (error || !data) return <div className="page"><h1>Settings</h1><ErrorNote error={error} onRetry={reload} /></div>
-  const f = form ?? { display_name: data.pub.display_name, city: data.pub.city ?? '', legal_name: data.priv?.legal_name ?? '', contact_phone: data.priv?.contact_phone ?? '', contact_email: data.priv?.contact_email ?? '', gst_number: data.priv?.gst_number ?? '' }
+  const f = form ?? { display_name: data.pub.display_name, host_type: data.pub.host_type, city: data.pub.city ?? '', legal_name: data.priv?.legal_name ?? '', contact_phone: data.priv?.contact_phone ?? '', contact_email: data.priv?.contact_email ?? '', gst_number: data.priv?.gst_number ?? '' }
   const set = (k: string) => (e: { target: { value: string } }) => setForm({ ...f, [k]: e.target.value })
   const blank = (x: string) => x.trim() || null
   const save = (e: FormEvent) => { e.preventDefault(); a.run('s', async () => {
-    ok(await supabase.from('organizer_profiles').update({ display_name: f.display_name.trim(), city: blank(f.city) }).eq('id', oid))
+    ok(await supabase.from('organizer_profiles').update({ display_name: f.display_name.trim(), host_type: f.host_type, city: blank(f.city) }).eq('id', oid))
     if (data.priv) ok(await supabase.from('organizer_private_details').update({ legal_name: blank(f.legal_name), contact_phone: blank(f.contact_phone), contact_email: blank(f.contact_email), gst_number: blank(f.gst_number) }).eq('organizer_id', oid))
     await refresh(); await reload(); setForm(null)
   }, 'Settings saved') }
@@ -880,6 +878,7 @@ export function OrgSettings() {
         <div className="grid">
           <Field label="Name shown publicly"><input required minLength={2} maxLength={120} value={f.display_name} onChange={set('display_name')} /></Field>
           <Field label="City"><input maxLength={60} value={f.city} onChange={set('city')} /></Field>
+          <Field label="You host as" hint="Offices and venues are shown as such on your events, and brands nearby are alerted when stalls open."><select value={f.host_type} onChange={set('host_type')}>{HOST_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
         </div>
         {data.priv && <>
           <Note tone="private">Private details. Only you and StallSpot admins can see these.</Note>
@@ -892,11 +891,7 @@ export function OrgSettings() {
         <ErrorNote error={a.error} />
         <Button variant="primary" busy={a.busy === 's'} style={{ alignSelf: 'flex-start' }}>Save settings</Button>
       </form></Card>
-      <Card>
-        <div className="row between"><h2>Subscription</h2>{data.sub ? <StatusBadge value={label(SUB, data.sub.status)} /> : <Badge>None</Badge>}</div>
-        {data.sub ? <p className="small">{(data.sub.plan_snapshot as { name?: string })?.name} · {data.sub.event_quota} events · {data.sub.ends_at ? `until ${when(data.sub.ends_at)}` : 'no end date'}</p>
-          : <p className="small muted">Plans are activated by StallSpot. Contact support to subscribe.</p>}
-      </Card>
+      <PlanSummary sub={data.sub} />
       <NewPasswordForm />
       <Card><h2>Payment instructions</h2><p className="small muted">Vendors pay you directly. Set UPI or bank instructions on each event, under the event’s Payments section.</p><Link to="/organizer/events" className="btn" style={{ alignSelf: 'flex-start' }}>Go to events</Link></Card>
     </div>

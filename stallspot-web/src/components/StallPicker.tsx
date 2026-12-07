@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { rpc } from '../lib/api'
 import { AVAIL, label, money } from '../lib/labels'
+import { ZoomPan } from './ZoomPan'
 import { ErrorNote, Field, Loading, useAsync } from '../ui'
 
 
@@ -66,19 +67,19 @@ export function StallPicker({ eventId, value, onChange, purpose, reloadKey = 0, 
   return (
     <div className="stack">
       {data.img && marked.length > 0 && (
-        <div className="map" role="group" aria-label="Venue layout with stall pins">
-          <img src={data.img} alt="Venue layout" />
+        <ZoomPan label="Venue layout"><div className="map" role="group" aria-label="Venue layout with stall pins">
+          <img src={data.img} alt="Venue layout" draggable={false} />
           {marked.map(s => (
             <button key={s.stall_id} type="button" className={`marker ${s.availability} ${value === s.stall_id ? 'on' : ''}`}
               style={{ left: `${Number(s.marker_x) * 100}%`, top: `${Number(s.marker_y) * 100}%` }}
               aria-label={`Stall ${s.code}, ${label(AVAIL, s.availability)[0]}`} onClick={() => setOpen(s.stall_id)}>{s.code}</button>
           ))}
-        </div>
+        </div></ZoomPan>
       )}
       {data.img && marked.length === 0 && (
         <figure className="layout-pic">
-          <a href={data.img} target="_blank" rel="noreferrer"><img src={data.img} alt="Venue layout from the organizer" /></a>
-          <figcaption className="small muted">Venue layout from the organizer. Tap to open it full size.</figcaption>
+          <ZoomPan label="Venue layout"><img src={data.img} alt="Venue layout from the organizer" draggable={false} /></ZoomPan>
+          <figcaption className="small muted">Venue layout from the organizer. Pinch, double-tap or use + to zoom; ⤢ opens it full screen.</figcaption>
         </figure>
       )}
       {data.pdf && <a className="btn" href={data.pdf} target="_blank" rel="noreferrer">Open the venue layout (PDF)</a>}

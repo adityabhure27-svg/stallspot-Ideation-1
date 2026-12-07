@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase, type Tables } from '../lib/supabase'
 import { checkImage, idem, maybe, must, ok, rpc, storagePath } from '../lib/api'
 import { useSession } from '../lib/session'
-import { Icon } from '../components/Brand'
+import { CATEGORIES, Icon } from '../components/Brand'
 import { NewPasswordForm } from '../components/Password'
 import { ALLOCATION, ASSIST, ASSIST_CATS, BOOKING, LEAD, PAYMENT, REQUEST, ago, assistCat, label, money } from '../lib/labels'
 import { Badge, Button, Card, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
@@ -103,7 +103,7 @@ export function VendorActivity({ section = 'overview' }: { section?: VendorSecti
                 <p className="field-label" style={{ color: 'var(--brand-yellow)' }}>Confirmed booking · {book.reference}</p>
                 <h2>Stall {st?.code ?? stall(book.stall_id)?.code}</h2>
                 <p className="small" style={{ color: '#E7E2D8' }}>Paid {money(book.amount_due)} · verified by the organizer</p>
-                {ev && !['completed', 'cancelled', 'archived'].includes(ev.status) && <Link className="btn btn-primary" to={`/vendor/help/${req.event_id}`} style={{ alignSelf: 'flex-start' }}>Request event-day help</Link>}
+                {ev && !['completed', 'cancelled', 'archived'].includes(ev.status) && <Link className="btn" to={`/vendor/help/${req.event_id}`} style={{ alignSelf: 'flex-start' }}>Request event-day help</Link>}
               </div>
             )}
             {book?.status === 'cancelled' && <Note tone="bad">Booking cancelled{book.cancelled_reason ? `: ${book.cancelled_reason}` : ''}.</Note>}
@@ -347,6 +347,31 @@ export function VendorProfile() {
       </form></Card>
       <NewPasswordForm />
       <Note>Payment evidence and help-request photos are stored privately. <span className="muted">{PAYMENT.submitted[0]} means you’ve sent it but the organizer hasn’t checked it yet.</span></Note>
+      <StallAlerts city={data.v.city} />
     </div>
+  )
+}
+
+/* Brand alerts: tell me when stalls open at events in my cities (offices, cafeterias, venues, markets). */
+function StallAlerts({ city }: { city: string | null }) {
+  const { data, reload } = useAsync(async () => (await supabase.from('vendor_alerts').select('*').maybeSingle()).data, [])
+  const [f, setF] = useState<{ on: boolean; cities: string; cats: string[] } | null>(null)
+  const a = useAction()
+  const cur = f ?? { on: data?.is_on ?? true, cities: (data?.cities ?? []).join(', '), cats: data?.categories ?? [] }
+  const toggle = (k: string) => setF({ ...cur, cats: cur.cats.includes(k) ? cur.cats.filter(x => x !== k) : [...cur.cats, k] })
+  const save = (e: FormEvent) => { e.preventDefault(); a.run('al', () => rpc('set_vendor_alerts', { p_on: cur.on, p_cities: cur.cities.split(',').map(x => x.trim()).filter(Boolean), p_categories: cur.cats }), 'Alerts saved').then(done => { if (done) { setF(null); reload() } }) }
+  const where = cur.cities.trim() || city || 'your city'
+  return (
+    <Card><form className="stack" onSubmit={save}>
+      <div className="row between"><h2>Stall alerts</h2><label className="row small" style={{ gap: 8, minHeight: 44 }}><input type="checkbox" checked={cur.on} onChange={e => setF({ ...cur, on: e.target.checked })} style={{ width: 22, height: 22 }} /> Notify me</label></div>
+      <p className="small muted">{cur.on ? `We’ll notify you when stalls open at new events in ${where}${cur.cats.length ? ' of the types you picked' : ''}, including office and cafeteria brand days.` : 'You won’t get alerts about new events.'}</p>
+      {cur.on && <>
+        <Field label="Cities" hint={city ? `Leave empty to use your profile city (${city}). Separate cities with commas.` : 'Separate cities with commas.'}><input maxLength={400} value={cur.cities} onChange={e => setF({ ...cur, cities: e.target.value })} placeholder="e.g. Pune, Mumbai" /></Field>
+        <div className="stack" style={{ gap: 6 }}><p className="field-label">Event types (none picked = all)</p>
+          <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>{CATEGORIES.map(c => <button type="button" key={c.key} className={`pill ${cur.cats.includes(c.key) ? 'on' : ''}`} aria-pressed={cur.cats.includes(c.key)} onClick={() => toggle(c.key)}>{c.label}</button>)}</div></div>
+      </>}
+      <ErrorNote error={a.error} />
+      <Button busy={a.busy === 'al'} style={{ alignSelf: 'flex-start' }}>Save alerts</Button>
+    </form></Card>
   )
 }

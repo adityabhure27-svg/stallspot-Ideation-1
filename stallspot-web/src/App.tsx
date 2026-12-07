@@ -22,6 +22,8 @@ const VendorActivity = lazyNamed(vendorPages, 'VendorActivity'), VendorHelp = la
 const OrgOverview = lazyNamed(orgPages, 'OrgOverview'), OrgEvents = lazyNamed(orgPages, 'OrgEvents'), OrgEventEditor = lazyNamed(orgPages, 'OrgEventEditor'), OrgLeads = lazyNamed(orgPages, 'OrgLeads'),
   OrgBookings = lazyNamed(orgPages, 'OrgBookings'), OrgPayments = lazyNamed(orgPages, 'OrgPayments'), OrgAnalytics = lazyNamed(orgPages, 'OrgAnalytics'), OrgHelp = lazyNamed(orgPages, 'OrgHelp'),
   OrgStaff = lazyNamed(orgPages, 'OrgStaff'), OrgSettings = lazyNamed(orgPages, 'OrgSettings')
+const planPages = () => import('./pages/Plans')
+const OrgPlans = lazyNamed(planPages, 'OrgPlans'), AdminPlanPayments = lazyNamed(planPages, 'AdminPlanPayments')
 const StaffHome = lazyNamed(() => import('./pages/Staff'), 'StaffHome')
 const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = lazyNamed(adminPages, 'AdminOrganizers'), AdminPlans = lazyNamed(adminPages, 'AdminPlans'),
   AdminAudit = lazyNamed(adminPages, 'AdminAudit'), AdminSettings = lazyNamed(adminPages, 'AdminSettings')
@@ -31,9 +33,9 @@ const NAV: Record<Workspace, Item[]> = {
   vendor: [['/vendor', 'Overview', 'home'], ['/explore', 'Discover', 'search'], ['/vendor/requests', 'My stall requests', 'inbox'], ['/vendor/bookings', 'My bookings', 'ticket'],
     ['/vendor/payments', 'Payments', 'wallet'], ['/vendor/help', 'Event assistance', 'help'], ['/vendor/profile', 'Profile', 'user']],
   organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/bookings', 'Bookings', 'ticket'],
-    ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings']],
+    ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings']],
   staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
-  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/audit', 'Audit log', 'list'], ['/admin/settings', 'Settings', 'settings']],
+  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/audit', 'Audit log', 'list'], ['/admin/settings', 'Settings', 'settings']],
 }
 const HOME: Record<Workspace, string> = { vendor: '/vendor', organizer: '/organizer', staff: '/staff', admin: '/admin' }
 const WS_LABEL: Record<Workspace, string> = { vendor: 'Vendor', organizer: 'Organizer', staff: 'Staff', admin: 'Admin' }
@@ -100,7 +102,7 @@ function PublicShell({ children }: { children: ReactNode }) {
               <Button variant="ghost" onClick={async () => { await signOut(); nav('/') }}>Sign out</Button>
             </> : <>
               <Link className="btn btn-ghost hide-sm" to="/signin">Sign in</Link>
-              <Link className="btn btn-primary" to="/signup" data-tour="join">Join StallSpot</Link>
+              <Link className="btn btn-dark" to="/signup" data-tour="join">Join StallSpot</Link>
             </>}
           </div>
         </div>
@@ -233,6 +235,7 @@ export default function App() {
             <Route path="/organizer/leads" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgLeads /></WorkspaceShell></Need>} />
             <Route path="/organizer/bookings" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgBookings /></WorkspaceShell></Need>} />
             <Route path="/organizer/payments" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgPayments /></WorkspaceShell></Need>} />
+            <Route path="/organizer/plans" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgPlans /></WorkspaceShell></Need>} />
             <Route path="/organizer/analytics" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgAnalytics /></WorkspaceShell></Need>} />
             <Route path="/organizer/help" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgHelp /></WorkspaceShell></Need>} />
             <Route path="/organizer/staff" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgStaff /></WorkspaceShell></Need>} />
@@ -241,6 +244,7 @@ export default function App() {
             <Route path="/admin" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOverview /></WorkspaceShell></Need>} />
             <Route path="/admin/organizers" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOrganizers /></WorkspaceShell></Need>} />
             <Route path="/admin/plans" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminPlans /></WorkspaceShell></Need>} />
+            <Route path="/admin/payments" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminPlanPayments /></WorkspaceShell></Need>} />
             <Route path="/admin/audit" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminAudit /></WorkspaceShell></Need>} />
             <Route path="/admin/settings" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSettings /></WorkspaceShell></Need>} />
             <Route path="*" element={<PublicShell><div className="page"><h1>Page not found</h1><Link to="/" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>Back to Discover</Link></div></PublicShell>} />

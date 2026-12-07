@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import { Button, Card, ErrorNote, Field, useAction } from '../ui'
 
 /** Set a new password for the signed-in account (Profile / Settings, and the reset-link page). */
-export function NewPasswordForm({ title = 'Change password', submitLabel = 'Update password', onDone }: { title?: string; submitLabel?: string; onDone?: () => void }) {
+export function NewPasswordForm({ title = 'Change password', submitLabel = 'Update password', onDone, main }: { main?: boolean; title?: string; submitLabel?: string; onDone?: () => void }) {
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
   const [mismatch, setMismatch] = useState<string | null>(null)
@@ -26,7 +26,7 @@ export function NewPasswordForm({ title = 'Change password', submitLabel = 'Upda
           <Field label="Type it again" error={mismatch}><input type="password" required minLength={8} maxLength={72} value={pw2} onChange={e => setPw2(e.target.value)} autoComplete="new-password" /></Field>
         </div>
         <ErrorNote error={a.error} />
-        <Button variant="primary" busy={a.busy === 'pw'} style={{ alignSelf: 'flex-start' }}>{submitLabel}</Button>
+        <Button variant={main ? 'primary' : 'default'} busy={a.busy === 'pw'} style={{ alignSelf: 'flex-start' }}>{submitLabel}</Button>
       </form>
     </Card>
   )

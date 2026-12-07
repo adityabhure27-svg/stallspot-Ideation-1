@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { idem, maybe, rpc, safeNext } from '../lib/api'
+import { idem, maybe, ok, rpc, safeNext } from '../lib/api'
 import { useSession } from '../lib/session'
-import { MODE, money, when } from '../lib/labels'
+import { HOST_TYPES, MODE, hostLabel, money, when } from '../lib/labels'
 import { StallPicker } from '../components/StallPicker'
 import { QuickJoin, savePending, takePending } from '../components/QuickJoin'
 import { BrandLogo, catOf, Icon } from '../components/Brand'
@@ -16,7 +16,7 @@ async function loadEvent(slug: string, uid?: string) {
   const ev = maybe(await supabase.from('events').select('*').eq('slug', slug).maybeSingle())
   if (!ev) return null
   const [org, cats, saved] = await Promise.all([
-    supabase.from('organizer_profiles').select('display_name,city').eq('id', ev.organizer_id).maybeSingle(),
+    supabase.from('organizer_profiles').select('display_name,city,host_type').eq('id', ev.organizer_id).maybeSingle(),
     supabase.from('event_categories').select('*').eq('event_id', ev.id).order('sort_order'),
     uid ? supabase.from('saved_events').select('event_id').eq('event_id', ev.id).eq('user_id', uid).maybeSingle() : Promise.resolve({ data: null }),
   ])
@@ -59,6 +59,19 @@ export function EventPage() {
     formRef.current.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     formRef.current.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
   }, [action])
+  // One yellow button per screen: the phone bottom bar steps aside while the page's own main button is on screen.
+  const [barHidden, setBarHidden] = useState(true)
+  useEffect(() => {
+    let raf = 0
+    const check = () => { raf = 0
+      const H = window.innerHeight
+      setBarHidden([...document.querySelectorAll('.choose-cta, .stall-detail .btn-primary')].some(el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < H - 86 && r.bottom > 70 }))
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(check) }
+    check(); const t = window.setInterval(check, 700)
+    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on)
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); window.clearInterval(t); if (raf) cancelAnimationFrame(raf) }
+  }, [])
   if (loading && !data) return <div className="page"><Loading /></div>
   if (error) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   if (!data) return <div className="page"><h1>Event not found</h1><p className="muted">It may have been unpublished or the link is wrong.</p><Link className="btn btn-primary" to="/explore" style={{ alignSelf: 'flex-start' }}>Explore events</Link></div>
@@ -94,7 +107,7 @@ export function EventPage() {
           <div className="facts">
             <div className="fact"><Icon name="calendar" /><span>{when(ev.starts_at, ev.ends_at, ev.timezone)}</span></div>
             <div className="fact"><Icon name="pin" /><span>{place || 'Venue to be announced'}{mapsUrl && <> · <a href={mapsUrl} target="_blank" rel="noreferrer">Directions</a></>}</span></div>
-            <div className="fact"><Icon name="store" /><span>By {org?.display_name ?? 'Organizer'}</span></div>
+            <div className="fact"><Icon name="store" /><span>Hosted by {org?.display_name ?? 'Organizer'}{hostLabel(org?.host_type) ? <span className="muted"> · {hostLabel(org?.host_type)}</span> : null}</span></div>
           </div>
           <div className="row">
             <SaveButton row={{ id: ev.id, slug: ev.slug, title: ev.title, is_saved: isSaved }} className="btn" withText />
@@ -129,7 +142,7 @@ export function EventPage() {
             <div className="glass-strong cta-panel" data-tour="vendor-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <span className="eyebrow">For vendors</span>
               <h3>{canBook ? 'Want a stall here?' : 'Interested in selling here?'}</h3>
-              {canBook && <Button variant="primary" onClick={() => setAction('book')}>Request a stall</Button>}
+              {canBook && <Button variant="dark" onClick={() => setAction('book')}>Request a stall</Button>}
               {canLead && ev.allow_enquiry && <Button onClick={() => setAction('enquiry')}>Ask the organizer</Button>}
               {canLead && ev.allow_callback && <Button onClick={() => setAction('callback')}>Request a callback</Button>}
               {!canBook && !canLead && <p className="small muted">This event isn’t taking requests right now.</p>}
@@ -146,7 +159,7 @@ export function EventPage() {
           {action === 'book' && <BookForm eventId={ev.id} slug={ev.slug} city={ev.city} ready={!!session && isVendor} cats={cats.filter(c => c.is_open)} pref={pref} setPref={setPref} onDone={() => setAction(null)} />}
           {(action === 'enquiry' || action === 'callback') && <LeadForm key={`${action}-${leadMsg}`} eventId={ev.id} slug={ev.slug} city={ev.city} ready={!!session && isVendor} type={action} initial={leadMsg} onDone={() => { setAction(null); setLeadMsg('') }} />}
         </div>
-        {!action && (canBook || canLead) && <div className="ev-bar" role="region" aria-label="Next step">
+        {!action && (canBook || canLead) && <div className={`ev-bar ${barHidden ? 'ev-bar-off' : ''}`} role="region" aria-label="Next step" aria-hidden={barHidden || undefined}>
           {canBook && chosen ? <><span className="small"><strong>Stall {chosen.code}</strong> · {money(chosen.price_amount)}</span><button type="button" className="btn btn-primary" onClick={() => { setPref(chosen.stall_id); setAction('book') }}>Request this stall</button></>
             : canBook && stalls.length > 0 ? <><span className="small"><strong>{free.length} stalls free</strong>{from != null ? ` · from ${money(from)}` : ''}</span><button type="button" className="btn btn-primary" onClick={toLayout}>Choose a stall</button></>
             : canBook ? <><span className="small">Want a stall here?</span><button type="button" className="btn btn-primary" onClick={() => setAction('book')}>Request a stall</button></>
@@ -328,7 +341,7 @@ export function Start() {
   useTitle('Set up your workspace')
   const [tab, setTab] = useState<'vendor' | 'organizer'>('vendor')
   const [v, setV] = useState({ business: '', category: '', city: '', phone: '', desc: '' })
-  const [o, setO] = useState({ name: '', city: '', legal: '', phone: '', email: '', gst: '' })
+  const [o, setO] = useState({ name: '', city: '', legal: '', phone: '', email: '', gst: '', host: 'event_organizer' })
   const a = useAction()
   if (!session) return <div className="page"><h1>Sign in first</h1><Link className="btn btn-primary" to={`/signin?next=${encodeURIComponent(`/start${carry}`)}`} style={{ alignSelf: 'flex-start' }}>Sign in</Link></div>
   const doVendor = (e: FormEvent) => { e.preventDefault(); a.run('v', async () => {
@@ -336,7 +349,8 @@ export function Start() {
     await refresh(); setCurrent('vendor'); nav(next)
   }, 'Vendor profile ready') }
   const doOrg = (e: FormEvent) => { e.preventDefault(); a.run('o', async () => {
-    await rpc('apply_as_organizer', { p_display_name: o.name, p_city: o.city || undefined, p_legal_name: o.legal || undefined, p_contact_phone: o.phone || undefined, p_contact_email: o.email || undefined, p_gst_number: o.gst || undefined })
+    const oid = await rpc('apply_as_organizer', { p_display_name: o.name, p_city: o.city || undefined, p_legal_name: o.legal || undefined, p_contact_phone: o.phone || undefined, p_contact_email: o.email || undefined, p_gst_number: o.gst || undefined })
+    if (o.host !== 'event_organizer') ok(await supabase.from('organizer_profiles').update({ host_type: o.host }).eq('id', oid))
     await refresh(); setCurrent('organizer'); nav('/organizer')
   }, 'Organizer application sent') }
   return (
@@ -359,6 +373,7 @@ export function Start() {
         <Card strong><form className="stack" onSubmit={doOrg}>
           <Note tone="warn">StallSpot reviews new organizers before they can publish events. You can set up drafts meanwhile.</Note>
           <Field label="Organizer name (shown publicly)"><input required minLength={2} maxLength={120} value={o.name} onChange={e => setO({ ...o, name: e.target.value })} /></Field>
+          <Field label="You host as" hint="Companies can host brand days in their cafeteria or campus."><select value={o.host} onChange={e => setO({ ...o, host: e.target.value })}>{HOST_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
           <div className="grid"><Field label="City"><input maxLength={60} value={o.city} onChange={e => setO({ ...o, city: e.target.value })} /></Field>
             <Field label="Legal name (private)"><input maxLength={160} value={o.legal} onChange={e => setO({ ...o, legal: e.target.value })} /></Field>
             <Field label="Contact phone (private)"><input type="tel" maxLength={20} value={o.phone} onChange={e => setO({ ...o, phone: e.target.value })} /></Field>
@@ -367,6 +382,7 @@ export function Start() {
           <ErrorNote error={a.error} /><Button variant="primary" busy={a.busy === 'o'} style={{ alignSelf: 'flex-start' }}>Apply as organizer</Button>
         </form></Card>
       )}
+      {tab === 'organizer' && <PlanPrices />}
     </div>
   )
 }
@@ -381,9 +397,25 @@ export function ResetPassword() {
       <BrandLogo height={38} />
       <h1>Set a new password</h1>
       {!ready ? <Loading /> : session
-        ? <NewPasswordForm title="Choose a new password" submitLabel="Save new password" onDone={() => nav('/')} />
+        ? <NewPasswordForm main title="Choose a new password" submitLabel="Save new password" onDone={() => nav('/')} />
         : <Card><p>This link has expired or was already used.</p><Link className="btn btn-primary" to="/signin" style={{ alignSelf: 'flex-start' }}>Back to sign in</Link>
             <p className="small muted">On the sign-in page, enter your email and choose “Forgot password?” to get a new link.</p></Card>}
     </div></div>
+  )
+}
+
+/* Organizer prices, shown before they apply. Same plans they later buy in Plans & billing. */
+function PlanPrices() {
+  const { data } = useAsync(async () => ((await rpc('public_plans', {})) ?? []), [])
+  if (!data?.length) return null
+  return (
+    <Card>
+      <h2>Organizer plans</h2>
+      <p className="small">Vendors always join free. Organizers pay per pack of events, in rupees, with no commission on stall bookings.</p>
+      <ul className="plan-prices">
+        {data.map(p => <li key={p.id}><strong>{p.name}</strong><span>{money(p.price_amount)}</span><span className="small muted">{p.event_quota} event{p.event_quota > 1 ? 's' : ''} · {Math.round(p.duration_days / 30)} months</span></li>)}
+      </ul>
+      <Note tone="good">Launch offers: your first event free with <strong>FIRSTEVENT</strong>, or 50% off any plan with <strong>LAUNCH50</strong>.</Note>
+    </Card>
   )
 }

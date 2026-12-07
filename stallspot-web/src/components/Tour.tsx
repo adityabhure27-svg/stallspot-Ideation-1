@@ -9,8 +9,8 @@ import { useSession } from '../lib/session'
  * and can be replayed from the "?" button. Seen tours are remembered in the browser and, when signed in, on the
  * account (user metadata), so they don't repeat on another device. Steps whose element isn't on the page are skipped.
  */
-type Step = { target: string; title: string; body: string }
-type TourKey = 'home' | 'event' | 'vendor' | 'organizer' | 'org-event'
+type Step = { target: string; title: string; body: string; optional?: boolean }
+type TourKey = 'home' | 'event' | 'vendor' | 'organizer' | 'org-event' | 'plans'
 
 const TOURS: Record<TourKey, Step[]> = {
   home: [
@@ -23,6 +23,7 @@ const TOURS: Record<TourKey, Step[]> = {
   event: [
     { target: 'event-details', title: 'The event at a glance', body: 'Venue, dates, stall pricing and the categories the organizer is looking for.' },
     { target: 'choose-cta', title: 'Pick your stall', body: 'See how many stalls are free and jump to the layout. No sign-up needed to look around.' },
+    { target: 'layout-zoom', title: 'Zoom into the layout', body: 'Pinch, double-tap or use + and − to see every stall up close. ⤢ opens it full screen.', optional: true },
     { target: 'stall-board', title: 'Tap a stall', body: 'See its size, price and what’s included, then request it or ask for a callback about it.' },
     { target: 'stall-legend', title: 'What the colours mean', body: 'Green is available. On hold means offered to another vendor. Grey is booked.' },
     { target: 'vendor-panel', title: 'Send it in one step', body: 'When you send a request, add your business name, phone, email and a password once. Nothing is booked until the organizer confirms your payment.' },
@@ -33,6 +34,7 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'nav-/vendor/bookings', title: 'Offers and bookings', body: 'When an organizer offers you a stall, accept it here, pay the organizer directly and upload your payment proof.' },
     { target: 'nav-/vendor/payments|nav-more', title: 'Payment checks', body: 'Your booking is confirmed only after the organizer verifies your payment. Track that here.' },
     { target: 'nav-/vendor/help|nav-more', title: 'Help during the event', body: 'Power out or need water? Send the organizer a help request from your stall.' },
+    { target: 'nav-/vendor/profile|nav-more', title: 'Stall alerts', body: 'In your profile, choose cities and event types. We’ll tell you when stalls open, including office and cafeteria brand days.' },
     { target: 'tour-help', title: 'Replay any time', body: 'Tap ? to see this walkthrough again.' },
   ],
   organizer: [
@@ -40,6 +42,7 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'nav-/organizer/leads', title: 'Enquiries and callbacks', body: 'Vendors’ questions and callback requests, including ones about a specific stall.' },
     { target: 'nav-/organizer/bookings', title: 'Stall requests', body: 'Review requests, offer a stall, and see who accepted.' },
     { target: 'nav-/organizer/payments|nav-more', title: 'Verify payments', body: 'Vendors pay you directly and upload proof. Verifying it confirms the booking.' },
+    { target: 'nav-/organizer/plans|nav-more', title: 'Plans & billing', body: 'Buy events to publish, from ₹199. Your first event can be free with FIRSTEVENT.' },
     { target: 'nav-/organizer/help|nav-more', title: 'Help requests', body: 'During the event, vendors’ help requests arrive here and with your staff.' },
     { target: 'tour-help', title: 'Replay any time', body: 'Tap ? to see this walkthrough again.' },
   ],
@@ -50,6 +53,11 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'org-payment', title: '4. Payment details', body: 'Your UPI ID and instructions, shown only to vendors who accept a stall.' },
     { target: 'org-publish', title: '5. Publish and run it', body: 'Publish when ready (anything missing is listed). Later, close registration or mark the event live here.' },
   ],
+  plans: [
+    { target: 'plan-current', title: 'Your plan', body: 'How many events you can still publish, and until when.' },
+    { target: 'plan-buy', title: 'Buy events', body: 'Pick a pack, add a coupon if you have one, then pay StallSpot by UPI and enter the reference (UTR). Your plan starts once we verify it.' },
+    { target: 'plan-history', title: 'Your orders', body: 'Every order and payment, with its status.' },
+  ],
 }
 
 function tourFor(path: string): TourKey | null {
@@ -58,6 +66,7 @@ function tourFor(path: string): TourKey | null {
   if (/^\/organizer\/events\/[^/]+$/.test(path)) return 'org-event'
   if (path === '/organizer') return 'organizer'
   if (path === '/vendor') return 'vendor'
+  if (path === '/organizer/plans') return 'plans'
   return null
 }
 
@@ -101,7 +110,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     let tries = 0
     const tick = () => {
       const steps = TOURS[k].filter(s => find(s.target))
-      if (steps.length === TOURS[k].length || tries > 24) { if (steps.length) setRun({ key: k, steps, i: 0 }); return }
+      if (TOURS[k].every(s => s.optional || steps.includes(s)) || tries > 24) { if (steps.length) setRun({ key: k, steps, i: 0 }); return }
       tries++; timer = window.setTimeout(tick, 250)
     }
     let timer = window.setTimeout(tick, 400)
@@ -156,6 +165,8 @@ function TourCard({ step, i, n, onBack, onNext, onSkip }: { step: Step; i: numbe
 
   const W = 340, pad = 8
   let pos: React.CSSProperties = {}
+  // phones: the card is a bottom sheet; when the target sits low (end of a page), it moves to the top instead
+  if (phone && rect && rect.top > window.innerHeight * 0.45) pos = { top: 72, bottom: 'auto' }
   if (!phone && rect) {
     if (rect.right < 300) pos = { left: rect.right + 16, top: Math.min(Math.max(16, rect.top - 8), window.innerHeight - 260) } // sidebar item
     else {
@@ -168,7 +179,7 @@ function TourCard({ step, i, n, onBack, onNext, onSkip }: { step: Step; i: numbe
   return (
     <>
       {rect && <div className="tour-spot" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />}
-      <div className={`tour-card ${phone ? 'docked' : ''}`} role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body" style={phone ? undefined : { width: W, ...pos }}>
+      <div className={`tour-card ${phone ? 'docked' : ''}`} role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body" style={phone ? pos : { width: W, ...pos }}>
         <p className="tour-count">Step {i + 1} of {n}</p>
         <h3 id="tour-title">{step.title}</h3>
         <p id="tour-body">{step.body}</p>

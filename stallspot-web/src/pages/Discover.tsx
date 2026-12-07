@@ -222,6 +222,7 @@ export function Home() {
           </div>
           <div className="row"><Link to="/signup" className="btn btn-primary">Join as a vendor</Link><Link to="/start" className="btn btn-dark">List your event</Link></div>
         </section>
+        <BrandFamily />
       </div>
       <Footer />
     </>
@@ -305,5 +306,31 @@ export function Footer() {
       </div>
       <div style={{ borderTop: '1px solid rgba(255,255,255,.12)' }}><p className="small" style={{ maxWidth: 1200, margin: '0 auto', padding: '14px 20px', color: '#AEB6C7' }}>© {new Date().getFullYear()} StallSpot. Payments are made directly to organizers; StallSpot doesn’t hold or process money.</p></div>
     </footer>
+  )
+}
+
+/* The StallSpot family: the platform's pillars, each with its own mark under the one StallSpot wordmark. */
+const FAMILY: { key: string; name: string; line: string }[] = [
+  { key: 'connect', name: 'StallSpot Connect', line: 'Organizers, vendors and venues finding each other, including office and cafeteria brand days.' },
+  { key: 'originals', name: 'StallSpot Originals', line: 'Signature markets and events run by StallSpot.' },
+  { key: 'spotlight', name: 'StallSpot Spotlight', line: 'Unique brands, special stalls and new finds, featured.' },
+  { key: 'gifting', name: 'StallSpot Gifting', line: 'Curated gifts from the vendors you meet at our events.' },
+  { key: 'gather', name: 'StallSpot Gather', line: 'Workshops and meetups to create, learn and connect.' },
+  { key: 'community', name: 'StallSpot Community', line: 'The people, ideas and places behind every market.' },
+]
+function BrandFamily() {
+  return (
+    <section className="stack" aria-labelledby="family-h">
+      <div><span className="eyebrow">The StallSpot family</span><h2 id="family-h">More than a stall booking app</h2></div>
+      <div className="family">
+        {FAMILY.map(f => (
+          <article key={f.key} className="glass family-card">
+            <img src={`/brand/family/${f.key}.webp`} alt={f.name} loading="lazy" width={560} height={300} />
+            <p className="small">{f.line}</p>
+            <span className="badge badge-neutral" style={{ alignSelf: 'flex-start' }}>Coming soon</span>
+          </article>
+        ))}
+      </div>
+    </section>
   )
 }

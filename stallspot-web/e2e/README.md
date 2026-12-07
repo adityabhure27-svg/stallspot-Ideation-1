@@ -34,7 +34,7 @@ python e2e/stall_setup.py http://localhost:5173
 
 ## First-time walkthroughs
 
-`tour_check.py` checks the five walkthroughs (home, event page, vendor workspace, organizer workspace, organizer event
+`tour_check.py` checks the six walkthroughs (home, event page, vendor workspace, organizer workspace, plans & billing, organizer event
 setup) at phone and desktop widths: each starts on its own for a first-time visitor, every step finds its element, the
 card stays on screen without covering what it points at, Back/Next/Done/Esc work, it doesn't repeat once finished, and
 the **?** button replays it. Demo accounts' "seen" lists are reset afterwards. The other tests switch walkthroughs off
@@ -53,4 +53,23 @@ checks a callback about a stall is pre-filled, and withdraws the test request.
 
 ```bash
 python e2e/guest_request.py http://localhost:5173
+```
+
+## Plans, zoom and brand alerts
+
+`plan_purchase.py`: an organizer (camp-makers demo, 390 px) applies a one-off coupon made for the run, chooses Starter 3,
+pays by UPI reference; admin rejects it with a note, the organizer resends, admin verifies; the new plan holds 3 events
+plus any unused ones. The coupon is paused afterwards. Each run adds a verified test order on Dev.
+
+`layout_zoom.py`: signed out on a phone, the venue layout zooms with + / − / Fit, double-tap and drag, opens full screen
+and closes with Close or Escape, with no sideways scrolling and the stall board still working below.
+
+`brand_alerts.py`: a vendor turns on stall alerts for a test city and office brand days; an organizer hosts as a company;
+publishing an office brand day there notifies the vendor and the event page shows the office host. The event is
+cancelled and both profiles are reset afterwards. Each run uses one event from the demo organizer's plan.
+
+```
+python e2e/plan_purchase.py http://localhost:5173
+python e2e/layout_zoom.py http://localhost:5173
+python e2e/brand_alerts.py http://localhost:5173
 ```
