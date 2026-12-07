@@ -9,4 +9,5 @@ $PSQL -f tests/test_flows_and_security.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERRO
 $PSQL -f tests/test_discovery.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 $PSQL -f tests/test_cancellation.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 $PSQL -f tests/test_geo.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
+$PSQL -f tests/test_stall_board.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 ./tests/test_concurrency.sh

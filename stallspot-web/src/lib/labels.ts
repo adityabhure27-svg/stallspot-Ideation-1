@@ -30,7 +30,7 @@ export const EVENT: Map = {
 }
 export const ORG: Map = { pending: ['Pending review', 'warn'], approved: ['Approved', 'good'], rejected: ['Rejected', 'bad'], suspended: ['Suspended', 'bad'] }
 export const SUB: Map = { pending_payment: ['Pending payment', 'warn'], active: ['Active', 'good'], expired: ['Expired', 'neutral'], suspended: ['Suspended', 'bad'], cancelled: ['Cancelled', 'neutral'] }
-export const AVAIL: Map = { available: ['Available', 'good'], held: ['Taken', 'neutral'], booked: ['Booked', 'neutral'], unavailable: ['Unavailable', 'neutral'] }
+export const AVAIL: Map = { available: ['Available', 'good'], held: ['On hold', 'warn'], booked: ['Booked', 'neutral'], unavailable: ['Not for sale', 'neutral'] }
 
 export const MODE: Record<string, string> = { lead_generation: 'Lead generation', website_booking: 'Website booking', combined: 'Combined' }
 export const MODE_HELP: Record<string, string> = {

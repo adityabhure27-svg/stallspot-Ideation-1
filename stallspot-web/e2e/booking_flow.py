@@ -21,7 +21,7 @@ def available_value(select):
     select.locator('option').nth(2).wait_for(state='attached', timeout=15000)  # stall list loaded
     for o in select.locator('option').all():
         v, t = o.get_attribute('value'), o.inner_text()
-        if v and not any(w in t.lower() for w in ('taken', 'booked', 'unavailable', 'held')): return v, t
+        if v and not any(w in t.lower() for w in ('on hold', 'booked', 'not for sale', 'taken', 'unavailable', 'held')): return v, t
     return None, None
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])

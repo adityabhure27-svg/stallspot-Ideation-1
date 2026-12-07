@@ -8,7 +8,7 @@ import { Cover } from './Discover'
 import { NewPasswordForm } from '../components/Password'
 import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, MODE_HELP, ORG, PAYMENT, REQUEST, SUB, ago, assistCat, label, money, when } from '../lib/labels'
 import { StallPicker, loadStalls } from '../components/StallPicker'
-import { expandCodes } from '../lib/stalls'
+import { nextRowPrefix, rowCodes } from '../lib/stalls'
 import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
 
 type Person = { name: string; business: string | null; phone: string | null; category: string | null }
@@ -158,8 +158,8 @@ export function OrgEventEditor() {
       <CoverForm ev={ev} onDone={bump} />
           <DetailsForm ev={ev} onDone={bump} />
       <Categories ev={ev} cats={data.cats} bal={data.bal} onDone={bump} />
-      {needsStalls && <Stalls ev={ev} stalls={data.stalls} cats={data.cats} onDone={bump} />}
       {needsStalls && <LayoutEditor ev={ev} stalls={data.stalls} reloadKey={tick} onDone={bump} />}
+      {needsStalls && <Stalls ev={ev} stalls={data.stalls} cats={data.cats} onDone={bump} />}
       {needsStalls && <PaymentSettings ev={ev} pay={data.pay} onDone={bump} />}
     </div>
   )
@@ -222,7 +222,7 @@ function DetailsForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
     title: ev.title, description: ev.description ?? '', venue_name: ev.venue_name ?? '', venue_address: ev.venue_address ?? '', city: ev.city ?? '',
     starts_at: toLocal(ev.starts_at), ends_at: toLocal(ev.ends_at), registration_opens_at: toLocal(ev.registration_opens_at), registration_closes_at: toLocal(ev.registration_closes_at),
     operating_mode: ev.operating_mode, allow_enquiry: ev.allow_enquiry, allow_callback: ev.allow_callback, proposal_hold_hours: ev.proposal_hold_hours?.toString() ?? '',
-    rules: ev.rules ?? '', pricing_display: ev.pricing_display ?? '', visibility: ev.visibility, stall_presentation: ev.stall_presentation,
+    rules: ev.rules ?? '', pricing_display: ev.pricing_display ?? '', visibility: ev.visibility,
     category: (ev as { category?: string }).category ?? 'other',
   })
   const a = useAction()
@@ -233,7 +233,7 @@ function DetailsForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
       title: f.title, description: f.description || null, venue_name: f.venue_name || null, venue_address: f.venue_address || null, city: f.city || null,
       starts_at: fromLocal(f.starts_at), ends_at: fromLocal(f.ends_at), registration_opens_at: fromLocal(f.registration_opens_at), registration_closes_at: fromLocal(f.registration_closes_at),
       operating_mode: f.operating_mode, allow_enquiry: f.allow_enquiry, allow_callback: f.allow_callback, proposal_hold_hours: f.proposal_hold_hours ? Number(f.proposal_hold_hours) : null,
-      rules: f.rules || null, pricing_display: f.pricing_display || null, visibility: f.visibility, stall_presentation: f.stall_presentation, category: f.category,
+      rules: f.rules || null, pricing_display: f.pricing_display || null, visibility: f.visibility, category: f.category,
     } }), 'Event saved').then(onDone)
   }
   return (
@@ -258,7 +258,6 @@ function DetailsForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
         <label className="row small"><input type="checkbox" checked={f.allow_enquiry} onChange={e => setF({ ...f, allow_enquiry: e.target.checked })} /> Allow enquiries</label>
         <label className="row small"><input type="checkbox" checked={f.allow_callback} onChange={e => setF({ ...f, allow_callback: e.target.checked })} /> Allow callback requests</label></div>}
       {f.operating_mode !== 'lead_generation' && <div className="grid">
-        <Pills label="Stall setup" value={f.stall_presentation} onChange={v => setF({ ...f, stall_presentation: v })} options={[['individual_records', 'Stall list only'], ['layout_with_list', 'Layout + stall list']]} />
         <Field label="Proposal response deadline (hours, optional)" hint="Leave empty for no hold. If set, unanswered proposals are released automatically.">
           <input type="number" min={1} max={720} value={f.proposal_hold_hours} onChange={s('proposal_hold_hours')} /></Field></div>}
       <Field label="Rules"><textarea maxLength={5000} value={f.rules} onChange={s('rules')} /></Field>
@@ -299,34 +298,74 @@ function Categories({ ev, cats, bal, onDone }: { ev: Tables<'events'>; cats: Tab
 }
 
 function Stalls({ ev, stalls, cats, onDone }: { ev: Tables<'events'>; stalls: Tables<'event_stalls'>[]; cats: Tables<'event_categories'>[]; onDone: () => void }) {
-  const [codes, setCodes] = useState(''); const [zone, setZone] = useState(''); const [price, setPrice] = useState(''); const [power, setPower] = useState(false); const [cat, setCat] = useState('')
+  const blank = () => ({ zone: '', prefix: nextRowPrefix(stalls.map(s => s.code)), count: '10', start: '1', size: '', price: '', cat: '', incl: '', power: false })
+  const [f, setF] = useState(blank)
+  const [editing, setEditing] = useState('')
   const a = useAction()
-  const preview = useMemo(() => expandCodes(codes), [codes])
+  const codes = useMemo(() => rowCodes(f.prefix, Number(f.count), Number(f.start)), [f.prefix, f.count, f.start])
+  const clash = codes.filter(c => stalls.some(s => s.code.toUpperCase() === c))
+  const set = (k: keyof ReturnType<typeof blank>) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const add = (e: FormEvent) => { e.preventDefault(); a.run('add', async () => {
-    const rows = preview.map((code, i) => ({ event_id: ev.id, code, zone: zone || null, price_amount: price ? +price : null, has_power: power, category_id: cat || null, sort_order: stalls.length + i }))
-    ok(await supabase.from('event_stalls').insert(rows)); setCodes('')
-  }, `${preview.length} stall${preview.length === 1 ? '' : 's'} added`).then(onDone) }
+    const rows = codes.map((code, i) => ({ event_id: ev.id, code, zone: f.zone.trim() || `Row ${f.prefix.toUpperCase()}`, dimensions: f.size.trim() || null,
+      price_amount: f.price ? +f.price : null, has_power: f.power, category_id: f.cat || null, description: f.incl.trim() || null, sort_order: stalls.length + i }))
+    ok(await supabase.from('event_stalls').insert(rows))
+  }, `${codes.length} stalls added`).then(done => { if (done) { onDone(); setF({ ...blank(), prefix: nextRowPrefix([...stalls.map(s => s.code), ...codes]), size: f.size, price: f.price, incl: f.incl, power: f.power }) } }) }
   return (
     <Card>
       <h2>Stalls ({stalls.length})</h2>
-      <p className="small muted">No drawing needed: type stall codes. A range like <code>B-1..B-12</code> adds twelve at once.</p>
-      <form className="stack" onSubmit={add}>
+      <p className="small muted">Add your stalls one row at a time: how many stalls the row has, their size, price and what’s included. Vendors see them as a stall board under your layout picture. You can edit any stall afterwards.</p>
+      <form className="stack note" onSubmit={add}>
+        <p className="field-label">Add a row of stalls</p>
         <div className="grid">
-          <Field label="Stall codes" hint={preview.length ? `${preview.length}: ${preview.slice(0, 6).join(', ')}${preview.length > 6 ? '…' : ''}` : undefined}><input required value={codes} onChange={e => setCodes(e.target.value)} placeholder="B-1..B-12, C-1..C-6" /></Field>
-          <Field label="Zone"><input maxLength={60} value={zone} onChange={e => setZone(e.target.value)} placeholder="Crafts lane" /></Field>
-          <Field label="Price (₹)"><input type="number" min={0} value={price} onChange={e => setPrice(e.target.value)} /></Field>
-          <Field label="Category (optional)"><select value={cat} onChange={e => setCat(e.target.value)}><option value="">Any</option>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+          <Field label="Row name" hint="e.g. Row A, Food court"><input maxLength={60} value={f.zone} onChange={set('zone')} placeholder={`Row ${f.prefix}`} /></Field>
+          <Field label="Stall code letter"><input required maxLength={8} value={f.prefix} onChange={set('prefix')} /></Field>
+          <Field label="Stalls in this row"><input required type="number" min={1} max={200} value={f.count} onChange={set('count')} /></Field>
+          <Field label="First stall number"><input required type="number" min={0} max={999} value={f.start} onChange={set('start')} /></Field>
+          <Field label="Size" hint="e.g. 3 × 3 m"><input maxLength={40} value={f.size} onChange={set('size')} /></Field>
+          <Field label="Price per stall (₹)"><input type="number" min={0} value={f.price} onChange={set('price')} /></Field>
+          <Field label="Category"><select value={f.cat} onChange={set('cat')}><option value="">Any category</option>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+          <Field label="What’s included" hint="e.g. 1 table, 2 chairs, canopy"><input maxLength={500} value={f.incl} onChange={set('incl')} /></Field>
         </div>
-        <label className="row small"><input type="checkbox" checked={power} onChange={e => setPower(e.target.checked)} /> Has power</label>
-        <Button busy={a.busy === 'add'} disabled={!preview.length} style={{ alignSelf: 'flex-start' }}>Add stalls</Button>
+        <label className="row small"><input type="checkbox" checked={f.power} onChange={e => setF({ ...f, power: e.target.checked })} /> Power point in every stall of this row</label>
+        <p className="small muted">{codes.length ? `Creates ${codes.length}: ${codes.slice(0, 4).join(', ')}${codes.length > 4 ? ` … ${codes[codes.length - 1]}` : ''}` : 'Enter a code letter and how many stalls.'}</p>
+        {clash.length > 0 && <Note tone="warn">{clash.slice(0, 5).join(', ')}{clash.length > 5 ? '…' : ''} already exist. Change the code letter or first number.</Note>}
+        <Button busy={a.busy === 'add'} disabled={!codes.length || clash.length > 0} style={{ alignSelf: 'flex-start' }}>Add {codes.length || ''} stalls</Button>
       </form>
       <ErrorNote error={a.error} />
-      <div className="scroll"><table className="t"><thead><tr><th>Code</th><th>Zone</th><th>Price</th><th>Power</th><th>Status</th><th /></tr></thead><tbody>
-        {stalls.map(s => <tr key={s.id}><td><strong>{s.code}</strong></td><td>{s.zone ?? '—'}</td><td>{money(s.price_amount)}</td><td>{s.has_power ? 'Yes' : 'No'}</td>
-          <td><Button variant="ghost" onClick={() => a.run(`s${s.id}`, async () => { ok(await supabase.from('event_stalls').update({ base_status: s.base_status === 'available' ? 'unavailable' : 'available' }).eq('id', s.id)) }).then(onDone)}>{s.base_status === 'available' ? 'Available' : 'Unavailable'}</Button></td>
-          <td><ConfirmButton label="Delete" confirm={`Delete ${s.code}?`} onConfirm={() => a.run(`d${s.id}`, async () => { ok(await supabase.from('event_stalls').delete().eq('id', s.id)) }, 'Stall deleted').then(onDone)} /></td></tr>)}
-      </tbody></table></div>
+      {stalls.length > 0 && <div className="scroll"><table className="t"><thead><tr><th>Stall</th><th>Row</th><th>Size</th><th>Price</th><th>Included</th><th>Status</th><th /></tr></thead><tbody>
+        {stalls.map(s => editing === s.id
+          ? <tr key={s.id}><td colSpan={7}><StallEdit stall={s} cats={cats} onClose={() => setEditing('')} onDone={onDone} /></td></tr>
+          : <tr key={s.id}><td><strong>{s.code}</strong></td><td>{s.zone ?? '—'}</td><td>{s.dimensions ?? '—'}</td><td>{money(s.price_amount)}</td>
+            <td className="small">{[s.has_power && 'Power', s.description].filter(Boolean).join(' · ') || '—'}</td>
+            <td><Button variant="ghost" onClick={() => a.run(`s${s.id}`, async () => { ok(await supabase.from('event_stalls').update({ base_status: s.base_status === 'available' ? 'unavailable' : 'available' }).eq('id', s.id)) }).then(onDone)}>{s.base_status === 'available' ? 'For sale' : 'Not for sale'}</Button></td>
+            <td><div className="row"><Button variant="ghost" onClick={() => setEditing(s.id)}>Edit</Button>
+              <ConfirmButton label="Delete" confirm={`Delete ${s.code}?`} onConfirm={() => a.run(`d${s.id}`, async () => { ok(await supabase.from('event_stalls').delete().eq('id', s.id)) }, 'Stall deleted').then(onDone)} /></div></td></tr>)}
+      </tbody></table></div>}
     </Card>
+  )
+}
+
+function StallEdit({ stall, cats, onClose, onDone }: { stall: Tables<'event_stalls'>; cats: Tables<'event_categories'>[]; onClose: () => void; onDone: () => void }) {
+  const [f, setF] = useState({ zone: stall.zone ?? '', size: stall.dimensions ?? '', price: stall.price_amount == null ? '' : String(stall.price_amount), cat: stall.category_id ?? '', incl: stall.description ?? '', power: stall.has_power })
+  const a = useAction()
+  const save = (e: FormEvent) => { e.preventDefault(); a.run('save', async () => {
+    ok(await supabase.from('event_stalls').update({ zone: f.zone.trim() || null, dimensions: f.size.trim() || null, price_amount: f.price ? +f.price : null,
+      category_id: f.cat || null, description: f.incl.trim() || null, has_power: f.power }).eq('id', stall.id))
+  }, `${stall.code} saved`).then(done => { if (done) { onDone(); onClose() } }) }
+  return (
+    <form className="stack" onSubmit={save}>
+      <p className="field-label">Edit {stall.code}</p>
+      <div className="grid">
+        <Field label="Row name"><input maxLength={60} value={f.zone} onChange={e => setF({ ...f, zone: e.target.value })} /></Field>
+        <Field label="Size"><input maxLength={40} value={f.size} onChange={e => setF({ ...f, size: e.target.value })} /></Field>
+        <Field label="Price (₹)"><input type="number" min={0} value={f.price} onChange={e => setF({ ...f, price: e.target.value })} /></Field>
+        <Field label="Category"><select value={f.cat} onChange={e => setF({ ...f, cat: e.target.value })}><option value="">Any category</option>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+        <Field label="What’s included"><input maxLength={500} value={f.incl} onChange={e => setF({ ...f, incl: e.target.value })} /></Field>
+      </div>
+      <label className="row small"><input type="checkbox" checked={f.power} onChange={e => setF({ ...f, power: e.target.checked })} /> Power point included</label>
+      <ErrorNote error={a.error} />
+      <div className="row"><Button variant="primary" busy={a.busy === 'save'}>Save</Button><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button></div>
+    </form>
   )
 }
 
@@ -360,11 +399,11 @@ function LayoutEditor({ ev, stalls, reloadKey, onDone }: { ev: Tables<'events'>;
   return (
     <Card>
       <h2>Layout</h2>
-      <p className="small muted">Upload your layout as a picture or PDF. It’s a visual reference; vendors still choose from the stall list. Optionally place a marker for each stall so vendors can tap it on the map.</p>
-      <Field label="Upload layout" error={fileErr} hint="JPG, PNG, WebP or PDF, up to 10 MB."><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></Field>
+      <p className="small muted">Upload a picture of your venue layout: a drawing, a plan or a photo of a sketch. Vendors see it above your stall board, so they know where each row is. Pinning stalls on the picture is optional.</p>
+      <Field label="Layout picture" error={fileErr} hint="JPG, PNG, WebP or PDF, up to 10 MB."><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></Field>
       {data?.img && (
         <>
-          <div className="row"><Field label="Place a marker for"><select value={placing} onChange={e => setPlacing(e.target.value)}><option value="">Choose a stall, then tap the map</option>{stalls.map(s => <option key={s.id} value={s.id}>{s.code}{data.stalls.find(x => x.stall_id === s.id)?.marker_x != null ? ' (move)' : ''}</option>)}</select></Field></div>
+          <div className="row"><Field label="Optional: pin a stall on the picture"><select value={placing} onChange={e => setPlacing(e.target.value)}><option value="">Choose a stall, then tap the picture</option>{stalls.map(s => <option key={s.id} value={s.id}>{s.code}{data.stalls.find(x => x.stall_id === s.id)?.marker_x != null ? ' (move)' : ''}</option>)}</select></Field></div>
           <div className={`map ${placing ? 'placing' : ''}`} onClick={place}>
             <img ref={img} src={data.img} alt="Event layout" />
             {data.stalls.filter(s => s.marker_x != null).map(s => (

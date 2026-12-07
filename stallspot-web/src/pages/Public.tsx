@@ -37,6 +37,7 @@ export function EventPage() {
   const { data, error, loading, reload } = useAsync(() => loadEvent(slug, session?.user.id), [slug, session?.user.id])
   const [action, setAction] = useState<Action>(null)
   const [pref, setPref] = useState('')
+  const [leadMsg, setLeadMsg] = useState('')
   const nav = useNavigate()
   const formRef = useRef<HTMLDivElement>(null)
   const ev0 = data?.ev
@@ -56,9 +57,15 @@ export function EventPage() {
   const cat = catOf((ev as { category?: string }).category)
   const canLead = ev.operating_mode !== 'website_booking'
   const canBook = ev.operating_mode !== 'lead_generation' && ev.status === 'published'
+  const gate = () => {
+    const back = `/e/${ev.slug}`
+    if (!session) { nav(`/signin?next=${encodeURIComponent(back)}`); return false }
+    if (!isVendor) { nav(`/start?next=${encodeURIComponent(back)}`); return false }
+    return true
+  }
   const isVendor = available.includes('vendor')
   const place = [ev.venue_name, ev.city].filter(Boolean).join(', ')
-  const mapsUrl = place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([ev.venue_name, ev.venue_address, ev.city].filter(Boolean).join(', '))}` : null
+  const mapsUrl = place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueLine(ev.venue_name, ev.venue_address, ev.city))}` : null
   const share = async () => {
     const url = location.href
     try { if (navigator.share) await navigator.share({ title: ev.title, url }); else { await navigator.clipboard.writeText(url) } } catch { /* cancelled */ }
@@ -91,7 +98,7 @@ export function EventPage() {
             <Card>
               <h2>Details</h2>
               <dl className="kv">
-                <dt>Venue</dt><dd>{[ev.venue_name, ev.venue_address, ev.city].filter(Boolean).join(', ') || '—'}</dd>
+                <dt>Venue</dt><dd>{venueLine(ev.venue_name, ev.venue_address, ev.city) || '—'}</dd>
                 {ev.registration_closes_at && <><dt>Vendor registration closes</dt><dd>{when(ev.registration_closes_at, null, ev.timezone)}</dd></>}
                 {ev.pricing_display && <><dt>Stall pricing</dt><dd>{ev.pricing_display}</dd></>}
               </dl>
@@ -99,11 +106,12 @@ export function EventPage() {
             </Card>
             {ev.rules && <Card><h2>Vendor rules</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.rules}</p></Card>}
             {ev.operating_mode !== 'lead_generation' && <Card><h2>Stall layout</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value={pref} purpose="prefer" onChange={id => {
-              const back = `/e/${ev.slug}`
-              if (!session) { nav(`/signin?next=${encodeURIComponent(back)}`); return }
-              if (!isVendor) { nav(`/start?next=${encodeURIComponent(back)}`); return }
+              if (!gate()) return
               setPref(id); if (canBook) setAction('book')
-            }} />
+            }} onAsk={canLead && ev.allow_callback ? st => {
+              if (!gate()) return
+              setLeadMsg(`About stall ${st.code}${st.zone ? ` (${st.zone})` : ''}: `); setAction('callback')
+            } : undefined} />
             {!session && <p className="small muted">Sign in as a vendor to pick a stall.</p>}</Card>}
           </div>
           <aside className="side">
@@ -130,7 +138,7 @@ export function EventPage() {
         </div>
         <div ref={formRef} style={{ scrollMarginTop: 90 }}>
           {session && isVendor && action === 'book' && <BookForm eventId={ev.id} cats={cats.filter(c => c.is_open)} pref={pref} setPref={setPref} onDone={() => setAction(null)} />}
-          {session && isVendor && (action === 'enquiry' || action === 'callback') && <LeadForm eventId={ev.id} type={action} onDone={() => setAction(null)} />}
+          {session && isVendor && (action === 'enquiry' || action === 'callback') && <LeadForm key={`${action}-${leadMsg}`} eventId={ev.id} type={action} initial={leadMsg} onDone={() => { setAction(null); setLeadMsg('') }} />}
         </div>
       </div>
       <Footer />
@@ -138,10 +146,16 @@ export function EventPage() {
   )
 }
 
-function LeadForm({ eventId, type, onDone }: { eventId: string; type: 'enquiry' | 'callback'; onDone: () => void }) {
+/** "Hall, Hall, Baner, Pune, Pune" → "Hall, Baner, Pune": each part once, in order. */
+function venueLine(...parts: (string | null)[]) {
+  const seen = new Set<string>()
+  return parts.flatMap(p => (p ?? '').split(',')).map(x => x.trim()).filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).join(', ')
+}
+
+function LeadForm({ eventId, type, initial = '', onDone }: { eventId: string; type: 'enquiry' | 'callback'; initial?: string; onDone: () => void }) {
   const nav = useNavigate()
   const [key] = useState(idem)
-  const [msg, setMsg] = useState('')
+  const [msg, setMsg] = useState(initial)
   const [win, setWin] = useState<'Morning 9–12' | 'Afternoon 12–5' | 'Evening 5–8'>('Evening 5–8')
   const a = useAction()
   const submit = (e: FormEvent) => {
@@ -185,7 +199,7 @@ function BookForm({ eventId, cats, pref, setPref, onDone }: { eventId: string; c
       <form className="stack" onSubmit={submit}>
         <div className="row between"><h2 tabIndex={-1}>Request a stall</h2><Button type="button" variant="ghost" onClick={onDone}>Close</Button></div>
         {cats.length > 0 && <Pills label="Category" value={cat} onChange={setCat} options={cats.map(c => [c.id, c.name] as [string, string])} />}
-        <StallPicker eventId={eventId} value={pref} onChange={setPref} purpose="prefer" />
+        <StallPicker eventId={eventId} value={pref} onChange={setPref} purpose="prefer" compact />
         <Pills label="Do you need electricity?" value={power} onChange={setPower} options={[['yes', 'Yes'], ['no', 'No']]} />
         <Field label="Space needs (optional)"><input maxLength={200} value={space} onChange={e => setSpace(e.target.value)} placeholder="e.g. 3×3 m, corner preferred" /></Field>
         <Field label="Notes for the organizer (optional)"><textarea maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></Field>

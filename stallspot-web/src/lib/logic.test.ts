@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checkImage, errorCode, friendlyError, slugify, storagePath, toMarker } from './api'
-import { expandCodes } from './stalls'
+import { nextRowPrefix, rowCodes } from './stalls'
 import { ASSIST, BOOKING, label, money, when } from './labels'
 
 describe('error mapping', () => {
@@ -18,17 +18,22 @@ describe('error mapping', () => {
   })
 })
 
-describe('stall codes', () => {
-  it('expands ranges and keeps padding', () => {
-    expect(expandCodes('B-1..B-3')).toEqual(['B-1', 'B-2', 'B-3'])
-    expect(expandCodes('C-01..C-03, X')).toEqual(['C-01', 'C-02', 'C-03', 'X'])
-    expect(expandCodes('A1..3')).toEqual(['A1', 'A2', 'A3'])
+describe('stall rows', () => {
+  it('numbers a row with padding', () => {
+    expect(rowCodes('A', 3)).toEqual(['A-01', 'A-02', 'A-03'])
+    expect(rowCodes('b', 2, 9)).toEqual(['B-09', 'B-10'])
+    expect(rowCodes('C', 3, 99)).toEqual(['C-099', 'C-100', 'C-101'])
   })
-  it('dedupes and ignores blanks', () => {
-    expect(expandCodes('A, A,, B\nB')).toEqual(['A', 'B'])
+  it('cleans the prefix and refuses bad counts', () => {
+    expect(rowCodes(' food court! ', 1)).toEqual(['FOODCOUR-01'])
+    expect(rowCodes('A', 0)).toEqual([])
+    expect(rowCodes('A', 500)).toEqual([])
+    expect(rowCodes('', 3)).toEqual([])
   })
-  it('refuses absurd ranges', () => {
-    expect(expandCodes('Z1..Z9999')).toEqual([])
+  it('suggests the next free row letter', () => {
+    expect(nextRowPrefix([])).toBe('A')
+    expect(nextRowPrefix(['A-01', 'B-01'])).toBe('C')
+    expect(nextRowPrefix(Array.from({ length: 26 }, (_, i) => `${String.fromCharCode(65 + i)}-01`))).toBe('AA')
   })
 })
 

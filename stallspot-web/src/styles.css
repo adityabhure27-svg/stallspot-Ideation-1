@@ -256,3 +256,26 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px } table.t th, 
 input[type=file] { min-height: 44px; padding: 6px; font-size: 14px }
 input[type=file]::file-selector-button { min-height: 34px; padding: 0 14px; margin-right: 10px; border-radius: 999px; border: 1px solid var(--border-subtle); background: #fff; color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer }
 @media (max-width: 600px) { .scroll > table.t { min-width: 560px } }
+
+/* stall board (vendor layout view) */
+.layout-pic { margin: 0; display: grid; gap: 6px }
+.layout-pic img { display: block; width: 100%; height: auto; border-radius: var(--r); border: 1.5px solid rgba(16, 23, 42, .2); background: #fff }
+.board { display: grid; gap: 14px }
+.board-label { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--text-primary) }
+.board-label .muted { font-weight: 500 }
+.board-stalls { display: flex; flex-wrap: wrap; gap: 6px }
+.stall-box { min-width: 64px; min-height: 52px; padding: 4px 8px; border-radius: 10px; border: 2px solid #15803D; background: #fff; display: grid; place-content: center; text-align: center; gap: 1px; cursor: pointer; font: inherit; color: var(--text-primary) }
+.stall-box b { font-size: 12.5px } .stall-box small { font-size: 11px; color: var(--text-secondary) }
+.stall-box.held { background: #FEF3C7; border-color: #B45309 }
+.stall-box.booked { background: #E5E7EB; border-color: #6B7280 }
+.stall-box.unavailable { background: #F9FAFB; border-style: dashed; border-color: #9CA3AF }
+.stall-box.held small, .stall-box.booked small, .stall-box.unavailable small { color: #374151 }
+.stall-box.open { box-shadow: 0 0 0 3px var(--brand-yellow) }
+.stall-box.on { outline: 3px solid var(--brand-navy); outline-offset: 2px }
+.stall-box:focus-visible { outline: 3px solid var(--brand-navy); outline-offset: 2px }
+.legend .sw { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 4px; border: 2px solid #15803D; background: #fff }
+.legend .sw.held { background: #FEF3C7; border-color: #B45309 } .legend .sw.booked { background: #E5E7EB; border-color: #6B7280 } .legend .sw.unavailable { border-style: dashed; border-color: #9CA3AF }
+.stall-detail { display: grid; gap: 10px; padding: 16px; border-radius: var(--r); border: 1.5px solid rgba(16, 23, 42, .2); background: #fff }
+.stall-detail h3 { margin: 0 }
+.pill-status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #15803D; color: #14532D; background: #F0FDF4 }
+.pill-status.held { border-color: #B45309; color: #78350F; background: #FEF3C7 } .pill-status.booked, .pill-status.unavailable { border-color: #6B7280; color: #374151; background: #F3F4F6 }

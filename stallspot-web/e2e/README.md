@@ -21,3 +21,13 @@ contrast (glass layers are blended), phone tap targets under 40 px, or content l
 ```bash
 python e2e/visual_audit.py http://localhost:5173 /tmp/visual-audit   # report.json + screenshots
 ```
+
+## Stall setup (organizer → vendor)
+
+`stall_setup.py` signs in as the demo organizer of *Aundh Books & Art Weekend*, adds a row of two stalls (code letter Z)
+with size, price and inclusions, edits one, then checks that a visitor on a phone sees the row on the stall board and
+the stall card shows every detail. The Z row is deleted at the start and the end.
+
+```bash
+python e2e/stall_setup.py http://localhost:5173
+```

@@ -1919,7 +1919,9 @@ export type Database = {
         Returns: {
           availability: string
           category_id: string
+          category_name: string
           code: string
+          description: string
           dimensions: string
           has_power: boolean
           marker_x: number
