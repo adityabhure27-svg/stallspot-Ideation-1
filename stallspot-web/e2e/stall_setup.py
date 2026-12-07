@@ -10,6 +10,7 @@ PW = 'Demo-34fesufDb8BWlE'
 SB = 'https://fyqdyvkrxywhzerdcunx.supabase.co'; KEY = 'sb_publishable_Yvzat4VJz1vh4aeiUXWONg_-Wp2hpOR'
 ORG, SLUG, TITLE = 'kp-collective@demo.stallspot.test', 'aundh-books-art-weekend', 'Aundh Books'
 results, errors = [], []
+NOTOUR = "try { localStorage.setItem('ss_tours_off', '1') } catch (e) {}"  # walkthroughs: tour_check.py
 def step(name, ok, detail=''): results.append((name, ok, detail)); print(('PASS ' if ok else 'FAIL ') + name + (f' — {detail}' if detail else ''), flush=True)
 def api(path, body=None, token=None, method=None):
     req = urllib.request.Request(SB + path, data=json.dumps(body).encode() if body is not None else None, method=method or ('POST' if body is not None else 'GET'),
@@ -22,7 +23,7 @@ cleanup()
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
     try:
-        org = b.new_context(viewport={'width': 1280, 'height': 900}).new_page(); org.on('pageerror', lambda e: errors.append(str(e)))
+        oc = b.new_context(viewport={'width': 1280, 'height': 900}); oc.add_init_script(NOTOUR); org = oc.new_page(); org.on('pageerror', lambda e: errors.append(str(e)))
         org.goto(f'{BASE}/signin?next=/organizer/events'); org.get_by_label('Email', exact=True).fill(ORG); org.get_by_label('Password').fill(PW)
         org.get_by_role('button', name='Sign in', exact=True).click(); org.wait_for_url('**/organizer/events*', timeout=20000)
         org.get_by_role('link', name=TITLE).first.click()
@@ -38,7 +39,7 @@ with sync_playwright() as p:
         edit = org.locator('form', has=org.get_by_text('Edit Z-02')); edit.get_by_label('Price (₹)').fill('1500'); edit.get_by_role('button', name='Save').click()
         expect(org.locator('tr', has_text='Z-02')).to_contain_text('₹1,500', timeout=15000)
         step('organizer edits one stall', True)
-        v = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); v.on('pageerror', lambda e: errors.append(str(e)))
+        vc = b.new_context(viewport={'width': 390, 'height': 844}); vc.add_init_script(NOTOUR); v = vc.new_page(); v.on('pageerror', lambda e: errors.append(str(e)))
         v.goto(f'{BASE}/e/{SLUG}'); box = v.locator('.stall-box', has_text='Z-02'); expect(box).to_be_visible(timeout=20000)
         step('visitor sees the new row on the stall board', v.locator('.board-label', has_text='E2E test row').count() == 1)
         box.click(); card = v.locator('.stall-detail'); expect(card).to_contain_text('Stall Z-02')

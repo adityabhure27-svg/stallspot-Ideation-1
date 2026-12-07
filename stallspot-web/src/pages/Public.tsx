@@ -95,7 +95,7 @@ export function EventPage() {
         <div className="split">
           <div className="main stack">
             {ev.description && <Card><h2>About this event</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.description}</p></Card>}
-            <Card>
+            <Card tour="event-details">
               <h2>Details</h2>
               <dl className="kv">
                 <dt>Venue</dt><dd>{venueLine(ev.venue_name, ev.venue_address, ev.city) || '—'}</dd>
@@ -105,7 +105,7 @@ export function EventPage() {
               {cats.length > 0 && <><p className="field-label">Vendor categories</p><div className="row">{cats.map(c => <Badge key={c.id} tone={c.is_open ? 'good' : 'neutral'}>{c.name}{c.is_open ? ' · open' : ' · closed'}</Badge>)}</div></>}
             </Card>
             {ev.rules && <Card><h2>Vendor rules</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.rules}</p></Card>}
-            {ev.operating_mode !== 'lead_generation' && <Card><h2>Stall layout</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value={pref} purpose="prefer" onChange={id => {
+            {ev.operating_mode !== 'lead_generation' && <Card tour="stall-layout"><h2>Stall layout</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value={pref} purpose="prefer" onChange={id => {
               if (!gate()) return
               setPref(id); if (canBook) setAction('book')
             }} onAsk={canLead && ev.allow_callback ? st => {
@@ -115,7 +115,7 @@ export function EventPage() {
             {!session && <p className="small muted">Sign in as a vendor to pick a stall.</p>}</Card>}
           </div>
           <aside className="side">
-            <div className="glass-strong cta-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="glass-strong cta-panel" data-tour="vendor-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <span className="eyebrow">For vendors</span>
               <h3>{canBook ? 'Want a stall here?' : 'Interested in selling here?'}</h3>
               {!session && <><p className="small">Sign in as a vendor to {canBook ? 'request a stall or ' : ''}contact the organizer.</p><Link className="btn btn-primary" to={`/signin?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Sign in to continue</Link><Link className="btn" to={`/signup?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Create a free account</Link></>}

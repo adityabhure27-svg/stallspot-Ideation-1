@@ -18,8 +18,8 @@ export function Button({ variant = 'default', busy, children, className = '', di
   )
 }
 
-export function Card({ children, className = '', strong }: { children: ReactNode; className?: string; strong?: boolean }) {
-  return <section className={`card ${strong ? 'card-strong' : ''} ${className}`}>{children}</section>
+export function Card({ children, className = '', strong, tour }: { children: ReactNode; className?: string; strong?: boolean; tour?: string }) {
+  return <section className={`card ${strong ? 'card-strong' : ''} ${className}`} data-tour={tour}>{children}</section>
 }
 
 export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string | null; children: ReactNode }) {

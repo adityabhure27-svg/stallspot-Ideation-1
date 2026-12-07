@@ -26,6 +26,7 @@ def available_value(select):
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
     vendor, org = b.new_context(viewport={'width': 1280, 'height': 900}), b.new_context(viewport={'width': 1280, 'height': 900})
+    for c in (vendor, org): c.add_init_script("try { localStorage.setItem('ss_tours_off', '1') } catch (e) {}")  # tours: tour_check.py
     shot = lambda pg, n: pg.screenshot(path=f'/home/claude/e2e/{n}.png', full_page=False)
     try:
         m = login(vendor, 'meera@demo.stallspot.test', f'/e/{slug}'); step('Vendor signs in and returns to the event', True, slug)

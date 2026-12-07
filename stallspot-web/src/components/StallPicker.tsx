@@ -84,7 +84,7 @@ export function StallPicker({ eventId, value, onChange, purpose, reloadKey = 0, 
       {data.pdf && <a className="btn" href={data.pdf} target="_blank" rel="noreferrer">Open the venue layout (PDF)</a>}
 
       <p className="small"><strong>{free} of {data.stalls.length}</strong> stalls available. Tap a stall to see its size, price and what’s included.</p>
-      <div className="board">
+      <div className="board" data-tour="stall-board">
         {rows.map(r => (
           <div key={r.name} className="board-row">
             <p className="board-label">{r.name} <span className="muted">· {r.stalls.filter(s => s.availability === 'available').length} free</span></p>
@@ -100,7 +100,7 @@ export function StallPicker({ eventId, value, onChange, purpose, reloadKey = 0, 
           </div>
         ))}
       </div>
-      <div className="legend" aria-hidden="true">
+      <div className="legend" aria-hidden="true" data-tour="stall-legend">
         <span><i className="sw available" />Available</span><span><i className="sw held" />On hold</span>
         <span><i className="sw booked" />Booked</span><span><i className="sw unavailable" />Not for sale</span>
       </div>

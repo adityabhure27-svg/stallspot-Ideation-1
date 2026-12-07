@@ -31,3 +31,15 @@ the stall card shows every detail. The Z row is deleted at the start and the end
 ```bash
 python e2e/stall_setup.py http://localhost:5173
 ```
+
+## First-time walkthroughs
+
+`tour_check.py` checks the five walkthroughs (home, event page, vendor workspace, organizer workspace, organizer event
+setup) at phone and desktop widths: each starts on its own for a first-time visitor, every step finds its element, the
+card stays on screen without covering what it points at, Back/Next/Done/Esc work, it doesn't repeat once finished, and
+the **?** button replays it. Demo accounts' "seen" lists are reset afterwards. The other tests switch walkthroughs off
+(`localStorage.ss_tours_off = '1'`) so the popups never block their clicks.
+
+```bash
+python e2e/tour_check.py http://localhost:5173
+```

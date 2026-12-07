@@ -174,7 +174,7 @@ function StatusPanel({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
     ongoing: [['completed', 'Mark completed']], completed: [['archived', 'Archive']], cancelled: [['archived', 'Archive']], draft: [['archived', 'Archive draft']],
   }
   return (
-    <Card strong>
+    <Card strong tour="org-publish">
       <div className="row between"><h2>Status</h2>{ev.status === 'published' && <Link to={`/e/${ev.slug}`} className="small">View public page →</Link>}</div>
       {ev.status === 'draft' && <><p className="small">Publishing checks: approved organizer, active subscription, venue and dates, and for booking events at least one stall plus payment instructions.</p>
         <Button variant="primary" busy={a.busy === 'pub'} style={{ alignSelf: 'flex-start' }} onClick={() => a.run('pub', () => rpc('publish_event', { p_event: ev.id }), 'Event published').then(onDone)}>Publish event</Button></>}
@@ -237,7 +237,7 @@ function DetailsForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
     } }), 'Event saved').then(onDone)
   }
   return (
-    <Card><form className="stack" onSubmit={save}>
+    <Card tour="org-details"><form className="stack" onSubmit={save}>
       <h2>Details</h2>
       <Field label="Event name"><input required minLength={3} maxLength={140} value={f.title} onChange={s('title')} /></Field>
       <Field label="Description"><textarea maxLength={5000} value={f.description} onChange={s('description')} /></Field>
@@ -311,7 +311,7 @@ function Stalls({ ev, stalls, cats, onDone }: { ev: Tables<'events'>; stalls: Ta
     ok(await supabase.from('event_stalls').insert(rows))
   }, `${codes.length} stalls added`).then(done => { if (done) { onDone(); setF({ ...blank(), prefix: nextRowPrefix([...stalls.map(s => s.code), ...codes]), size: f.size, price: f.price, incl: f.incl, power: f.power }) } }) }
   return (
-    <Card>
+    <Card tour="org-stalls">
       <h2>Stalls ({stalls.length})</h2>
       <p className="small muted">Add your stalls one row at a time: how many stalls the row has, their size, price and what’s included. Vendors see them as a stall board under your layout picture. You can edit any stall afterwards.</p>
       <form className="stack note" onSubmit={add}>
@@ -397,7 +397,7 @@ function LayoutEditor({ ev, stalls, reloadKey, onDone }: { ev: Tables<'events'>;
       .then(() => { setPlacing(''); reload() })
   }
   return (
-    <Card>
+    <Card tour="org-layout">
       <h2>Layout</h2>
       <p className="small muted">Upload a picture of your venue layout: a drawing, a plan or a photo of a sketch. Vendors see it above your stall board, so they know where each row is. Pinning stalls on the picture is optional.</p>
       <Field label="Layout picture" error={fileErr} hint="JPG, PNG, WebP or PDF, up to 10 MB."><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></Field>
@@ -425,7 +425,7 @@ function PaymentSettings({ ev, pay, onDone }: { ev: Tables<'events'>; pay: Table
     ok(await supabase.from('event_payment_settings').upsert({ event_id: ev.id, instructions: f.instructions, upi_id: f.upi_id || null, payee_name: f.payee_name || null, updated_at: new Date().toISOString() }))
   }, 'Payment instructions saved').then(onDone) }
   return (
-    <Card><form className="stack" onSubmit={save}>
+    <Card tour="org-payment"><form className="stack" onSubmit={save}>
       <h2>Payment instructions</h2>
       <p className="small muted">Shown only to vendors who’ve accepted a stall. Vendors pay you directly; you verify each payment yourself.</p>
       <div className="grid"><Field label="Payee name"><input maxLength={120} value={f.payee_name} onChange={e => setF({ ...f, payee_name: e.target.value })} /></Field>

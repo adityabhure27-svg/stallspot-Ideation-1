@@ -172,13 +172,13 @@ export function Home() {
             <span className="badge badge-brand" style={{ alignSelf: 'flex-start' }}>Markets · Festivals · Pop-ups · Experiences</span>
             <h1>Find your next reason to <em>step out.</em></h1>
             <p style={{ fontSize: 17, maxWidth: 480, color: '#334155' }}>Discover markets, festivals, pop-ups and experiences around you.</p>
-            <SearchBar cityList={cityList} />
+            <div data-tour="search"><SearchBar cityList={cityList} /></div>
           </div>
         </section>
 
-        <section className="stack" aria-label="Categories"><h2>Explore by category</h2><CategoryGrid /></section>
+        <section className="stack" aria-label="Categories" data-tour="categories"><h2>Explore by category</h2><CategoryGrid /></section>
 
-        <section className="stack">
+        <section className="stack" data-tour="soon">
           <div className="section-head">
             <div><h2>{city ? `Happening near ${city}` : 'Happening soon'}</h2><p className="muted small">{city ? 'Upcoming events in your city.' : 'Pick your city to see what’s on near you.'}</p></div>
             <div className="row">

@@ -1,0 +1,192 @@
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { useSession } from '../lib/session'
+
+/**
+ * First-time walkthroughs. Each step points at an element marked `data-tour="<id>"` (alternatives with `|`, e.g.
+ * a nav item that sits in the phone's "More" menu). A tour starts by itself the first time someone opens that area,
+ * and can be replayed from the "?" button. Seen tours are remembered in the browser and, when signed in, on the
+ * account (user metadata), so they don't repeat on another device. Steps whose element isn't on the page are skipped.
+ */
+type Step = { target: string; title: string; body: string }
+type TourKey = 'home' | 'event' | 'vendor' | 'organizer' | 'org-event'
+
+const TOURS: Record<TourKey, Step[]> = {
+  home: [
+    { target: 'search', title: 'Find a market', body: 'Search by event name, city or date to see flea markets, food festivals, pop-ups and expos.' },
+    { target: 'categories', title: 'Browse by type', body: 'Pick a kind of event to see only those.' },
+    { target: 'soon', title: 'Happening soon', body: 'Upcoming events near you. Open one to see its details and stall layout.' },
+    { target: 'join', title: 'Want to sell or host?', body: 'Create a free account. Vendors request stalls; organizers list events and manage bookings.' },
+    { target: 'tour-help', title: 'Help is always here', body: 'Tap ? on any page to replay its walkthrough.' },
+  ],
+  event: [
+    { target: 'event-details', title: 'The event at a glance', body: 'Venue, dates, stall pricing and the categories the organizer is looking for.' },
+    { target: 'vendor-panel', title: 'Request a stall here', body: 'Send a stall request or ask the organizer a question. Nothing is booked until the organizer confirms your payment.' },
+    { target: 'stall-layout', title: 'See the layout', body: 'Scroll down to the organizer’s venue picture and every stall, row by row.' },
+    { target: 'stall-board', title: 'Tap a stall', body: 'See its size, price and what’s included, then request it or ask for a callback about it.' },
+    { target: 'stall-legend', title: 'What the colours mean', body: 'Green is available. On hold means offered to another vendor. Grey is booked.' },
+  ],
+  vendor: [
+    { target: 'nav-/explore', title: 'Find events', body: 'Browse markets and open one to pick a stall.' },
+    { target: 'nav-/vendor/requests', title: 'Your stall requests', body: 'Every request and where it stands: sent, under review, more info needed or offered.' },
+    { target: 'nav-/vendor/bookings', title: 'Offers and bookings', body: 'When an organizer offers you a stall, accept it here, pay the organizer directly and upload your payment proof.' },
+    { target: 'nav-/vendor/payments|nav-more', title: 'Payment checks', body: 'Your booking is confirmed only after the organizer verifies your payment. Track that here.' },
+    { target: 'nav-/vendor/help|nav-more', title: 'Help during the event', body: 'Power out or need water? Send the organizer a help request from your stall.' },
+    { target: 'tour-help', title: 'Replay any time', body: 'Tap ? to see this walkthrough again.' },
+  ],
+  organizer: [
+    { target: 'nav-/organizer/events', title: 'Create your event', body: 'Add details, upload your layout picture, add stalls row by row, set payment details and publish.' },
+    { target: 'nav-/organizer/leads', title: 'Enquiries and callbacks', body: 'Vendors’ questions and callback requests, including ones about a specific stall.' },
+    { target: 'nav-/organizer/bookings', title: 'Stall requests', body: 'Review requests, offer a stall, and see who accepted.' },
+    { target: 'nav-/organizer/payments|nav-more', title: 'Verify payments', body: 'Vendors pay you directly and upload proof. Verifying it confirms the booking.' },
+    { target: 'nav-/organizer/help|nav-more', title: 'Help requests', body: 'During the event, vendors’ help requests arrive here and with your staff.' },
+    { target: 'tour-help', title: 'Replay any time', body: 'Tap ? to see this walkthrough again.' },
+  ],
+  'org-event': [
+    { target: 'org-details', title: '1. Event details', body: 'Name, venue, dates and how vendors join: stall requests, enquiries, or both.' },
+    { target: 'org-layout', title: '2. Layout picture', body: 'Upload a drawing, plan or photo of your venue. Vendors see it above your stalls.' },
+    { target: 'org-stalls', title: '3. Add stalls row by row', body: 'For each row: how many stalls, size, price and what’s included. You can edit any stall later.' },
+    { target: 'org-payment', title: '4. Payment details', body: 'Your UPI ID and instructions, shown only to vendors who accept a stall.' },
+    { target: 'org-publish', title: '5. Publish and run it', body: 'Publish when ready (anything missing is listed). Later, close registration or mark the event live here.' },
+  ],
+}
+
+function tourFor(path: string): TourKey | null {
+  if (path === '/') return 'home'
+  if (path.startsWith('/e/')) return 'event'
+  if (/^\/organizer\/events\/[^/]+$/.test(path)) return 'org-event'
+  if (path === '/organizer') return 'organizer'
+  if (path === '/vendor') return 'vendor'
+  return null
+}
+
+const SEEN = 'ss_tours_seen', OFF = 'ss_tours_off'
+const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
+const localSeen = (): string[] => { try { return JSON.parse(read(SEEN) ?? '[]') } catch { return [] } }
+
+function find(target: string): HTMLElement | null {
+  for (const id of target.split('|')) {
+    for (const el of document.querySelectorAll<HTMLElement>(`[data-tour="${CSS.escape(id)}"]`)) {
+      const r = el.getBoundingClientRect()
+      if (r.width > 0 && r.height > 0) return el
+    }
+  }
+  return null
+}
+
+const Ctx = createContext<{ replay: () => void; available: boolean }>({ replay: () => {}, available: false })
+const useTour = () => useContext(Ctx)
+
+export function TourProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const { session } = useSession()
+  const [run, setRun] = useState<{ key: TourKey; steps: Step[]; i: number } | null>(null)
+  const key = tourFor(pathname)
+
+  const seenAll = useCallback(() => {
+    const meta = (session?.user.user_metadata?.tours_seen as string[] | undefined) ?? []
+    return new Set([...localSeen(), ...meta])
+  }, [session])
+
+  const markSeen = useCallback((k: TourKey) => {
+    const all = seenAll(); if (all.has(k)) return
+    all.add(k)
+    try { localStorage.setItem(SEEN, JSON.stringify([...all])) } catch { /* private mode: fine */ }
+    if (session) void supabase.auth.updateUser({ data: { tours_seen: [...all] } })
+  }, [seenAll, session])
+
+  /** Start once the first step's element exists (pages load their data first); skip steps that never appear. */
+  const start = useCallback((k: TourKey) => {
+    let tries = 0
+    const tick = () => {
+      const steps = TOURS[k].filter(s => find(s.target))
+      if (steps.length === TOURS[k].length || tries > 24) { if (steps.length) setRun({ key: k, steps, i: 0 }); return }
+      tries++; timer = window.setTimeout(tick, 250)
+    }
+    let timer = window.setTimeout(tick, 400)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    setRun(null)
+    if (!key || read(OFF) === '1' || seenAll().has(key)) return
+    return start(key)
+  }, [key, start, seenAll])
+
+  const end = () => { if (run) markSeen(run.key); setRun(null) }
+  return (
+    <Ctx.Provider value={{ replay: () => { if (key) start(key) }, available: !!key }}>
+      {children}
+      {run && <TourCard step={run.steps[run.i]} i={run.i} n={run.steps.length}
+        onBack={() => setRun({ ...run, i: run.i - 1 })}
+        onNext={() => (run.i + 1 < run.steps.length ? setRun({ ...run, i: run.i + 1 }) : end())} onSkip={end} />}
+    </Ctx.Provider>
+  )
+}
+
+function TourCard({ step, i, n, onBack, onNext, onSkip }: { step: Step; i: number; n: number; onBack: () => void; onNext: () => void; onSkip: () => void }) {
+  const [rect, setRect] = useState<DOMRect | null>(null)
+  const next = useRef<HTMLButtonElement>(null)
+  const phone = typeof window !== 'undefined' && window.innerWidth < 720
+
+  useLayoutEffect(() => {
+    const el = find(step.target)
+    if (el && getComputedStyle(el).position !== 'fixed' && !el.closest('.tabbar, .side-nav')) {
+      const r = el.getBoundingClientRect()
+      const want = phone ? 90 : Math.max(90, (window.innerHeight - r.height) / 2)
+      window.scrollTo({ top: window.scrollY + r.top - want, behavior: 'smooth' })
+    }
+    let raf = 0
+    // Tall sections: highlight their top (heading and first fields) so the card can sit beside it, not on it.
+    const loop = () => {
+      const e = find(step.target), r = e?.getBoundingClientRect()
+      setRect(r ? new DOMRect(r.left, r.top, r.width, Math.min(r.height, phone ? 220 : 280)) : null)
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    next.current?.focus({ preventScroll: true })
+    return () => cancelAnimationFrame(raf)
+  }, [step, phone])
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onSkip() }
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
+  }, [onSkip])
+
+  const W = 340, pad = 8
+  let pos: React.CSSProperties = {}
+  if (!phone && rect) {
+    if (rect.right < 300) pos = { left: rect.right + 16, top: Math.min(Math.max(16, rect.top - 8), window.innerHeight - 260) } // sidebar item
+    else {
+      const H = 230, right = rect.right + 16 + W < window.innerWidth, left = rect.left - 16 - W > 0
+      if (rect.bottom + 12 + H < window.innerHeight) pos = { left: Math.min(Math.max(16, rect.left), window.innerWidth - W - 16), top: rect.bottom + 12 }
+      else if (rect.top - 12 - H > 0) pos = { left: Math.min(Math.max(16, rect.left), window.innerWidth - W - 16), top: rect.top - 12 - H }
+      else pos = { left: right ? rect.right + 16 : left ? rect.left - 16 - W : 16, top: Math.min(Math.max(16, rect.top), window.innerHeight - H - 16) }
+    }
+  }
+  return (
+    <>
+      {rect && <div className="tour-spot" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />}
+      <div className={`tour-card ${phone ? 'docked' : ''}`} role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body" style={phone ? undefined : { width: W, ...pos }}>
+        <p className="tour-count">Step {i + 1} of {n}</p>
+        <h3 id="tour-title">{step.title}</h3>
+        <p id="tour-body">{step.body}</p>
+        <div className="row between">
+          <button type="button" className="btn btn-ghost" onClick={onSkip}>Skip tour</button>
+          <div className="row">
+            {i > 0 && <button type="button" className="btn" onClick={onBack}>Back</button>}
+            <button ref={next} type="button" className="btn btn-primary" onClick={onNext}>{i + 1 < n ? 'Next' : 'Done'}</button>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/** The "?" button: replays the walkthrough for the current page. Hidden where a page has no walkthrough. */
+export function TourButton() {
+  const { replay, available } = useTour()
+  if (!available) return null
+  return <button type="button" className="btn btn-ghost tour-help" data-tour="tour-help" aria-label="Show me around this page" title="Show me around" onClick={replay}>?</button>
+}

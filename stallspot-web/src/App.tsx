@@ -5,6 +5,7 @@ import { SessionProvider, useSession, type Workspace } from './lib/session'
 import { ago } from './lib/labels'
 import { Button, Loading, ToastProvider } from './ui'
 import { BrandLogo, Icon } from './components/Brand'
+import { TourButton, TourProvider } from './components/Tour'
 import { AdminLogin, AuthPage, EventPage, ResetPassword, Start } from './pages/Public'
 import { Explore, Home } from './pages/Discover'
 import { useTitle } from './ui'
@@ -92,13 +93,14 @@ function PublicShell({ children }: { children: ReactNode }) {
           <Link to="/" className="logo" aria-label="StallSpot home"><BrandLogo height={44} /></Link>
           <nav className="nav" aria-label="Main">{links.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>{l}</NavLink>)}</nav>
           <div className="row">
+            <TourButton />
             {session ? <>
               <Bell />
               {current && <Link className="btn btn-dark hide-sm" to={HOME[current]}>My workspace</Link>}
               <Button variant="ghost" onClick={async () => { await signOut(); nav('/') }}>Sign out</Button>
             </> : <>
               <Link className="btn btn-ghost hide-sm" to="/signin">Sign in</Link>
-              <Link className="btn btn-primary" to="/signup">Join StallSpot</Link>
+              <Link className="btn btn-primary" to="/signup" data-tour="join">Join StallSpot</Link>
             </>}
           </div>
         </div>
@@ -129,7 +131,7 @@ function WorkspaceShell({ ws, children }: { ws: Workspace; children: ReactNode }
         <p className="ws-label">{WS_LABEL[ws].toUpperCase()} WORKSPACE</p>
         {who && <p className="small" style={{ color: '#fff', fontWeight: 600, margin: '0 12px 8px' }}>{who}</p>}
         <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {items.map(([to, l, ic]) => <NavLink key={to} to={to} end={isEnd(to)} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={20} />{l}</NavLink>)}
+          {items.map(([to, l, ic]) => <NavLink key={to} to={to} end={isEnd(to)} data-tour={`nav-${to}`} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={20} />{l}</NavLink>)}
         </nav>
         <div style={{ flex: 1 }} />
         <button className="btn btn-ghost" style={{ color: '#E7EAF1', justifyContent: 'flex-start' }} onClick={out}><Icon name="logout" size={20} />Sign out</button>
@@ -138,13 +140,13 @@ function WorkspaceShell({ ws, children }: { ws: Workspace; children: ReactNode }
         <header className="ws-top">
           <Link to="/" className="logo show-sm" aria-label="StallSpot home"><BrandLogo height={38} /></Link>
           <span className="hide-sm small muted">{WS_LABEL[ws]} workspace{who ? ` · ${who}` : ''}</span>
-          <div className="row"><WorkspaceSwitch /><Bell /></div>
+          <div className="row"><TourButton /><WorkspaceSwitch /><Bell /></div>
         </header>
         <main id="main"><Suspense fallback={<div className="page"><Loading /></div>}>{children}</Suspense></main>
       </div>
       <nav className="tabbar" aria-label={`${WS_LABEL[ws]} navigation`}>
-        {items.slice(0, 4).map(([to, l, ic]) => <NavLink key={to} to={to} end={isEnd(to)} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={22} />{short(l)}</NavLink>)}
-        <a href="#more" aria-expanded={menu} onClick={e => { e.preventDefault(); setMenu(m => !m) }}><Icon name="list" size={22} />More</a>
+        {items.slice(0, 4).map(([to, l, ic]) => <NavLink key={to} to={to} end={isEnd(to)} data-tour={`nav-${to}`} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={22} />{short(l)}</NavLink>)}
+        <a href="#more" data-tour="nav-more" aria-expanded={menu} onClick={e => { e.preventDefault(); setMenu(m => !m) }}><Icon name="list" size={22} />More</a>
       </nav>
       {menu && (
         <div className="panel" role="dialog" aria-label="More" style={{ position: 'fixed', top: 'auto', bottom: 92, right: 10, left: 10, width: 'auto' }}>
@@ -207,6 +209,7 @@ export default function App() {
     <ToastProvider>
       <SessionProvider>
         <BrowserRouter>
+          <TourProvider>
           <Routes>
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/" element={<PublicShell><Home /></PublicShell>} />
@@ -242,6 +245,7 @@ export default function App() {
             <Route path="/admin/settings" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSettings /></WorkspaceShell></Need>} />
             <Route path="*" element={<PublicShell><div className="page"><h1>Page not found</h1><Link to="/" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>Back to Discover</Link></div></PublicShell>} />
           </Routes>
+          </TourProvider>
         </BrowserRouter>
       </SessionProvider>
     </ToastProvider>

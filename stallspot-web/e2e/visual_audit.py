@@ -87,7 +87,7 @@ def main():
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         for who, paths in PAGES.items():
-            ctx = br.new_context(viewport={'width': 1280, 'height': 800})
+            ctx = br.new_context(viewport={'width': 1280, 'height': 800}); ctx.add_init_script("try { localStorage.setItem('ss_tours_off', '1') } catch (e) {}")  # tours: tour_check.py
             pg = sign_in(ctx, who) if who else ctx.new_page()
             errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
             for path in paths:
