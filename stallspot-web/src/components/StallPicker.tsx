@@ -24,14 +24,14 @@ type Stall = Awaited<ReturnType<typeof loadStalls>>['stalls'][number]
  * and choose it. A plain list stays underneath for accessibility. Choosing is a preference, never a reservation.
  * `compact` shows only the list (used inside the request form, where the board is already on the page).
  */
-export function StallPicker({ eventId, value, onChange, purpose, reloadKey = 0, onAsk, compact }: {
+export function StallPicker({ eventId, value, onChange, purpose, reloadKey = 0, onAsk, compact, onOpen }: {
   eventId: string; value: string; onChange: (id: string) => void; purpose: 'prefer' | 'propose'; reloadKey?: number
-  onAsk?: (stall: { code: string; zone: string | null }) => void; compact?: boolean
+  onAsk?: (stall: { code: string; zone: string | null }) => void; compact?: boolean; onOpen?: (id: string) => void
 }) {
   const { data, error, loading, reload } = useAsync(() => loadStalls(eventId), [eventId, reloadKey])
   const [open, setOpen] = useState('')
   const detail = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (open) detail.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [open])
+  useEffect(() => { if (open) { detail.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); onOpen?.(open) } }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => {
     const groups: { name: string; stalls: Stall[] }[] = []
     for (const s of data?.stalls ?? []) {

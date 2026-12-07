@@ -43,3 +43,14 @@ the **?** button replays it. Demo accounts' "seen" lists are reset afterwards. T
 ```bash
 python e2e/tour_check.py http://localhost:5173
 ```
+
+## Guest to request (phone)
+
+`guest_request.py` opens an event signed out at 390 px: checks "Choose your stall" is near the top and the bottom
+bar offers the next step, taps an available stall, requests it, and meets sign-in only at *Send request* (one step,
+inside the form). It signs in as a demo vendor there, checks the request reached the database with that stall,
+checks a callback about a stall is pre-filled, and withdraws the test request.
+
+```bash
+python e2e/guest_request.py http://localhost:5173
+```

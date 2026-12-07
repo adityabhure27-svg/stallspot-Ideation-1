@@ -275,7 +275,7 @@ input[type=file]::file-selector-button { min-height: 34px; padding: 0 14px; marg
 .stall-box:focus-visible { outline: 3px solid var(--brand-navy); outline-offset: 2px }
 .legend .sw { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 4px; border: 2px solid #15803D; background: #fff }
 .legend .sw.held { background: #FEF3C7; border-color: #B45309 } .legend .sw.booked { background: #E5E7EB; border-color: #6B7280 } .legend .sw.unavailable { border-style: dashed; border-color: #9CA3AF }
-.stall-detail { display: grid; gap: 10px; padding: 16px; border-radius: var(--r); border: 1.5px solid rgba(16, 23, 42, .2); background: #fff }
+.stall-detail { scroll-margin: 90px 0 190px; display: grid; gap: 10px; padding: 16px; border-radius: var(--r); border: 1.5px solid rgba(16, 23, 42, .2); background: #fff }
 .stall-detail h3 { margin: 0 }
 .pill-status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #15803D; color: #14532D; background: #F0FDF4 }
 .pill-status.held { border-color: #B45309; color: #78350F; background: #FEF3C7 } .pill-status.booked, .pill-status.unavailable { border-color: #6B7280; color: #374151; background: #F3F4F6 }
@@ -287,3 +287,14 @@ input[type=file]::file-selector-button { min-height: 34px; padding: 0 14px; marg
 .tour-card h3 { margin: 0; font-size: 18px }
 .tour-card p { margin: 0 } .tour-card .tour-count { font-size: 12px; font-weight: 700; color: var(--text-secondary); letter-spacing: .02em }
 .tour-help { min-width: 40px; min-height: 40px; padding: 0; justify-content: center; border-radius: 999px; font-weight: 800; font-size: 17px; border: 1.5px solid rgba(16, 23, 42, .25) }
+
+/* event page: choose-a-stall call to action + phone bottom bar */
+.choose-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 4px }
+.ev-bar { display: none }
+@media (max-width: 860px) {
+  .ev-bar { position: fixed; left: 10px; right: 10px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 10px 10px 16px; border-radius: 18px; background: #fff; color: var(--text-primary); box-shadow: 0 10px 30px rgba(16, 23, 42, .22) }
+  .ev-bar .btn { flex: none }
+  .page:has(.ev-bar) { padding-bottom: 170px }
+}
+.quick-join { border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 4px }

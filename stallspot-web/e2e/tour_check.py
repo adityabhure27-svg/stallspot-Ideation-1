@@ -60,10 +60,10 @@ with sync_playwright() as p:
                     if st['covers']: bad.append(f"'{st['title']}' covers its target")
                     if not st['spot']: bad.append(f"'{st['title']}' has no highlight")
                     if len(seen) == 2:  # Back works once
-                        pg.get_by_role('button', name='Back').click(); pg.wait_for_timeout(400)
+                        pg.locator('.tour-card').get_by_role('button', name='Back').click(); pg.wait_for_timeout(400)
                         back_ok = pg.evaluate(WALK)['title'] == seen[0]
                         if not back_ok: bad.append('Back did not return to step 1')
-                        pg.get_by_role('button', name='Next').click(); pg.wait_for_timeout(400)
+                        pg.locator('.tour-card').get_by_role('button', name='Next').click(); pg.wait_for_timeout(400)
                     btn = pg.locator('.tour-card').get_by_role('button', name='Done')
                     if btn.count(): btn.click(); break
                     pg.locator('.tour-card').get_by_role('button', name='Next').click()

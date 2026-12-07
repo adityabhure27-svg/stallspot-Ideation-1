@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { idem, maybe, rpc, safeNext } from '../lib/api'
 import { useSession } from '../lib/session'
-import { MODE, when } from '../lib/labels'
+import { MODE, money, when } from '../lib/labels'
 import { StallPicker } from '../components/StallPicker'
+import { QuickJoin, savePending, takePending } from '../components/QuickJoin'
 import { BrandLogo, catOf, Icon } from '../components/Brand'
 import { Cover, Footer, SaveButton } from './Discover'
 import { NewPasswordForm } from '../components/Password'
@@ -38,11 +39,19 @@ export function EventPage() {
   const [action, setAction] = useState<Action>(null)
   const [pref, setPref] = useState('')
   const [leadMsg, setLeadMsg] = useState('')
-  const nav = useNavigate()
+  const [opened, setOpened] = useState('')
   const formRef = useRef<HTMLDivElement>(null)
   const ev0 = data?.ev
   useTitle(ev0 ? ev0.title : loading ? null : 'Event not found',
     ev0 ? [when(ev0.starts_at, ev0.ends_at, ev0.timezone), [ev0.venue_name, ev0.city].filter(Boolean).join(', '), ev0.description].filter(Boolean).join(' · ') : null)
+  const stallsQ = useAsync(() => (ev0 && ev0.operating_mode !== 'lead_generation' ? rpc('get_stall_availability', { p_event: ev0.id }) : Promise.resolve(null)), [ev0?.id])
+  const resume = useAction()
+  useEffect(() => {
+    if (!session || !available.includes('vendor')) return
+    const p = takePending(slug); if (!p) return
+    const call = rpc as unknown as (fn: string, args: unknown) => Promise<unknown>
+    void resume.run('resume', () => call(p.fn, p.args), p.fn === 'submit_lead' ? 'Your message was sent to the organizer' : 'Your stall request was sent to the organizer')
+  }, [session, available, slug]) // eslint-disable-line react-hooks/exhaustive-deps
   // Bring the form into view when a vendor starts an action (it lives below the event details).
   useEffect(() => {
     if (!action || !formRef.current) return
@@ -57,12 +66,12 @@ export function EventPage() {
   const cat = catOf((ev as { category?: string }).category)
   const canLead = ev.operating_mode !== 'website_booking'
   const canBook = ev.operating_mode !== 'lead_generation' && ev.status === 'published'
-  const gate = () => {
-    const back = `/e/${ev.slug}`
-    if (!session) { nav(`/signin?next=${encodeURIComponent(back)}`); return false }
-    if (!isVendor) { nav(`/start?next=${encodeURIComponent(back)}`); return false }
-    return true
-  }
+  const stalls = stallsQ.data ?? []
+  const free = stalls.filter(x => x.availability === 'available')
+  const from = free.reduce<number | null>((m, x) => (x.price_amount != null && (m == null || x.price_amount < m) ? x.price_amount : m), null)
+  const chosen = stalls.find(x => x.stall_id === pref) ?? stalls.find(x => x.stall_id === opened && x.availability === 'available')
+  const toLayout = () => document.getElementById('layout')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const leadAction: Action = ev.allow_callback ? 'callback' : ev.allow_enquiry ? 'enquiry' : null
   const isVendor = available.includes('vendor')
   const place = [ev.venue_name, ev.city].filter(Boolean).join(', ')
   const mapsUrl = place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueLine(ev.venue_name, ev.venue_address, ev.city))}` : null
@@ -91,6 +100,11 @@ export function EventPage() {
             <SaveButton row={{ id: ev.id, slug: ev.slug, title: ev.title, is_saved: isSaved }} className="btn" withText />
             <Button onClick={share}><Icon name="arrow" size={18} />Share</Button>
           </div>
+          {canBook && stalls.length > 0 && <div className="choose-cta" data-tour="choose-cta">
+            <button type="button" className="btn btn-primary" onClick={toLayout}>Choose your stall</button>
+            <span className="small"><strong>{free.length} of {stalls.length}</strong> stalls free{from != null ? ` · from ${money(from)}` : ''}. No sign-up needed to look.</span>
+          </div>}
+          {!canBook && canLead && leadAction && <div className="choose-cta"><button type="button" className="btn btn-primary" onClick={() => setAction(leadAction)}>{leadAction === 'callback' ? 'Request a callback' : 'Ask the organizer'}</button><span className="small">The organizer arranges stalls with you directly.</span></div>}
         </section>
         <div className="split">
           <div className="main stack">
@@ -105,29 +119,21 @@ export function EventPage() {
               {cats.length > 0 && <><p className="field-label">Vendor categories</p><div className="row">{cats.map(c => <Badge key={c.id} tone={c.is_open ? 'good' : 'neutral'}>{c.name}{c.is_open ? ' · open' : ' · closed'}</Badge>)}</div></>}
             </Card>
             {ev.rules && <Card><h2>Vendor rules</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.rules}</p></Card>}
-            {ev.operating_mode !== 'lead_generation' && <Card tour="stall-layout"><h2>Stall layout</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value={pref} purpose="prefer" onChange={id => {
-              if (!gate()) return
+            {ev.operating_mode !== 'lead_generation' && <div id="layout" style={{ scrollMarginTop: 90 }}><Card tour="stall-layout"><h2>Stall layout</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value={pref} purpose="prefer" onOpen={setOpened} onChange={id => {
               setPref(id); if (canBook) setAction('book')
             }} onAsk={canLead && ev.allow_callback ? st => {
-              if (!gate()) return
               setLeadMsg(`About stall ${st.code}${st.zone ? ` (${st.zone})` : ''}: `); setAction('callback')
-            } : undefined} />
-            {!session && <p className="small muted">Sign in as a vendor to pick a stall.</p>}</Card>}
+            } : undefined} /></Card></div>}
           </div>
           <aside className="side">
             <div className="glass-strong cta-panel" data-tour="vendor-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <span className="eyebrow">For vendors</span>
               <h3>{canBook ? 'Want a stall here?' : 'Interested in selling here?'}</h3>
-              {!session && <><p className="small">Sign in as a vendor to {canBook ? 'request a stall or ' : ''}contact the organizer.</p><Link className="btn btn-primary" to={`/signin?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Sign in to continue</Link><Link className="btn" to={`/signup?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Create a free account</Link></>}
-              {session && !isVendor && <><p className="small">Set up your vendor profile first. It takes a minute.</p><Link className="btn btn-primary" to={`/start?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Set up vendor profile</Link></>}
-              {session && isVendor && (
-                <>
-                  {canBook && <Button variant="primary" onClick={() => setAction('book')}>Request a stall</Button>}
-                  {canLead && ev.allow_enquiry && <Button onClick={() => setAction('enquiry')}>Ask the organizer</Button>}
-                  {canLead && ev.allow_callback && <Button onClick={() => setAction('callback')}>Request a callback</Button>}
-                  {!canBook && !canLead && <p className="small muted">This event isn’t taking requests right now.</p>}
-                </>
-              )}
+              {canBook && <Button variant="primary" onClick={() => setAction('book')}>Request a stall</Button>}
+              {canLead && ev.allow_enquiry && <Button onClick={() => setAction('enquiry')}>Ask the organizer</Button>}
+              {canLead && ev.allow_callback && <Button onClick={() => setAction('callback')}>Request a callback</Button>}
+              {!canBook && !canLead && <p className="small muted">This event isn’t taking requests right now.</p>}
+              {!session && (canBook || canLead) && <p className="small muted">No account needed to look around. You’ll add your details in one short step when you send a request. <Link to={`/signin?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Already a vendor? Sign in</Link></p>}
               <div className="stack" style={{ gap: 6 }}>
                 <p className="field-label">How it works</p>
                 <ol className="small" style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 4 }}>{(MODE_STEPS[ev.operating_mode] ?? []).map(s => <li key={s}>{s}</li>)}</ol>
@@ -137,9 +143,15 @@ export function EventPage() {
           </aside>
         </div>
         <div ref={formRef} style={{ scrollMarginTop: 90 }}>
-          {session && isVendor && action === 'book' && <BookForm eventId={ev.id} cats={cats.filter(c => c.is_open)} pref={pref} setPref={setPref} onDone={() => setAction(null)} />}
-          {session && isVendor && (action === 'enquiry' || action === 'callback') && <LeadForm key={`${action}-${leadMsg}`} eventId={ev.id} type={action} initial={leadMsg} onDone={() => { setAction(null); setLeadMsg('') }} />}
+          {action === 'book' && <BookForm eventId={ev.id} slug={ev.slug} city={ev.city} ready={!!session && isVendor} cats={cats.filter(c => c.is_open)} pref={pref} setPref={setPref} onDone={() => setAction(null)} />}
+          {(action === 'enquiry' || action === 'callback') && <LeadForm key={`${action}-${leadMsg}`} eventId={ev.id} slug={ev.slug} city={ev.city} ready={!!session && isVendor} type={action} initial={leadMsg} onDone={() => { setAction(null); setLeadMsg('') }} />}
         </div>
+        {!action && (canBook || canLead) && <div className="ev-bar" role="region" aria-label="Next step">
+          {canBook && chosen ? <><span className="small"><strong>Stall {chosen.code}</strong> · {money(chosen.price_amount)}</span><button type="button" className="btn btn-primary" onClick={() => { setPref(chosen.stall_id); setAction('book') }}>Request this stall</button></>
+            : canBook && stalls.length > 0 ? <><span className="small"><strong>{free.length} stalls free</strong>{from != null ? ` · from ${money(from)}` : ''}</span><button type="button" className="btn btn-primary" onClick={toLayout}>Choose a stall</button></>
+            : canBook ? <><span className="small">Want a stall here?</span><button type="button" className="btn btn-primary" onClick={() => setAction('book')}>Request a stall</button></>
+            : leadAction && <><span className="small">Interested in selling here?</span><button type="button" className="btn btn-primary" onClick={() => setAction(leadAction)}>{leadAction === 'callback' ? 'Request a callback' : 'Ask the organizer'}</button></>}
+        </div>}
       </div>
       <Footer />
     </>
@@ -152,17 +164,16 @@ function venueLine(...parts: (string | null)[]) {
   return parts.flatMap(p => (p ?? '').split(',')).map(x => x.trim()).filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).join(', ')
 }
 
-function LeadForm({ eventId, type, initial = '', onDone }: { eventId: string; type: 'enquiry' | 'callback'; initial?: string; onDone: () => void }) {
+function LeadForm({ eventId, slug, city, ready, type, initial = '', onDone }: { eventId: string; slug: string; city: string | null; ready: boolean; type: 'enquiry' | 'callback'; initial?: string; onDone: () => void }) {
+  const [join, setJoin] = useState(false)
   const nav = useNavigate()
   const [key] = useState(idem)
   const [msg, setMsg] = useState(initial)
   const [win, setWin] = useState<'Morning 9–12' | 'Afternoon 12–5' | 'Evening 5–8'>('Evening 5–8')
   const a = useAction()
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    a.run('send', () => rpc('submit_lead', { p_event: eventId, p_type: type, p_message: msg || undefined, p_callback_window: type === 'callback' ? win : undefined, p_idempotency_key: key }),
-      type === 'callback' ? 'Callback requested' : 'Enquiry sent').then(ok => ok && nav('/vendor'))
-  }
+  const args = { p_event: eventId, p_type: type, p_message: msg || undefined, p_callback_window: type === 'callback' ? win : undefined, p_idempotency_key: key }
+  const send = () => a.run('send', () => rpc('submit_lead', args), type === 'callback' ? 'Callback requested' : 'Enquiry sent').then(ok => ok && nav('/vendor'))
+  const submit = (e: FormEvent) => { e.preventDefault(); if (ready) void send(); else setJoin(true) }
   return (
     <Card strong>
       <form className="stack" onSubmit={submit}>
@@ -173,13 +184,15 @@ function LeadForm({ eventId, type, initial = '', onDone }: { eventId: string; ty
         </Field>
         <p className="small muted">This is an enquiry, not a booking. The organizer may reply here or contact you by phone.</p>
         <ErrorNote error={a.error} />
-        <Button variant="primary" busy={a.busy === 'send'} style={{ alignSelf: 'flex-start' }}>{type === 'callback' ? 'Request callback' : 'Send enquiry'}</Button>
+        {!join && <Button variant="primary" busy={a.busy === 'send'} style={{ alignSelf: 'flex-start' }}>{type === 'callback' ? 'Request callback' : 'Send enquiry'}</Button>}
       </form>
+      {join && !ready && <QuickJoin city={city} next={`/e/${slug}`} verb={type === 'callback' ? 'request the callback' : 'send it'} onReady={() => void send()} onPending={() => savePending({ slug, fn: 'submit_lead', args })} />}
     </Card>
   )
 }
 
-function BookForm({ eventId, cats, pref, setPref, onDone }: { eventId: string; cats: { id: string; name: string }[]; pref: string; setPref: (id: string) => void; onDone: () => void }) {
+function BookForm({ eventId, slug, city, ready, cats, pref, setPref, onDone }: { eventId: string; slug: string; city: string | null; ready: boolean; cats: { id: string; name: string }[]; pref: string; setPref: (id: string) => void; onDone: () => void }) {
+  const [join, setJoin] = useState(false)
   const nav = useNavigate()
   const [key] = useState(idem)
   const [cat, setCat] = useState(cats[0]?.id ?? '')
@@ -187,13 +200,10 @@ function BookForm({ eventId, cats, pref, setPref, onDone }: { eventId: string; c
   const [space, setSpace] = useState('')
   const [notes, setNotes] = useState('')
   const a = useAction()
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    a.run('send', () => rpc('submit_booking_request', {
-      p_event: eventId, p_category: cat || undefined, p_preferred_stall: pref || undefined, p_needs_power: power === 'yes',
-      p_space_needs: space || undefined, p_notes: notes || undefined, p_idempotency_key: key, p_source: 'web',
-    }), 'Request sent to the organizer').then(ok => ok && nav('/vendor'))
-  }
+  const args = { p_event: eventId, p_category: cat || undefined, p_preferred_stall: pref || undefined, p_needs_power: power === 'yes',
+    p_space_needs: space || undefined, p_notes: notes || undefined, p_idempotency_key: key, p_source: 'web' }
+  const send = () => a.run('send', () => rpc('submit_booking_request', args), 'Request sent to the organizer').then(ok => ok && nav('/vendor'))
+  const submit = (e: FormEvent) => { e.preventDefault(); if (ready) void send(); else setJoin(true) }
   return (
     <Card strong>
       <form className="stack" onSubmit={submit}>
@@ -204,8 +214,9 @@ function BookForm({ eventId, cats, pref, setPref, onDone }: { eventId: string; c
         <Field label="Space needs (optional)"><input maxLength={200} value={space} onChange={e => setSpace(e.target.value)} placeholder="e.g. 3×3 m, corner preferred" /></Field>
         <Field label="Notes for the organizer (optional)"><textarea maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></Field>
         <ErrorNote error={a.error} />
-        <Button variant="primary" busy={a.busy === 'send'} style={{ alignSelf: 'flex-start' }}>Send request</Button>
+        {!join && <Button variant="primary" busy={a.busy === 'send'} style={{ alignSelf: 'flex-start' }}>Send request</Button>}
       </form>
+      {join && !ready && <QuickJoin city={city} next={`/e/${slug}`} verb="send request" onReady={() => void send()} onPending={() => savePending({ slug, fn: 'submit_booking_request', args })} />}
     </Card>
   )
 }

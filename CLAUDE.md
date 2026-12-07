@@ -16,7 +16,7 @@ This is the existing StallSpot product. Never create a new project, repository, 
 1. Inspect the existing implementation; list the pages/components that will change and any cross-portal impact **before** editing.
 2. Keep the change to the requested scope. No unrelated redesigns. Don't remove features for convenience.
 3. Make the change on `develop`.
-4. Run checks in the cloud: `cd stallspot-web && npm ci && npm run check` (hygiene + tests + build). Backend changes: `stallspot-backend/tests/run_all.sh` against local Postgres. Workflow changes: `python3 stallspot-web/e2e/booking_flow.py <url>` `python3 stallspot-web/e2e/stall_setup.py <url>` and `python3 stallspot-web/e2e/tour_check.py <url>` (first-time walkthroughs; run it whenever a page they point at changes) against StallSpot Dev. Fix anything you broke.
+4. Run checks in the cloud: `cd stallspot-web && npm ci && npm run check` (hygiene + tests + build). Backend changes: `stallspot-backend/tests/run_all.sh` against local Postgres. Workflow changes: `python3 stallspot-web/e2e/booking_flow.py <url>` `python3 stallspot-web/e2e/stall_setup.py <url>`, `python3 stallspot-web/e2e/guest_request.py <url>` and `python3 stallspot-web/e2e/tour_check.py <url>` (first-time walkthroughs; run it whenever a page they point at changes) against StallSpot Dev. Fix anything you broke.
 4a. Codebase hygiene on EVERY change, across the whole repo (not just touched files): `npm run hygiene` must pass (no unused code, exports, packages or CSS); also look for duplicate or conflicting files and config, stale docs, and mismatches between app and database rules (limits, statuses, messages). Delete what is clearly unused; report anything uncertain before deleting. List what was removed in the completion report and the EOD entry.
 4b. Visual check on every UI change and every day: `python3 stallspot-web/e2e/visual_audit.py <url>` against StallSpot Dev demo data must report 0 issues. It screenshots every Public, Vendor, Organizer and Admin page at phone (360), tablet (768) and desktop (1280) widths and flags sideways scrolling, overlapping text, text hard to read on glass/gradient backgrounds (WCAG AA), tap targets under 40 px on phones, and content hidden behind the bottom bar. Also look at the screenshots: logo and button sizes consistent, nothing cramped. Demo data (`@demo.stallspot.test`, Dev only) stays realistic so pages are checked full, not empty.
 5. Commit and push to `develop`; let Vercel deploy the preview.
@@ -29,6 +29,8 @@ This is the existing StallSpot product. Never create a new project, repository, 
 - Keep RLS and role permissions intact. Ask before anything destructive (drops, data deletes, column type changes).
 
 ## Product rules
+- Phone first: vendors and organizers mostly use phones, so every screen is designed and checked at 360–390 px first.
+- No sign-in wall for exploring: visitors browse events, layouts and stall details freely; sign-in is asked only when they send a request, enquiry or callback, in one short step on the same page (`QuickJoin`).
 - Every new screen or step a first-time user meets gets a walkthrough step (`src/components/Tour.tsx`, anchored with `data-tour`), checked by `e2e/tour_check.py`.
 - Separate Public, Vendor, Organizer (+ event staff) and Admin experiences. Never merge their permissions or navigation.
 - All portals share the same event, inventory (stalls), lead, booking request, allocation, booking and payment-evidence records.
@@ -48,7 +50,7 @@ What changed · files modified · portals affected · tests/build results · hyg
 ## Start-of-day and end-of-day routine (owner's rule)
 **Start of day** — triggered by "start day", "good morning", "happy evening" or a similar greeting:
 1. Pull `develop`; confirm the latest Vercel preview build is READY (Vercel connector).
-2. Run the full checks: `npm ci && npm run check`, `stallspot-backend/tests/run_all.sh`, `e2e/booking_flow.py`, `e2e/stall_setup.py`, `e2e/tour_check.py` and `e2e/visual_audit.py` (phone, tablet, desktop) against StallSpot Dev; confirm the demo data is still in place.
+2. Run the full checks: `npm ci && npm run check`, `stallspot-backend/tests/run_all.sh`, `e2e/booking_flow.py`, `e2e/stall_setup.py`, `e2e/guest_request.py`, `e2e/tour_check.py` and `e2e/visual_audit.py` (phone, tablet, desktop) against StallSpot Dev; confirm the demo data is still in place.
 3. Read the EOD log: yesterday's *Next* and *Needed from you*; note anything the owner has done since.
 4. Reply with a short start-of-day brief: status (on track / at risk), anything broken, what the owner owes, and today's plan.
 

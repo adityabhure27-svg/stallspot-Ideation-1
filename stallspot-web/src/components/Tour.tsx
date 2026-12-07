@@ -22,10 +22,10 @@ const TOURS: Record<TourKey, Step[]> = {
   ],
   event: [
     { target: 'event-details', title: 'The event at a glance', body: 'Venue, dates, stall pricing and the categories the organizer is looking for.' },
-    { target: 'vendor-panel', title: 'Request a stall here', body: 'Send a stall request or ask the organizer a question. Nothing is booked until the organizer confirms your payment.' },
-    { target: 'stall-layout', title: 'See the layout', body: 'Scroll down to the organizer’s venue picture and every stall, row by row.' },
+    { target: 'choose-cta', title: 'Pick your stall', body: 'See how many stalls are free and jump to the layout. No sign-up needed to look around.' },
     { target: 'stall-board', title: 'Tap a stall', body: 'See its size, price and what’s included, then request it or ask for a callback about it.' },
     { target: 'stall-legend', title: 'What the colours mean', body: 'Green is available. On hold means offered to another vendor. Grey is booked.' },
+    { target: 'vendor-panel', title: 'Send it in one step', body: 'When you send a request, add your business name, phone, email and a password once. Nothing is booked until the organizer confirms your payment.' },
   ],
   vendor: [
     { target: 'nav-/explore', title: 'Find events', body: 'Browse markets and open one to pick a stall.' },
