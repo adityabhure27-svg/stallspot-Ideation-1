@@ -1,3 +1,4 @@
+import { ConsentBox, consentMeta } from './Consent'
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { rpc } from '../lib/api'
@@ -22,6 +23,7 @@ export function QuickJoin({ city, next, verb, onReady, onPending }: {
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const profileOnly = needProfile || (!!session && !available.includes('vendor'))
 
+  const [agree, setAgree] = useState(false)
   const becomeVendor = async () => {
     await rpc('become_vendor', { p_business_name: f.business.trim(), p_city: city || undefined, p_contact_phone: f.phone.trim() || undefined })
     await refresh()
@@ -35,7 +37,7 @@ export function QuickJoin({ city, next, verb, onReady, onPending }: {
     if (profileOnly) { await becomeVendor(); return 'ready' }
     if (mode === 'new') {
       const { data, error } = await supabase.auth.signUp({ email: f.email.trim(), password: f.password,
-        options: { data: { full_name: f.business.trim(), phone: f.phone.trim() }, emailRedirectTo: `${location.origin}${next}` } })
+        options: { data: { full_name: f.business.trim(), phone: f.phone.trim(), ...consentMeta }, emailRedirectTo: `${location.origin}${next}` } })
       if (error) throw error
       if (!data.session) { onPending(); setSent(f.email.trim()); return 'pending' }
       await becomeVendor(); return 'ready'
@@ -68,8 +70,9 @@ export function QuickJoin({ city, next, verb, onReady, onPending }: {
           <Field label="Password" hint={mode === 'new' ? 'At least 8 characters' : undefined}><input required type="password" minLength={mode === 'new' ? 8 : 1} autoComplete={mode === 'new' ? 'new-password' : 'current-password'} value={f.password} onChange={set('password')} /></Field>
         </div>
       </>}
+      {mode === 'new' && !profileOnly && <ConsentBox checked={agree} onChange={setAgree} />}
       <ErrorNote error={a.error} />
-      <Button variant="primary" busy={a.busy === 'join'} style={{ alignSelf: 'flex-start' }}>{profileOnly ? verb[0].toUpperCase() + verb.slice(1) : mode === 'new' ? `Create account & ${verb}` : `Sign in & ${verb}`}</Button>
+      <Button variant="primary" busy={a.busy === 'join'} disabled={mode === 'new' && !profileOnly && !agree} style={{ alignSelf: 'flex-start' }}>{profileOnly ? verb[0].toUpperCase() + verb.slice(1) : mode === 'new' ? `Create account & ${verb}` : `Sign in & ${verb}`}</Button>
     </form>
   )
 }

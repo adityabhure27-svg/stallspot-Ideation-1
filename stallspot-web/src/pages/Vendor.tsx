@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase, type Tables } from '../lib/supabase'
 import { checkImage, idem, maybe, must, ok, rpc, storagePath } from '../lib/api'
 import { useSession } from '../lib/session'
+import { AccountData } from './Legal'
 import { CATEGORIES, Icon } from '../components/Brand'
 import { NewPasswordForm } from '../components/Password'
 import { ALLOCATION, ASSIST, ASSIST_CATS, BOOKING, LEAD, PAYMENT, REQUEST, ago, assistCat, label, money } from '../lib/labels'
@@ -317,13 +318,13 @@ export function VendorProfile() {
   if (loading && !data) return <div className="page"><Loading /></div>
   if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   const f = form ?? { business_name: data.v.business_name, category: data.v.category ?? '', city: data.v.city ?? '', contact_phone: data.v.contact_phone ?? '',
-    instagram: data.v.instagram ?? '', website: data.v.website ?? '', description: data.v.description ?? '', full_name: data.p.full_name ?? '' }
+    instagram: data.v.instagram ?? '', website: data.v.website ?? '', fssai_number: data.v.fssai_number ?? '', description: data.v.description ?? '', full_name: data.p.full_name ?? '' }
   const set = (k: string) => (e: { target: { value: string } }) => setForm({ ...f, [k]: e.target.value })
   const save = (e: FormEvent) => { e.preventDefault(); a.run('s', async () => {
-    const { full_name, business_name, category, city, contact_phone, instagram, website, description } = f
+    const { full_name, business_name, category, city, contact_phone, instagram, website, description, fssai_number } = f
     const blank = (x: string) => x.trim() || null
     ok(await supabase.from('vendor_profiles').update({ business_name, category: blank(category), city: blank(city), contact_phone: blank(contact_phone),
-      instagram: blank(instagram), website: blank(website), description: blank(description) }).eq('user_id', uid))
+      instagram: blank(instagram), website: blank(website), description: blank(description), fssai_number: blank(fssai_number) }).eq('user_id', uid))
     ok(await supabase.from('profiles').update({ full_name: full_name.trim() || null }).eq('id', uid))
     await refresh(); await reload(); setForm(null)
   }, 'Profile saved') }
@@ -340,6 +341,7 @@ export function VendorProfile() {
           <Field label="Contact phone"><input type="tel" maxLength={20} value={f.contact_phone} onChange={set('contact_phone')} /></Field>
           <Field label="Instagram"><input maxLength={100} value={f.instagram} onChange={set('instagram')} /></Field>
           <Field label="Website"><input maxLength={200} value={f.website} onChange={set('website')} /></Field>
+          <Field label="FSSAI number (food vendors)" hint="14 digits. Food stalls need FSSAI registration; organizers may ask for it."><input inputMode="numeric" pattern="[0-9]{14}" maxLength={14} value={f.fssai_number} onChange={set('fssai_number')} /></Field>
         </div>
         <Field label="What you sell"><textarea maxLength={2000} value={f.description} onChange={set('description')} /></Field>
         <ErrorNote error={a.error} />
@@ -348,6 +350,7 @@ export function VendorProfile() {
       <NewPasswordForm />
       <Note>Payment evidence and help-request photos are stored privately. <span className="muted">{PAYMENT.submitted[0]} means you’ve sent it but the organizer hasn’t checked it yet.</span></Note>
       <StallAlerts city={data.v.city} />
+      <AccountData />
     </div>
   )
 }

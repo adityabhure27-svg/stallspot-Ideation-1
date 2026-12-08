@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase, type Tables } from '../lib/supabase'
 import { checkImage, must, rpc, storagePath } from '../lib/api'
 import { useSession } from '../lib/session'
+import { loadLegal, type LegalInfo } from '../lib/legal'
 import { PLAN_ORDER, ago, label, money, when } from '../lib/labels'
 import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, StatusBadge, useAction, useAsync } from '../ui'
 
@@ -19,15 +20,17 @@ export function OrgPlans() {
   const oid = ws?.organizer?.organizer_id
   const { data, error, loading, reload } = useAsync(async () => {
     if (!oid) return null
-    const [plans, orders, sub, pay] = await Promise.all([
+    const [plans, orders, sub, pay, legal, priv] = await Promise.all([
       rpc('public_plans', {}),
       supabase.from('plan_orders').select('*').eq('organizer_id', oid).order('created_at', { ascending: false }),
       supabase.from('organizer_subscriptions').select('*').eq('organizer_id', oid).eq('status', 'active').maybeSingle(),
       rpc('get_platform_payment', {}),
+      loadLegal(),
+      supabase.from('organizer_private_details').select('legal_name, gst_number').eq('organizer_id', oid).maybeSingle(),
     ])
     const s = sub.data
     const used = s ? (await supabase.from('events').select('id', { count: 'exact', head: true }).eq('organizer_id', oid).not('published_at', 'is', null).gte('published_at', s.starts_at ?? '1970-01-01')).count ?? 0 : 0
-    return { plans: (plans ?? []) as Plan[], orders: must(orders), sub: s, used, pay: (pay ?? {}) as PayTo }
+    return { plans: (plans ?? []) as Plan[], orders: must(orders), sub: s, used, pay: (pay ?? {}) as PayTo, legal, priv: priv.data }
   }, [oid])
   const [coupon, setCoupon] = useState('')
   const [pick, setPick] = useState<Plan | null>(null)
@@ -53,6 +56,7 @@ export function OrgPlans() {
         <Card>
           <Field label="Have a coupon?" hint="Applied when you choose a plan."><input value={coupon} onChange={e => setCoupon(e.target.value.toUpperCase())} placeholder="e.g. FIRSTEVENT" maxLength={24} autoCapitalize="characters" /></Field>
         </Card>
+        <p className="small muted">{data.legal.gst_registered ? 'Prices include GST at 18%.' : 'No GST is added: StallSpot is not GST-registered yet.'} One-off packs that never renew. Full refund within 7 days if you haven’t published an event with the plan. <Link to="/legal/refunds">Refunds & Cancellation</Link></p>
         <div className="plan-grid">
           {data.plans.map(p => (
             <Card key={p.id} className={pick?.id === p.id ? 'plan-picked' : ''}>
@@ -70,8 +74,9 @@ export function OrgPlans() {
       <Card>
         <h2 data-tour="plan-history">Order history</h2>
         {data.orders.length === 0 ? <p className="small muted">No orders yet.</p> :
-          <div className="scroll"><table className="t"><thead><tr><th>Date</th><th>Plan</th><th>Paid</th><th>Reference</th><th>Status</th></tr></thead><tbody>
-            {data.orders.map(o => <tr key={o.id}><td>{when(o.created_at)}</td><td>{planName(o)}</td><td>{money(o.amount_due)}{o.discount > 0 ? <span className="small muted"> (−{money(o.discount)})</span> : null}</td><td className="small">{o.payment_reference ?? '—'}</td><td><StatusBadge value={label(PLAN_ORDER, o.status)} /></td></tr>)}
+          <div className="scroll"><table className="t"><thead><tr><th>Date</th><th>Plan</th><th>Paid</th><th>Reference</th><th>Status</th><th></th></tr></thead><tbody>
+            {data.orders.map(o => <tr key={o.id}><td>{when(o.created_at)}</td><td>{planName(o)}</td><td>{money(o.amount_due)}{o.discount > 0 ? <span className="small muted"> (−{money(o.discount)})</span> : null}</td><td className="small">{o.payment_reference ?? '—'}</td><td><StatusBadge value={label(PLAN_ORDER, o.status)} /></td>
+              <td>{o.status === 'active' && <button type="button" className="btn btn-ghost" onClick={() => openReceipt(o, data.legal, ws?.organizer?.display_name ?? '', data.priv)}>Receipt</button>}</td></tr>)}
           </tbody></table></div>}
       </Card>
     </div>
@@ -258,3 +263,26 @@ export function PlanSummary({ sub }: { sub: Tables<'organizer_subscriptions'> | 
   )
 }
 
+
+/* A receipt (tax invoice once StallSpot is GST-registered) for a paid plan, opened for printing or saving as PDF. */
+function openReceipt(o: Order, l: LegalInfo, orgName: string, priv: { legal_name: string | null; gst_number: string | null } | null) {
+  const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+  const rs = (n: number) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const gst = l.gst_registered, taxable = gst ? o.amount_due / 1.18 : o.amount_due
+  const no = `SS-${o.id.slice(0, 8).toUpperCase()}`
+  const row = (k: string, v: string) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${gst ? 'Tax invoice' : 'Receipt'} ${no}</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;max-width:640px;margin:32px auto;padding:0 16px;color:#10172A}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd}th{width:45%;font-weight:600}.muted{color:#555;font-size:12px}button{margin-top:16px;padding:10px 16px}@media print{button{display:none}}</style></head><body>
+<h1>${gst ? 'Tax invoice' : 'Receipt'} ${no}</h1>
+<p><strong>${esc(l.entity_name ?? 'StallSpot')}</strong><br>${esc(l.address ?? '')}${gst && l.gstin ? `<br>GSTIN ${esc(l.gstin)}` : ''}</p>
+<table>${row('Date', esc(new Date(o.reviewed_at ?? o.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })))}
+${row('Billed to', esc(priv?.legal_name || orgName) + (priv?.gst_number ? `<br>GSTIN ${esc(priv.gst_number)}` : ''))}
+${row('Service', `StallSpot organizer plan: ${esc(planName(o))}`)}
+${row('Plan price', rs(o.list_price))}${o.discount > 0 ? row('Discount (coupon)', '−' + rs(o.discount)) : ''}
+${gst ? row('Taxable value', rs(taxable)) + row('GST @ 18%', rs(o.amount_due - taxable)) : ''}
+${row('Amount paid', `<strong>${rs(o.amount_due)}</strong>`)}${row('Paid by', `UPI · reference ${esc(o.payment_reference ?? '—')}`)}</table>
+<p class="muted">${gst ? '' : 'StallSpot is not registered for GST; no GST has been charged. '}This plan is a one-off purchase and does not renew. Refund rules: stallspot.in/legal/refunds</p>
+<button onclick="print()">Print or save as PDF</button></body></html>`
+  const w = window.open('', '_blank')
+  if (w) { w.document.write(html); w.document.close() }
+}

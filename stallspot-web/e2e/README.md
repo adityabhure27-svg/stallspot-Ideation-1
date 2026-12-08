@@ -73,3 +73,26 @@ python e2e/plan_purchase.py http://localhost:5173
 python e2e/layout_zoom.py http://localhost:5173
 python e2e/brand_alerts.py http://localhost:5173
 ```
+
+## Compliance
+
+`compliance.py`: footer links and all 9 legal pages (with version; missing owner details flagged as "to be confirmed");
+sign-up blocked until the 18+/Terms box is ticked; event pages show refund terms and seller details; a signed-out visitor
+reports an event and gets a ticket, which an admin acknowledges and resolves; a vendor downloads their data; the
+delete-account page needs DELETE typed (not submitted); an organizer can't publish until the permissions box is ticked
+(test event cancelled afterwards).
+
+```
+python e2e/compliance.py http://localhost:5173
+```
+
+## Loading, offline and error screens
+
+`states.py`: a slow page shows the stall loader, then content; losing the connection shows the offline banner and
+"Back online" when it returns; a page opened offline shows the offline screen and loads by itself once back; a server
+error shows the "having a moment" screen and Try again recovers; unknown addresses and events show "This spot is empty";
+with reduced motion the loader holds still; the offline page and service worker ship with the site.
+
+```
+python e2e/states.py http://localhost:5173
+```

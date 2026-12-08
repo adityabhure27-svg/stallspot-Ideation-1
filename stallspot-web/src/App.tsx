@@ -6,14 +6,18 @@ import { ago } from './lib/labels'
 import { Button, Loading, ToastProvider } from './ui'
 import { BrandLogo, Icon } from './components/Brand'
 import { TourButton, TourProvider } from './components/Tour'
+import { LegalGate } from './components/Consent'
+import { ConnectionBanner, ErrorBoundary, NotFound } from './components/States'
 import { AdminLogin, AuthPage, EventPage, ResetPassword, Start } from './pages/Public'
-import { Explore, Home } from './pages/Discover'
+import { Explore, Footer, Home } from './pages/Discover'
 import { useTitle } from './ui'
 
 /* Workspace portals load on demand, so public visitors only download the public pages. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function lazyNamed<M extends Record<string, any>, K extends keyof M>(load: () => Promise<M>, name: K) {
-  return lazy(() => load().then(m => ({ default: m[name] as ComponentType<any> })))
+  // a dropped connection gets one quiet retry before the error screen
+  const once = () => load().catch(() => new Promise<M>((ok, fail) => window.setTimeout(() => load().then(ok, fail), 1200)))
+  return lazy(() => once().then(m => ({ default: m[name] as ComponentType<any> })))
 }
 const vendorPages = () => import('./pages/Vendor')
 const orgPages = () => import('./pages/Organizer')
@@ -22,6 +26,8 @@ const VendorActivity = lazyNamed(vendorPages, 'VendorActivity'), VendorHelp = la
 const OrgOverview = lazyNamed(orgPages, 'OrgOverview'), OrgEvents = lazyNamed(orgPages, 'OrgEvents'), OrgEventEditor = lazyNamed(orgPages, 'OrgEventEditor'), OrgLeads = lazyNamed(orgPages, 'OrgLeads'),
   OrgBookings = lazyNamed(orgPages, 'OrgBookings'), OrgPayments = lazyNamed(orgPages, 'OrgPayments'), OrgAnalytics = lazyNamed(orgPages, 'OrgAnalytics'), OrgHelp = lazyNamed(orgPages, 'OrgHelp'),
   OrgStaff = lazyNamed(orgPages, 'OrgStaff'), OrgSettings = lazyNamed(orgPages, 'OrgSettings')
+const legalPages = () => import('./pages/Legal')
+const LegalPage = lazyNamed(legalPages, 'LegalPage'), LegalIndex = lazyNamed(legalPages, 'LegalIndex'), DeleteAccountPage = lazyNamed(legalPages, 'DeleteAccountPage'), AdminReports = lazyNamed(legalPages, 'AdminReports')
 const planPages = () => import('./pages/Plans')
 const OrgPlans = lazyNamed(planPages, 'OrgPlans'), AdminPlanPayments = lazyNamed(planPages, 'AdminPlanPayments')
 const StaffHome = lazyNamed(() => import('./pages/Staff'), 'StaffHome')
@@ -35,7 +41,7 @@ const NAV: Record<Workspace, Item[]> = {
   organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/bookings', 'Bookings', 'ticket'],
     ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings']],
   staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
-  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/audit', 'Audit log', 'list'], ['/admin/settings', 'Settings', 'settings']],
+  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'], ['/admin/audit', 'Audit log', 'list'], ['/admin/settings', 'Settings', 'settings']],
 }
 const HOME: Record<Workspace, string> = { vendor: '/vendor', organizer: '/organizer', staff: '/staff', admin: '/admin' }
 const WS_LABEL: Record<Workspace, string> = { vendor: 'Vendor', organizer: 'Organizer', staff: 'Staff', admin: 'Admin' }
@@ -81,6 +87,12 @@ function WorkspaceSwitch() {
 }
 
 /** Public pages: glass top bar, discovery-first. */
+/** Every page: a loader while its code arrives, and a crash screen that clears when you go elsewhere. */
+function Page({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  return <ErrorBoundary resetKey={pathname}><Suspense fallback={<div className="page"><Loading /></div>}>{children}</Suspense></ErrorBoundary>
+}
+
 function PublicShell({ children }: { children: ReactNode }) {
   const { session, current, signOut } = useSession()
   const nav = useNavigate()
@@ -107,7 +119,8 @@ function PublicShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main id="main">{children}</main>
+      <main id="main"><Page>{children}</Page></main>
+      <Footer />
       <nav className="tabbar" aria-label="Main">{mobile.map(([to, l, ic]) => <NavLink key={to + l} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={22} />{l}</NavLink>)}</nav>
     </>
   )
@@ -144,7 +157,7 @@ function WorkspaceShell({ ws, children }: { ws: Workspace; children: ReactNode }
           <span className="hide-sm small muted">{WS_LABEL[ws]} workspace{who ? ` · ${who}` : ''}</span>
           <div className="row"><TourButton /><WorkspaceSwitch /><Bell /></div>
         </header>
-        <main id="main"><Suspense fallback={<div className="page"><Loading /></div>}>{children}</Suspense></main>
+        <main id="main"><Page>{children}</Page></main>
       </div>
       <nav className="tabbar" aria-label={`${WS_LABEL[ws]} navigation`}>
         {items.slice(0, 4).map(([to, l, ic]) => <NavLink key={to} to={to} end={isEnd(to)} data-tour={`nav-${to}`} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={22} />{short(l)}</NavLink>)}
@@ -212,6 +225,8 @@ export default function App() {
       <SessionProvider>
         <BrowserRouter>
           <TourProvider>
+          <LegalGate />
+          <ConnectionBanner />
           <Routes>
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/" element={<PublicShell><Home /></PublicShell>} />
@@ -222,6 +237,9 @@ export default function App() {
             <Route path="/signup" element={<PublicShell><AuthPage mode="signup" /></PublicShell>} />
             <Route path="/reset-password" element={<PublicShell><ResetPassword /></PublicShell>} />
             <Route path="/start" element={<PublicShell><Start /></PublicShell>} />
+            <Route path="/legal" element={<PublicShell><LegalIndex /></PublicShell>} />
+            <Route path="/legal/:doc" element={<PublicShell><LegalPage /></PublicShell>} />
+            <Route path="/delete-account" element={<PublicShell><DeleteAccountPage /></PublicShell>} />
             <Route path="/vendor" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity /></WorkspaceShell></Need>} />
             <Route path="/vendor/requests" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="requests" /></WorkspaceShell></Need>} />
             <Route path="/vendor/bookings" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="bookings" /></WorkspaceShell></Need>} />
@@ -245,9 +263,10 @@ export default function App() {
             <Route path="/admin/organizers" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOrganizers /></WorkspaceShell></Need>} />
             <Route path="/admin/plans" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminPlans /></WorkspaceShell></Need>} />
             <Route path="/admin/payments" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminPlanPayments /></WorkspaceShell></Need>} />
+            <Route path="/admin/reports" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminReports /></WorkspaceShell></Need>} />
             <Route path="/admin/audit" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminAudit /></WorkspaceShell></Need>} />
             <Route path="/admin/settings" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSettings /></WorkspaceShell></Need>} />
-            <Route path="*" element={<PublicShell><div className="page"><h1>Page not found</h1><Link to="/" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>Back to Discover</Link></div></PublicShell>} />
+            <Route path="*" element={<PublicShell><NotFound /></PublicShell>} />
           </Routes>
           </TourProvider>
         </BrowserRouter>

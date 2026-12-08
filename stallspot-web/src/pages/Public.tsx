@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { NotFound } from '../components/States'
 import { idem, maybe, ok, rpc, safeNext } from '../lib/api'
 import { useSession } from '../lib/session'
 import { HOST_TYPES, MODE, hostLabel, money, when } from '../lib/labels'
 import { StallPicker } from '../components/StallPicker'
+import { ConsentBox, consentMeta } from '../components/Consent'
+import { ReportEvent, SellerCard } from './Legal'
 import { QuickJoin, savePending, takePending } from '../components/QuickJoin'
 import { BrandLogo, catOf, Icon } from '../components/Brand'
-import { Cover, Footer, SaveButton } from './Discover'
+import { Cover, SaveButton } from './Discover'
 import { NewPasswordForm } from '../components/Password'
 import { Badge, Button, Card, ErrorNote, Field, Loading, Note, Pills, useAction, useAsync, useTitle } from '../ui'
 
@@ -74,7 +77,7 @@ export function EventPage() {
   }, [])
   if (loading && !data) return <div className="page"><Loading /></div>
   if (error) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
-  if (!data) return <div className="page"><h1>Event not found</h1><p className="muted">It may have been unpublished or the link is wrong.</p><Link className="btn btn-primary" to="/explore" style={{ alignSelf: 'flex-start' }}>Explore events</Link></div>
+  if (!data) return <NotFound what="event" />
   const { ev, org, cats, isSaved } = data
   const cat = catOf((ev as { category?: string }).category)
   const canLead = ev.operating_mode !== 'website_booking'
@@ -132,11 +135,16 @@ export function EventPage() {
               {cats.length > 0 && <><p className="field-label">Vendor categories</p><div className="row">{cats.map(c => <Badge key={c.id} tone={c.is_open ? 'good' : 'neutral'}>{c.name}{c.is_open ? ' · open' : ' · closed'}</Badge>)}</div></>}
             </Card>
             {ev.rules && <Card><h2>Vendor rules</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.rules}</p></Card>}
+            {ev.operating_mode !== 'lead_generation' && <Card tour="refund-terms"><h2>Cancellation & refunds</h2>
+              {ev.cancellation_policy ? <p style={{ whiteSpace: 'pre-line' }}>{ev.cancellation_policy}</p> : <p className="small">This organizer hasn’t published refund terms. Ask them before you pay.</p>}
+              <p className="caption">Set by the organizer, who refunds stall fees. See <Link to="/legal/refunds">how refunds work</Link>.</p></Card>}
             {ev.operating_mode !== 'lead_generation' && <div id="layout" style={{ scrollMarginTop: 90 }}><Card tour="stall-layout"><h2>Stall layout</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value={pref} purpose="prefer" onOpen={setOpened} onChange={id => {
               setPref(id); if (canBook) setAction('book')
             }} onAsk={canLead && ev.allow_callback ? st => {
               setLeadMsg(`About stall ${st.code}${st.zone ? ` (${st.zone})` : ''}: `); setAction('callback')
             } : undefined} /></Card></div>}
+            <SellerCard eventId={ev.id} />
+            <ReportEvent eventId={ev.id} />
           </div>
           <aside className="side">
             <div className="glass-strong cta-panel" data-tour="vendor-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -166,7 +174,6 @@ export function EventPage() {
             : leadAction && <><span className="small">Interested in selling here?</span><button type="button" className="btn btn-primary" onClick={() => setAction(leadAction)}>{leadAction === 'callback' ? 'Request a callback' : 'Ask the organizer'}</button></>}
         </div>}
       </div>
-      <Footer />
     </>
   )
 }
@@ -227,6 +234,7 @@ function BookForm({ eventId, slug, city, ready, cats, pref, setPref, onDone }: {
         <Field label="Space needs (optional)"><input maxLength={200} value={space} onChange={e => setSpace(e.target.value)} placeholder="e.g. 3×3 m, corner preferred" /></Field>
         <Field label="Notes for the organizer (optional)"><textarea maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></Field>
         <ErrorNote error={a.error} />
+        <p className="caption">By sending, you agree to this organizer’s <a href="#layout" onClick={e => { e.preventDefault(); document.querySelector('[data-tour="refund-terms"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>cancellation & refund terms</a>. You pay the organizer directly once they offer you a stall.</p>
         {!join && <Button variant="primary" busy={a.busy === 'send'} style={{ alignSelf: 'flex-start' }}>Send request</Button>}
       </form>
       {join && !ready && <QuickJoin city={city} next={`/e/${slug}`} verb="send request" onReady={() => void send()} onPending={() => savePending({ slug, fn: 'submit_booking_request', args })} />}
@@ -241,6 +249,7 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [agree, setAgree] = useState(false)
   const [sent, setSent] = useState<string | null>(null)
   const a = useAction()
   const next = safeNext(params.get('next'))
@@ -250,7 +259,7 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
     e.preventDefault()
     a.run('go', async () => {
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${location.origin}/start${carry}` } })
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, ...consentMeta }, emailRedirectTo: `${location.origin}/start${carry}` } })
         if (error) throw error
         if (!data.session) { setSent('Check your email to confirm your account, then sign in.'); return }
         await refresh(); nav(`/start${carry}`)
@@ -262,7 +271,7 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
     })
   }
   const magic = () => a.run('magic', async () => {
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}${next}` } })
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}${next}` } })
     if (error) throw error
     setSent('We emailed you a sign-in link.')
   })
@@ -284,8 +293,9 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
           <Field label="Password" hint={mode === 'signup' ? 'At least 8 characters.' : undefined}>
             <input type="password" required minLength={mode === 'signup' ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
           </Field>
+          {mode === 'signup' && <ConsentBox checked={agree} onChange={setAgree} />}
           <ErrorNote error={a.error} />
-          <Button variant="primary" busy={a.busy === 'go'}>{mode === 'signup' ? 'Create account' : 'Sign in'}</Button>
+          <Button variant="primary" busy={a.busy === 'go'} disabled={mode === 'signup' && !agree}>{mode === 'signup' ? 'Create account' : 'Sign in'}</Button>
           {mode === 'signin' && <Button type="button" variant="ghost" busy={a.busy === 'magic'} disabled={!email} onClick={magic}>Email me a sign-in link instead</Button>}
           {mode === 'signin' && <Button type="button" variant="ghost" busy={a.busy === 'forgot'} disabled={!email} onClick={forgot}>Forgot password?</Button>}
           {mode === 'signin' && !email && <p className="caption" style={{ textAlign: 'center' }}>Enter your email above to get a sign-in or reset link.</p>}

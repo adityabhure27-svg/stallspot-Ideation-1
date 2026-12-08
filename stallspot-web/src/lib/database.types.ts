@@ -828,8 +828,11 @@ export type Database = {
           allow_callback: boolean
           allow_enquiry: boolean
           booking_requires_approval: boolean
+          cancellation_policy: string | null
           category: string
           city: string | null
+          compliance_declared_at: string | null
+          compliance_declared_by: string | null
           country: string
           cover_image_path: string | null
           created_at: string
@@ -864,8 +867,11 @@ export type Database = {
           allow_callback?: boolean
           allow_enquiry?: boolean
           booking_requires_approval?: boolean
+          cancellation_policy?: string | null
           category?: string
           city?: string | null
+          compliance_declared_at?: string | null
+          compliance_declared_by?: string | null
           country?: string
           cover_image_path?: string | null
           created_at?: string
@@ -899,8 +905,11 @@ export type Database = {
           allow_callback?: boolean
           allow_enquiry?: boolean
           booking_requires_approval?: boolean
+          cancellation_policy?: string | null
           category?: string
           city?: string | null
+          compliance_declared_at?: string | null
+          compliance_declared_by?: string | null
           country?: string
           cover_image_path?: string | null
           created_at?: string
@@ -931,6 +940,13 @@ export type Database = {
           visibility?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "events_compliance_declared_by_fkey"
+            columns: ["compliance_declared_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "events_created_by_fkey"
             columns: ["created_by"]
@@ -1116,6 +1132,42 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "vendor_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_acceptances: {
+        Row: {
+          accepted_at: string
+          age_confirmed: boolean
+          id: string
+          source: string
+          user_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          age_confirmed: boolean
+          id?: string
+          source?: string
+          user_id: string
+          version: string
+        }
+        Update: {
+          accepted_at?: string
+          age_confirmed?: boolean
+          id?: string
+          source?: string
+          user_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_acceptances_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1648,6 +1700,86 @@ export type Database = {
         }
         Relationships: []
       }
+      reports: {
+        Row: {
+          acknowledged_at: string | null
+          created_at: string
+          event_id: string | null
+          handled_by: string | null
+          id: string
+          kind: string
+          message: string
+          reason: string
+          reporter_contact: string | null
+          reporter_id: string | null
+          reporter_name: string | null
+          resolution: string | null
+          resolved_at: string | null
+          status: Database["public"]["Enums"]["report_status"]
+          ticket: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          acknowledged_at?: string | null
+          created_at?: string
+          event_id?: string | null
+          handled_by?: string | null
+          id?: string
+          kind: string
+          message: string
+          reason: string
+          reporter_contact?: string | null
+          reporter_id?: string | null
+          reporter_name?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+          ticket?: string
+          updated_at?: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          created_at?: string
+          event_id?: string | null
+          handled_by?: string | null
+          id?: string
+          kind?: string
+          message?: string
+          reason?: string
+          reporter_contact?: string | null
+          reporter_id?: string | null
+          reporter_name?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+          ticket?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_events: {
         Row: {
           created_at: string
@@ -1904,6 +2036,7 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           description: string | null
+          fssai_number: string | null
           geo_city_id: number | null
           instagram: string | null
           updated_at: string
@@ -1918,6 +2051,7 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           description?: string | null
+          fssai_number?: string | null
           geo_city_id?: number | null
           instagram?: string | null
           updated_at?: string
@@ -1931,6 +2065,7 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           description?: string | null
+          fssai_number?: string | null
           geo_city_id?: number | null
           instagram?: string | null
           updated_at?: string
@@ -1959,6 +2094,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_legal: {
+        Args: { p_age_confirmed: boolean; p_version: string }
+        Returns: undefined
+      }
       add_assistance_internal_note: {
         Args: { p_body: string; p_request: string }
         Returns: string
@@ -2009,6 +2148,14 @@ export type Database = {
           region: string
           source: string
         }[]
+      }
+      admin_update_report: {
+        Args: {
+          p_note?: string
+          p_report: string
+          p_status: Database["public"]["Enums"]["report_status"]
+        }
+        Returns: undefined
       }
       admin_upsert_coupon: {
         Args: {
@@ -2084,6 +2231,11 @@ export type Database = {
         Returns: string
       }
       create_event: { Args: { p: Json }; Returns: string }
+      declare_event_compliance: {
+        Args: { p_event: string }
+        Returns: undefined
+      }
+      delete_my_account: { Args: { p_confirm: string }; Returns: undefined }
       discover_events: {
         Args: {
           p_category?: string
@@ -2117,7 +2269,9 @@ export type Database = {
           venue_name: string
         }[]
       }
+      event_seller: { Args: { p_event: string }; Returns: Json }
       expire_allocations: { Args: Record<PropertyKey, never>; Returns: number }
+      export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
       get_category_balance: {
         Args: { p_event: string }
         Returns: {
@@ -2131,6 +2285,7 @@ export type Database = {
           warning: string
         }[]
       }
+      get_legal_info: { Args: Record<PropertyKey, never>; Returns: Json }
       get_platform_payment: { Args: Record<PropertyKey, never>; Returns: Json }
       get_stall_availability: {
         Args: { p_event: string }
@@ -2159,6 +2314,7 @@ export type Database = {
         Returns: string
       }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      my_legal_status: { Args: Record<PropertyKey, never>; Returns: Json }
       my_workspaces: { Args: Record<PropertyKey, never>; Returns: Json }
       order_plan: {
         Args: { p_coupon?: string; p_plan: string }
@@ -2226,6 +2382,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_event_cancellation_policy: {
+        Args: { p_event: string; p_policy: string }
+        Returns: undefined
+      }
       set_event_status: {
         Args: {
           p_event: string
@@ -2274,6 +2434,17 @@ export type Database = {
       submit_plan_payment: {
         Args: { p_order: string; p_proof_path?: string; p_reference: string }
         Returns: undefined
+      }
+      submit_report: {
+        Args: {
+          p_contact?: string
+          p_event: string
+          p_kind: string
+          p_message: string
+          p_name?: string
+          p_reason: string
+        }
+        Returns: string
       }
       update_event: { Args: { p: Json; p_event: string }; Returns: undefined }
       update_lead: {
@@ -2351,6 +2522,7 @@ export type Database = {
         | "active"
         | "rejected"
         | "cancelled"
+      report_status: "open" | "acknowledged" | "resolved" | "dismissed"
       request_status:
         | "requested"
         | "under_review"
@@ -2558,6 +2730,7 @@ export const Constants = {
         "rejected",
         "cancelled",
       ],
+      report_status: ["open", "acknowledged", "resolved", "dismissed"],
       request_status: [
         "requested",
         "under_review",

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { ErrorState, StallLoader } from './components/States'
 import { friendlyError } from './lib/api'
 import type { Tone } from './lib/labels'
 
@@ -50,11 +51,12 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   return <div className="empty"><p className="empty-title">{title}</p>{children && <div className="muted">{children}</div>}</div>
 }
 export function Loading({ what = 'Loading' }: { what?: string }) {
-  return <div className="loading" role="status"><span className="spinner" aria-hidden="true" />{what}…</div>
+  return <StallLoader what={what} />
 }
 export function ErrorNote({ error, onRetry }: { error: string | null; onRetry?: () => void }) {
   if (!error) return null
-  return <div className="error-note" role="alert"><span>{error}</span>{onRetry && <Button variant="ghost" onClick={onRetry}>Try again</Button>}</div>
+  if (onRetry) return <ErrorState error={error} onRetry={onRetry} />
+  return <div className="error-note" role="alert"><span>{error}</span></div>
 }
 export function Note({ children, tone = 'neutral' }: { children: ReactNode; tone?: Tone | 'private' }) {
   return <div className={`note note-${tone}`}>{children}</div>
@@ -75,6 +77,11 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
   useEffect(() => { load() }, [load])
+  // a load that failed while offline tries again by itself when the connection returns
+  useEffect(() => {
+    if (!error) return
+    window.addEventListener('ss:online', load); return () => window.removeEventListener('ss:online', load)
+  }, [error, load])
   return { data, error, loading, reload: load }
 }
 

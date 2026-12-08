@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { LegalSettings } from './Legal'
+import type { LegalInfo } from '../lib/legal'
 import { supabase, type Tables } from '../lib/supabase'
 import { must, rpc } from '../lib/api'
 import { AdminCoupons } from './Plans'
@@ -150,8 +152,9 @@ export function AdminSettings() {
     <div className="page">
       <h1>Platform settings</h1>
       <ErrorNote error={a.error} />
+      <LegalSettings value={data.find(s => s.key === 'legal')?.value as LegalInfo | undefined} onDone={reload} />
       <PlatformPayment value={data.find(s => s.key === 'platform_payment')?.value as PayTo | undefined} onDone={reload} />
-      {data.filter(s => s.key !== 'platform_payment').map(s => {
+      {data.filter(s => s.key !== 'platform_payment' && s.key !== 'legal').map(s => {
         const isBool = typeof s.value === 'boolean'
         return (
           <Card key={s.key}><div className="row between">

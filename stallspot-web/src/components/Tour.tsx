@@ -26,6 +26,7 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'layout-zoom', title: 'Zoom into the layout', body: 'Pinch, double-tap or use + and − to see every stall up close. ⤢ opens it full screen.', optional: true },
     { target: 'stall-board', title: 'Tap a stall', body: 'See its size, price and what’s included, then request it or ask for a callback about it.' },
     { target: 'stall-legend', title: 'What the colours mean', body: 'Green is available. On hold means offered to another vendor. Grey is booked.' },
+    { target: 'refund-terms', title: 'Refund terms', body: 'Each organizer sets their own cancellation and refund terms. Read them before you request; you pay and get refunds from the organizer directly.', optional: true },
     { target: 'vendor-panel', title: 'Send it in one step', body: 'When you send a request, add your business name, phone, email and a password once. Nothing is booked until the organizer confirms your payment.' },
   ],
   vendor: [
@@ -51,7 +52,8 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'org-layout', title: '2. Layout picture', body: 'Upload a drawing, plan or photo of your venue. Vendors see it above your stalls.' },
     { target: 'org-stalls', title: '3. Add stalls row by row', body: 'For each row: how many stalls, size, price and what’s included. You can edit any stall later.' },
     { target: 'org-payment', title: '4. Payment details', body: 'Your UPI ID and instructions, shown only to vendors who accept a stall.' },
-    { target: 'org-publish', title: '5. Publish and run it', body: 'Publish when ready (anything missing is listed). Later, close registration or mark the event live here.' },
+    { target: 'org-refunds', title: '5. Cancellation & refund terms', body: 'Write how and when you refund vendors. They see it before requesting, and you need it to publish.', optional: true },
+    { target: 'org-publish', title: '6. Publish and run it', body: 'Confirm you have the event’s permissions, then publish (anything missing is listed). Later, close registration or mark the event live here.' },
   ],
   plans: [
     { target: 'plan-current', title: 'Your plan', body: 'How many events you can still publish, and until when.' },
@@ -137,7 +139,11 @@ export function TourProvider({ children }: { children: ReactNode }) {
 function TourCard({ step, i, n, onBack, onNext, onSkip }: { step: Step; i: number; n: number; onBack: () => void; onNext: () => void; onSkip: () => void }) {
   const [rect, setRect] = useState<DOMRect | null>(null)
   const next = useRef<HTMLButtonElement>(null)
+  const card = useRef<HTMLDivElement>(null)
   const phone = typeof window !== 'undefined' && window.innerWidth < 720
+
+  // room below the page while touring, so a section at the very end can still scroll clear of the card
+  useEffect(() => { document.documentElement.classList.add('touring'); return () => document.documentElement.classList.remove('touring') }, [])
 
   useLayoutEffect(() => {
     const el = find(step.target)
@@ -165,8 +171,12 @@ function TourCard({ step, i, n, onBack, onNext, onSkip }: { step: Step; i: numbe
 
   const W = 340, pad = 8
   let pos: React.CSSProperties = {}
-  // phones: the card is a bottom sheet; when the target sits low (end of a page), it moves to the top instead
-  if (phone && rect && rect.top > window.innerHeight * 0.45) pos = { top: 72, bottom: 'auto' }
+  // phones: the card is a bottom sheet; when it would cover the target, it moves to the top instead
+  if (phone && rect) {
+    const h = card.current?.offsetHeight ?? 240, sheetTop = window.innerHeight - 92 - h
+    const room = rect.top - pad - 12 >= 72 + h
+    if (rect.bottom + pad > sheetTop && (room || rect.top > window.innerHeight * 0.45)) pos = { top: 72, bottom: 'auto' }
+  }
   if (!phone && rect) {
     if (rect.right < 300) pos = { left: rect.right + 16, top: Math.min(Math.max(16, rect.top - 8), window.innerHeight - 260) } // sidebar item
     else {
@@ -179,7 +189,7 @@ function TourCard({ step, i, n, onBack, onNext, onSkip }: { step: Step; i: numbe
   return (
     <>
       {rect && <div className="tour-spot" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />}
-      <div className={`tour-card ${phone ? 'docked' : ''}`} role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body" style={phone ? pos : { width: W, ...pos }}>
+      <div ref={card} className={`tour-card ${phone ? 'docked' : ''}`} role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body" style={phone ? pos : { width: W, ...pos }}>
         <p className="tour-count">Step {i + 1} of {n}</p>
         <h3 id="tour-title">{step.title}</h3>
         <p id="tour-body">{step.body}</p>

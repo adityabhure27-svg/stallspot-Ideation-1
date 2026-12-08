@@ -57,6 +57,7 @@ with sync_playwright() as p:
         slug = f'e2e-office-brand-day-{int(time.time())}'
         ev = api('/rest/v1/rpc/create_event', {'p': {'title': 'Tower B cafeteria brand day', 'slug': slug, 'venue_name': 'Tower B cafeteria', 'city': CITY, 'category': 'corporate',
             'operating_mode': 'lead_generation', 'starts_at': start.isoformat(), 'ends_at': (start + timedelta(hours=6)).isoformat(), 'description': 'E2E test event (brand_alerts.py)'}}, token=otok)
+        api('/rest/v1/rpc/declare_event_compliance', {'p_event': ev}, token=otok)
         api('/rest/v1/rpc/publish_event', {'p_event': ev}, token=otok)
         v.goto(BASE + '/vendor'); v.wait_for_timeout(1500)
         notes = api(f'/rest/v1/notifications?recipient_id=eq.{vid}&entity_id=eq.{ev}&select=title,body,deep_link', token=vtok)

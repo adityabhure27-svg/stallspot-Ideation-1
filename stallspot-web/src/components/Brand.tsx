@@ -39,6 +39,7 @@ const P: Record<string, ReactNode> = {
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   logout: <><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15" /><path d="M10 16l-4-4 4-4M6 12h10" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
+  flag: <path d="M5 21V4M5 4h11l-2 4 2 4H5" />,
 }
 export function Icon({ name, size = 20, filled = false, label }: { name: keyof typeof P | string; size?: number; filled?: boolean; label?: string }) {
   return (

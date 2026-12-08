@@ -17,12 +17,12 @@ OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/visual-audit')
 PW = 'Demo-34fesufDb8BWlE'
 SIZES = {'phone': (360, 780), 'tablet': (768, 1024), 'desktop': (1280, 800)}
 PAGES = {
-    None: ['/', '/explore', '/e/koregaon-park-winter-flea', '/e/viman-nagar-sunday-popup', '/e/pashan-lakeside-organic-market',
+    None: ['/', '/explore', '/legal', '/legal/privacy', '/legal/grievance', '/delete-account', '/no-such-page', '/e/koregaon-park-winter-flea', '/e/viman-nagar-sunday-popup', '/e/pashan-lakeside-organic-market',
            '/saved', '/signin', '/signup', '/admin/login'],
     'candle-craft-co': ['/vendor', '/vendor/requests', '/vendor/bookings', '/vendor/payments', '/vendor/help', '/vendor/profile'],
     'kp-collective': ['/organizer', '/organizer/events', '/organizer/events/#first', '/organizer/leads', '/organizer/bookings',
                       '/organizer/payments', '/organizer/plans', '/organizer/analytics', '/organizer/help', '/organizer/staff', '/organizer/settings'],
-    'admin': ['/admin', '/admin/organizers', '/admin/plans', '/admin/payments', '/admin/audit', '/admin/settings'],
+    'admin': ['/admin', '/admin/organizers', '/admin/plans', '/admin/payments', '/admin/reports', '/admin/audit', '/admin/settings'],
 }
 
 PROBE = r"""(isPhone) => {

@@ -83,10 +83,15 @@ select t.throws($$select public.admin_activate_subscription(t.get('org_rohan'), 
 select public.admin_activate_subscription(t.get('org_rohan'), t.get('plan'), 'Bank transfer seen in StallSpot account (test)');
 
 select t.login(t.get('rohan'));
+select t.throws($$select public.publish_event(t.get('mela'))$$, 'SS422', 'cannot publish before declaring the event''s permissions');
+select public.declare_event_compliance(t.get('mela'));
+select t.throws($$select public.publish_event(t.get('mela'))$$, 'SS422', 'a booking event cannot publish without cancellation and refund terms');
+select public.set_event_cancellation_policy(t.get('mela'), 'Full refund up to 7 days before the event; 50% after that.');
 select public.publish_event(t.get('mela'));
 select t.put('bazaar', public.create_event(jsonb_build_object(
   'title', 'Sunday Craft Bazaar', 'slug', 'sunday-craft-bazaar', 'venue_name', 'Koregaon Park', 'city', 'Pune',
   'starts_at', '2027-01-10T10:00:00+05:30', 'ends_at', '2027-01-10T20:00:00+05:30', 'operating_mode', 'lead_generation')));
+select public.declare_event_compliance(t.get('bazaar'));
 select public.publish_event(t.get('bazaar'));
 select t.put('draft_ev', public.create_event(jsonb_build_object('title', 'Secret Draft Fair', 'slug', 'secret-draft-fair')));
 

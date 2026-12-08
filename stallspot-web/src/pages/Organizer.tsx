@@ -5,6 +5,7 @@ import { checkImage, must, ok, rpc, slugify, storagePath, toMarker } from '../li
 import { PlanSummary } from './Plans'
 import { ZoomPan } from '../components/ZoomPan'
 import { useSession } from '../lib/session'
+import { AccountData } from './Legal'
 import { CATEGORIES } from '../components/Brand'
 import { Cover } from './Discover'
 import { NewPasswordForm } from '../components/Password'
@@ -159,6 +160,7 @@ export function OrgEventEditor() {
       {needsStalls && <LayoutEditor ev={ev} stalls={data.stalls} reloadKey={tick} onDone={bump} />}
       {needsStalls && <Stalls ev={ev} stalls={data.stalls} cats={data.cats} onDone={bump} />}
       {needsStalls && <PaymentSettings ev={ev} pay={data.pay} onDone={bump} />}
+      {needsStalls && <RefundTerms ev={ev} onDone={bump} />}
     </div>
   )
 }
@@ -166,6 +168,12 @@ export function OrgEventEditor() {
 function StatusPanel({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void }) {
   const a = useAction()
   const [reason, setReason] = useState('')
+  const [declared, setDeclared] = useState(!!ev.compliance_declared_at)
+  const booking = ev.operating_mode !== 'lead_generation'
+  const publish = () => a.run('pub', async () => {
+    if (!ev.compliance_declared_at) await rpc('declare_event_compliance', { p_event: ev.id })
+    await rpc('publish_event', { p_event: ev.id })
+  }, 'Event published').then(onDone)
   const next: Record<string, [string, string][]> = {
     published: [['registration_closed', 'Close registration'], ['ongoing', 'Mark live (event day)']],
     registration_closed: [['published', 'Reopen registration'], ['ongoing', 'Mark live (event day)']],
@@ -174,12 +182,17 @@ function StatusPanel({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
   return (
     <Card strong tour="org-publish">
       <div className="row between"><h2>Status</h2>{ev.status === 'published' && <Link to={`/e/${ev.slug}`} className="small">View public page →</Link>}</div>
-      {ev.status === 'draft' && <><p className="small">Publishing checks: approved organizer, active subscription, venue and dates, and for booking events at least one stall plus payment instructions.</p>
-        <Button variant="primary" busy={a.busy === 'pub'} style={{ alignSelf: 'flex-start' }} onClick={() => a.run('pub', () => rpc('publish_event', { p_event: ev.id }), 'Event published').then(onDone)}>Publish event</Button></>}
+      {ev.status === 'draft' && <><p className="small">Publishing checks: approved organizer, active plan, venue and dates{booking ? ', at least one stall, payment instructions and your cancellation & refund terms' : ''}.</p>
+        {booking && !ev.cancellation_policy && <Note tone="warn">Add your cancellation & refund terms below before publishing. Vendors see them before they request a stall.</Note>}
+        <label className="consent small" data-tour="org-declare">
+          <input type="checkbox" checked={declared} onChange={e => setDeclared(e.target.checked)} />
+          <span>I confirm I have, or will have before the event, every permission it needs (venue owner, police, fire, municipal, loudspeaker and music licences, and company approval for office events), and that the details and layout are accurate. <Link to="/legal/organizer-terms" target="_blank">Organizer Terms</Link></span>
+        </label>
+        <Button variant="primary" busy={a.busy === 'pub'} disabled={!declared} style={{ alignSelf: 'flex-start' }} onClick={publish}>Publish event</Button></>}
       <div className="row">{(next[ev.status] ?? []).map(([s, l]) => <Button key={s} busy={a.busy === s} onClick={() => a.run(s, () => rpc('set_event_status', { p_event: ev.id, p_status: s as Tables<'events'>['status'] }), 'Status updated').then(onDone)}>{l}</Button>)}</div>
       {['published', 'registration_closed', 'ongoing'].includes(ev.status) && (
         <div className="row"><input aria-label="Cancellation reason" placeholder="Reason, if cancelling the event" value={reason} onChange={e => setReason(e.target.value)} style={{ flex: '1 1 220px' }} />
-          <ConfirmButton label="Cancel event" confirm="Notify all booked vendors?" busy={a.busy === 'cx'} onConfirm={() => a.run('cx', () => rpc('set_event_status', { p_event: ev.id, p_status: 'cancelled', p_reason: reason }), 'Event cancelled').then(onDone)} /></div>
+          <ConfirmButton label="Cancel event" confirm="Cancel the event and notify all booked vendors? Under the Organizer Terms you must refund their stall fees in full." busy={a.busy === 'cx'} onConfirm={() => a.run('cx', () => rpc('set_event_status', { p_event: ev.id, p_status: 'cancelled', p_reason: reason }), 'Event cancelled').then(onDone)} /></div>
       )}
       <ErrorNote error={a.error} />
     </Card>
@@ -893,7 +906,25 @@ export function OrgSettings() {
       </form></Card>
       <PlanSummary sub={data.sub} />
       <NewPasswordForm />
+      <AccountData />
       <Card><h2>Payment instructions</h2><p className="small muted">Vendors pay you directly. Set UPI or bank instructions on each event, under the event’s Payments section.</p><Link to="/organizer/events" className="btn" style={{ alignSelf: 'flex-start' }}>Go to events</Link></Card>
     </div>
+  )
+}
+
+/* Organizer's cancellation & refund terms, shown to vendors before they request (E-Commerce Rules). */
+function RefundTerms({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void }) {
+  const [text, setText] = useState(ev.cancellation_policy ?? '')
+  const a = useAction()
+  const sample = 'Full refund if you cancel 7 or more days before the event. 50% refund 3–6 days before. No refund within 2 days of the event. If we cancel the event, you get a full refund within 7 days.'
+  return (
+    <Card tour="org-refunds"><form className="stack" onSubmit={e => { e.preventDefault(); a.run('rt', () => rpc('set_event_cancellation_policy', { p_event: ev.id, p_policy: text }), 'Refund terms saved').then(onDone) }}>
+      <h2>Cancellation & refund terms</h2>
+      <p className="small muted">Shown on your event page before vendors request a stall. You refund vendors directly, under these terms. Required to publish.</p>
+      <Field label="Your terms"><textarea required rows={4} maxLength={2000} value={text} onChange={e => setText(e.target.value)} placeholder={sample} /></Field>
+      {!text && <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setText(sample)}>Start from a sample</button>}
+      <ErrorNote error={a.error} />
+      <Button busy={a.busy === 'rt'} style={{ alignSelf: 'flex-start' }}>Save terms</Button>
+    </form></Card>
   )
 }
