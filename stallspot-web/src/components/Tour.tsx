@@ -21,8 +21,8 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'tour-help', title: 'Help is always here', body: 'Tap ? on any page to replay its walkthrough.' },
   ],
   event: [
-    { target: 'event-details', title: 'The event at a glance', body: 'Venue, dates, stall pricing and the categories the organizer is looking for.' },
-    { target: 'choose-cta', title: 'Pick your stall', body: 'See how many stalls are free and jump to the layout. No sign-up needed to look around.' },
+    { target: 'event-head', title: 'The event at a glance', body: 'Dates, place, how many stalls are free and the starting price.' },
+    { target: 'ev-tabs', title: 'Stalls first', body: 'The stall map is right below. About, rules and refunds, and the organizer are one tap away here.' },
     { target: 'layout-zoom', title: 'Zoom into the layout', body: 'Pinch, double-tap or use + and − to see every stall up close. ⤢ opens it full screen.', optional: true },
     { target: 'stall-board', title: 'Tap a stall', body: 'See its size, price and what’s included, then request it or ask for a callback about it.' },
     { target: 'stall-legend', title: 'What the colours mean', body: 'Green is available. On hold means offered to another vendor. Grey is booked.' },

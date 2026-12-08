@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { NotFound } from '../components/States'
@@ -68,7 +68,9 @@ export function EventPage() {
     let raf = 0
     const check = () => { raf = 0
       const H = window.innerHeight
-      setBarHidden([...document.querySelectorAll('.choose-cta, .stall-detail .btn-primary')].some(el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < H - 86 && r.bottom > 70 }))
+      const seen = (el: Element | null, min: number) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.height > 0 && Math.min(r.bottom, H - 86) - Math.max(r.top, 70) > min }
+      // the bar steps aside while the page's own button is on screen, or while the stall map fills the screen
+      setBarHidden([...document.querySelectorAll('.choose-cta, .stall-detail .btn-primary')].some(el => seen(el, 0)) || (() => { const m = document.getElementById('layout')?.getBoundingClientRect(); return !!m && m.top < H - 86 && m.bottom > H * 0.45 })())
     }
     const on = () => { if (!raf) raf = requestAnimationFrame(check) }
     check(); const t = window.setInterval(check, 700)
@@ -86,7 +88,10 @@ export function EventPage() {
   const free = stalls.filter(x => x.availability === 'available')
   const from = free.reduce<number | null>((m, x) => (x.price_amount != null && (m == null || x.price_amount < m) ? x.price_amount : m), null)
   const chosen = stalls.find(x => x.stall_id === pref) ?? stalls.find(x => x.stall_id === opened && x.availability === 'available')
+  // booking events open on their stall map (seat-picker style); enquiry-only events lead with the details
+  const stallFirst = ev.operating_mode !== 'lead_generation'
   const toLayout = () => document.getElementById('layout')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const jump = (id: string) => (e: MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const leadAction: Action = ev.allow_callback ? 'callback' : ev.allow_enquiry ? 'enquiry' : null
   const isVendor = available.includes('vendor')
   const place = [ev.venue_name, ev.city].filter(Boolean).join(', ')
@@ -101,50 +106,67 @@ export function EventPage() {
         {!['published', 'registration_closed', 'ongoing', 'completed'].includes(ev.status) && (
           <Note tone="warn"><strong>Preview only.</strong> This event is {ev.status === 'draft' ? 'a draft' : ev.status} and isn’t visible to the public. Only you and your event team can see this page.</Note>
         )}
-        <nav aria-label="Breadcrumb" className="small crumbs"><Link to="/explore">Explore</Link> / <Link to={`/explore?category=${cat.key}`}>{cat.label}</Link></nav>
-        <div className="ev-hero"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: (ev as { cover_image_path?: string | null }).cover_image_path }} /></div>
-        <section className="glass-strong ev-title" style={{ padding: 'clamp(18px, 3vw, 28px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div className="row"><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="info">{JOIN_HOW[ev.operating_mode]}</Badge>
-            {ev.status === 'registration_closed' && <Badge tone="warn">Vendor registration closed</Badge>}{ev.status === 'ongoing' && <Badge tone="good">Happening now</Badge>}</div>
-          <h1>{ev.title}</h1>
-          <div className="facts">
-            <div className="fact"><Icon name="calendar" /><span>{when(ev.starts_at, ev.ends_at, ev.timezone)}</span></div>
-            <div className="fact"><Icon name="pin" /><span>{place || 'Venue to be announced'}{mapsUrl && <> · <a href={mapsUrl} target="_blank" rel="noreferrer">Directions</a></>}</span></div>
-            <div className="fact"><Icon name="store" /><span>Hosted by {org?.display_name ?? 'Organizer'}{hostLabel(org?.host_type) ? <span className="muted"> · {hostLabel(org?.host_type)}</span> : null}</span></div>
+        <div className="row between ev-crumbs">
+          <nav aria-label="Breadcrumb" className="small crumbs"><Link to="/explore">Explore</Link> / <Link to={`/explore?category=${cat.key}`}>{cat.label}</Link></nav>
+          <div className="row" style={{ gap: 4 }}>
+            <SaveButton row={{ id: ev.id, slug: ev.slug, title: ev.title, is_saved: isSaved }} className="icon-btn save" />
+            <button type="button" className="icon-btn" aria-label="Share this event" onClick={share}><Icon name="arrow" size={20} /></button>
           </div>
-          <div className="row">
-            <SaveButton row={{ id: ev.id, slug: ev.slug, title: ev.title, is_saved: isSaved }} className="btn" withText />
-            <Button onClick={share}><Icon name="arrow" size={18} />Share</Button>
+        </div>
+        {/* Stall-first: a compact header, then the stall map straight away (like picking seats); details follow below. */}
+        <section className={`glass-strong ev-head ${stallFirst ? 'ev-head-compact' : ''}`} data-tour="event-head">
+          <div className="ev-thumb"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: (ev as { cover_image_path?: string | null }).cover_image_path }} /></div>
+          <div className="ev-head-text">
+            {(!stallFirst || ['registration_closed', 'ongoing'].includes(ev.status)) && <div className="row">
+              {!stallFirst && <><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="info">{JOIN_HOW[ev.operating_mode]}</Badge></>}
+              {ev.status === 'registration_closed' && <Badge tone="warn">Vendor registration closed</Badge>}{ev.status === 'ongoing' && <Badge tone="good">Happening now</Badge>}</div>}
+            <h1>{ev.title}</h1>
+            <div className="facts">
+              <div className="fact"><Icon name="calendar" /><span>{when(ev.starts_at, ev.ends_at, ev.timezone)}</span></div>
+              <div className="fact"><Icon name="pin" /><span>{place || 'Venue to be announced'}{mapsUrl && <> · <a href={mapsUrl} target="_blank" rel="noreferrer">Directions</a></>}</span></div>
+              {!stallFirst && <div className="fact"><Icon name="store" /><span>Hosted by {org?.display_name ?? 'Organizer'}{hostLabel(org?.host_type) ? <span className="muted"> · {hostLabel(org?.host_type)}</span> : null}</span></div>}
+            </div>
+            {stallFirst && stalls.length > 0 && <p className="small ev-avail"><strong>{free.length} of {stalls.length} stalls free</strong>{from != null ? ` · from ${money(from)}` : ''} · {JOIN_HOW[ev.operating_mode]}</p>}
+            {!canBook && canLead && leadAction && <div className="choose-cta"><button type="button" className="btn btn-primary" onClick={() => setAction(leadAction)}>{leadAction === 'callback' ? 'Request a callback' : 'Ask the organizer'}</button><span className="small">The organizer arranges stalls with you directly.</span></div>}
           </div>
-          {canBook && stalls.length > 0 && <div className="choose-cta" data-tour="choose-cta">
-            <button type="button" className="btn btn-primary" onClick={toLayout}>Choose your stall</button>
-            <span className="small"><strong>{free.length} of {stalls.length}</strong> stalls free{from != null ? ` · from ${money(from)}` : ''}. No sign-up needed to look.</span>
-          </div>}
-          {!canBook && canLead && leadAction && <div className="choose-cta"><button type="button" className="btn btn-primary" onClick={() => setAction(leadAction)}>{leadAction === 'callback' ? 'Request a callback' : 'Ask the organizer'}</button><span className="small">The organizer arranges stalls with you directly.</span></div>}
         </section>
-        <div className="split">
+        <nav className="ev-tabs" aria-label="On this page" data-tour="ev-tabs">
+          {stallFirst && <a href="#layout" onClick={jump('layout')}>Stalls</a>}
+          <a href="#about" onClick={jump('about')}>About</a>
+          <a href="#terms" onClick={jump('terms')}>Rules{ev.operating_mode !== 'lead_generation' ? ' & refunds' : ''}</a>
+          <a href="#organizer" onClick={jump('organizer')}>Organizer</a>
+        </nav>
+        <div className="split ev-split">
           <div className="main stack">
-            {ev.description && <Card><h2>About this event</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.description}</p></Card>}
-            <Card tour="event-details">
-              <h2>Details</h2>
-              <dl className="kv">
-                <dt>Venue</dt><dd>{venueLine(ev.venue_name, ev.venue_address, ev.city) || '—'}</dd>
-                {ev.registration_closes_at && <><dt>Vendor registration closes</dt><dd>{when(ev.registration_closes_at, null, ev.timezone)}</dd></>}
-                {ev.pricing_display && <><dt>Stall pricing</dt><dd>{ev.pricing_display}</dd></>}
-              </dl>
-              {cats.length > 0 && <><p className="field-label">Vendor categories</p><div className="row">{cats.map(c => <Badge key={c.id} tone={c.is_open ? 'good' : 'neutral'}>{c.name}{c.is_open ? ' · open' : ' · closed'}</Badge>)}</div></>}
-            </Card>
-            {ev.rules && <Card><h2>Vendor rules</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.rules}</p></Card>}
-            {ev.operating_mode !== 'lead_generation' && <Card tour="refund-terms"><h2>Cancellation & refunds</h2>
-              {ev.cancellation_policy ? <p style={{ whiteSpace: 'pre-line' }}>{ev.cancellation_policy}</p> : <p className="small">This organizer hasn’t published refund terms. Ask them before you pay.</p>}
-              <p className="caption">Set by the organizer, who refunds stall fees. See <Link to="/legal/refunds">how refunds work</Link>.</p></Card>}
-            {ev.operating_mode !== 'lead_generation' && <div id="layout" style={{ scrollMarginTop: 90 }}><Card tour="stall-layout"><h2>Stall layout</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value={pref} purpose="prefer" onOpen={setOpened} onChange={id => {
+            {stallFirst && <div id="layout" className="ev-anchor"><Card tour="stall-layout"><h2>Choose your stall</h2><p className="small muted">Availability is live. Choosing a stall marks it as your preference only; it isn’t held for you.</p><StallPicker eventId={ev.id} value={pref} purpose="prefer" onOpen={setOpened} onChange={id => {
               setPref(id); if (canBook) setAction('book')
             }} onAsk={canLead && ev.allow_callback ? st => {
               setLeadMsg(`About stall ${st.code}${st.zone ? ` (${st.zone})` : ''}: `); setAction('callback')
             } : undefined} /></Card></div>}
-            <SellerCard eventId={ev.id} />
-            <ReportEvent eventId={ev.id} />
+            <div id="about" className="ev-anchor stack">
+              {ev.description && <Card><h2>About this event</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.description}</p></Card>}
+              <Card>
+                <h2>Details</h2>
+                <dl className="kv">
+                  <dt>Venue</dt><dd>{venueLine(ev.venue_name, ev.venue_address, ev.city) || '—'}</dd>
+                  {stallFirst && <><dt>Hosted by</dt><dd>{org?.display_name ?? 'Organizer'}{hostLabel(org?.host_type) ? ` · ${hostLabel(org?.host_type)}` : ''}</dd></>}
+                  {ev.registration_closes_at && <><dt>Vendor registration closes</dt><dd>{when(ev.registration_closes_at, null, ev.timezone)}</dd></>}
+                  {ev.pricing_display && <><dt>Stall pricing</dt><dd>{ev.pricing_display}</dd></>}
+                </dl>
+                {cats.length > 0 && <><p className="field-label">Vendor categories</p><div className="row">{cats.map(c => <Badge key={c.id} tone={c.is_open ? 'good' : 'neutral'}>{c.name}{c.is_open ? ' · open' : ' · closed'}</Badge>)}</div></>}
+              </Card>
+            </div>
+            <div id="terms" className="ev-anchor stack">
+              {ev.rules && <Card><h2>Vendor rules</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.rules}</p></Card>}
+              {ev.operating_mode !== 'lead_generation' && <Card tour="refund-terms"><h2>Cancellation & refunds</h2>
+                {ev.cancellation_policy ? <p style={{ whiteSpace: 'pre-line' }}>{ev.cancellation_policy}</p> : <p className="small">This organizer hasn’t published refund terms. Ask them before you pay.</p>}
+                <p className="caption">Set by the organizer, who refunds stall fees. See <Link to="/legal/refunds">how refunds work</Link>.</p></Card>}
+              {!ev.rules && ev.operating_mode === 'lead_generation' && <p className="small muted">No special rules listed. Ask the organizer if you need anything.</p>}
+            </div>
+            <div id="organizer" className="ev-anchor stack">
+              <SellerCard eventId={ev.id} />
+              <ReportEvent eventId={ev.id} />
+            </div>
           </div>
           <aside className="side">
             <div className="glass-strong cta-panel" data-tour="vendor-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>

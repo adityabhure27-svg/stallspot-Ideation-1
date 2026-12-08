@@ -59,7 +59,7 @@ with sync_playwright() as p:
         j.type(box, 'Winter Makers', 'search'); box.press('Enter'); j.taps += 1; j.log.append('tap Search key'); j._screen()
         v.wait_for_timeout(1500)
         j.tap(v.get_by_role('link', name=EV['title']).first, 'event card')
-        j.tap(v.get_by_role('button', name='Choose your stall'), 'Choose your stall')
+        v.locator('.stall-box').first.wait_for(timeout=20000)  # the stall map is already on screen: no tap needed
         free = v.locator('button[aria-label^="Stall "][aria-label*="Available"]').first
         j.tap(free, 'an available stall')
         j.tap(v.locator('.stall-detail').get_by_role('button', name='Request this stall'), 'Request this stall')

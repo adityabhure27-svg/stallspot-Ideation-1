@@ -1,6 +1,6 @@
 """A vendor who isn't signed in, on a phone: no wall while exploring, sign-in only when sending. Usage: python3 guest_request.py <base_url>
 
-Opens an event page signed out at 390 px, uses "Choose your stall", taps an available stall, requests it, fills the
+Opens an event page signed out at 390 px, sees the stall map on the first screen, taps an available stall, requests it, fills the
 request form, and only then meets the one-step sign-in (existing demo vendor). Checks the request reaches the
 database with the chosen stall, then withdraws it. Also checks a callback about a stall carries the stall in its
 message. (The new-account path needs email delivery on Dev; it's covered once email is set up.)
@@ -31,16 +31,14 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}); ctx.add_init_script(NOTOUR)
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(f'{BASE}/e/{SLUG}')
-        cta = pg.get_by_role('button', name='Choose your stall'); expect(cta).to_be_visible(timeout=20000)
-        y = cta.bounding_box()['y'] + pg.evaluate('scrollY')
-        step('"Choose your stall" is in the first screens of the page', y < 844 * 1.6, f'at {int(y)} px')
-        pg.wait_for_timeout(900)
-        step('one yellow button at a time: bottom bar waits while "Choose your stall" is on screen', 'ev-bar-off' in (pg.locator('.ev-bar').get_attribute('class') or ''))
-        pg.mouse.wheel(0, 1400); pg.wait_for_timeout(900)
-        step('phone bottom bar offers the next step once scrolled', 'ev-bar-off' not in (pg.locator('.ev-bar').get_attribute('class') or '') and pg.locator('.ev-bar').get_by_role('button', name='Choose a stall').is_visible())
-        pg.mouse.wheel(0, -3000); pg.wait_for_timeout(600)
+        expect(pg.locator('.stall-box').first).to_be_attached(timeout=20000); pg.wait_for_timeout(900)
+        y = pg.locator('#layout').bounding_box()['y'] + pg.evaluate('scrollY')
+        step('the stall map starts on the first screen (no scrolling past event details)', y < 844 * 0.7, f'at {int(y)} px')
+        step('one yellow button at a time: bottom bar waits while the stall map fills the screen', 'ev-bar-off' in (pg.locator('.ev-bar').get_attribute('class') or ''))
+        pg.locator('.ev-tabs').get_by_role('link', name='About').click(); pg.wait_for_timeout(1200)
+        step('phone bottom bar offers the next step once past the map', 'ev-bar-off' not in (pg.locator('.ev-bar').get_attribute('class') or '') and pg.locator('.ev-bar').get_by_role('button', name='Choose a stall').is_visible())
+        pg.locator('.ev-bar').get_by_role('button', name='Choose a stall').click(); pg.wait_for_timeout(1000)
         step('no sign-in wall while exploring', pg.get_by_text('Sign in to continue').count() == 0)
-        cta.click(); pg.wait_for_timeout(800)
         box = pg.locator('.stall-box.available').first; code = box.locator('b').inner_text(); box.click()
         card = pg.locator('.stall-detail'); expect(card).to_contain_text(f'Stall {code}')
         card.get_by_role('button', name='Request this stall').click()
@@ -59,7 +57,7 @@ with sync_playwright() as p:
         st = api(f"/rest/v1/event_stalls?id=eq.{rq[0]['preferred_stall_id']}&select=code", token=tok) if rq else []
         step('request reaches the organizer with the chosen stall', bool(st) and st[0]['code'] == code, f'stall {code}')
         # callback about a stall, already signed in now
-        pg.goto(f'{BASE}/e/{SLUG}'); pg.get_by_role('button', name='Choose your stall').click(); pg.wait_for_timeout(600)
+        pg.goto(f'{BASE}/e/{SLUG}'); expect(pg.locator('.stall-box').first).to_be_attached(timeout=20000)
         pg.locator('.stall-box').nth(3).click()
         pg.locator('.stall-detail').get_by_role('button', name='Request a callback about this stall').click()
         msg = pg.locator('textarea').first.input_value()

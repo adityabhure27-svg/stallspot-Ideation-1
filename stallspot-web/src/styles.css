@@ -104,6 +104,7 @@ button, input, select, textarea { font: inherit; color: inherit }
   .tabbar a.active { background: var(--brand-yellow); font-weight: 700 }
   .page { padding-bottom: 120px }
   .split > .side { order: -1 }
+  .ev-split > .side { order: 0 }  /* event page: the stall map comes first */
 }
 
 /* components */
@@ -203,10 +204,9 @@ textarea { min-height: 90px; resize: vertical }
 /* event detail */
 .ev-hero { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 21 / 8; min-height: 220px }
 .ev-hero img, .ev-hero svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.ev-title { margin-top: -64px; position: relative; z-index: 1; margin-inline: clamp(8px, 3vw, 32px) }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px }
 .fact { display: flex; gap: 10px; align-items: flex-start; font-size: 14px } .fact svg { flex: none; margin-top: 2px; color: var(--brand-red-ink) }
-.cta-panel { position: sticky; top: 84px }
+.cta-panel { position: sticky; top: 132px }
 
 /* layout map */
 .map { position: relative; width: 100%; border: 1.5px solid rgba(16, 23, 42, .2); border-radius: var(--r); overflow: hidden; background: #fff }
@@ -415,3 +415,27 @@ html.touring body { padding-bottom: 60vh }
 .help-more { display: grid; gap: 4px; margin-top: 12px }
 .metric-due { border-color: var(--brand-yellow-deep); box-shadow: 0 0 0 3px rgba(254, 207, 3, .45), var(--shadow-1) }
 .metric-zero b { color: var(--text-secondary); opacity: .6 }
+/* Event page: compact header, then the stall map (pages/Public.tsx) */
+.ev-head { display: grid; grid-template-columns: 1fr; gap: 12px; padding: clamp(16px, 3vw, 24px) }
+.ev-thumb { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 21 / 8 }
+.ev-thumb img, .ev-thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.ev-head-text { display: grid; gap: 8px; min-width: 0 }
+.ev-head-text h1 { margin: 0 }
+.ev-head-compact { grid-template-columns: 72px minmax(0, 1fr); column-gap: 14px; align-items: start }
+.ev-head-compact .ev-thumb { aspect-ratio: 1; width: 72px; border-radius: 14px }
+.ev-head-compact h1 { font-size: clamp(22px, 5.6vw, 34px); line-height: 1.15 }
+.ev-head-compact .facts { grid-template-columns: 1fr; gap: 4px }
+@media (min-width: 900px) {
+  .ev-head-compact { grid-template-columns: 112px minmax(0, 1fr) }
+  .ev-head-compact .ev-thumb { width: 112px }
+}
+.ev-avail { margin: 2px 0 0 }
+.ev-tabs { position: sticky; top: 65px; z-index: 25; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 4px 0;
+  padding: 8px 2px; background: linear-gradient(var(--brand-cream) 80%, transparent) }
+.ev-tabs::-webkit-scrollbar { display: none }
+.ev-tabs a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  color: var(--text-primary); text-decoration: none; background: rgba(255, 255, 255, .9); border: 1.5px solid rgba(16, 23, 42, .12) }
+.ev-tabs a:hover { border-color: rgba(16, 23, 42, .35) }
+.ev-anchor { scroll-margin-top: 130px }
+.ev-crumbs { flex-wrap: nowrap }
+.ev-head-compact .fact { font-size: 13.5px }

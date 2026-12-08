@@ -42,7 +42,7 @@ with sync_playwright() as p:
 
         pg.goto(BASE + '/e/koregaon-park-winter-flea'); pg.wait_for_timeout(2500)
         def from_form():
-            pg.get_by_role('button', name='Choose your stall').click(); pg.wait_for_timeout(600)
+            expect(pg.locator('.stall-box').first).to_be_attached(timeout=20000)
             pg.locator('button[aria-label^="Stall "][aria-label*="Available"]').first.click()
             pg.locator('.stall-detail').get_by_role('button', name='Request this stall').click()
             link = pg.get_by_role('link', name='How booking works'); link.scroll_into_view_if_needed(); link.click()
