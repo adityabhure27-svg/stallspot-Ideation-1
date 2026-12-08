@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { LegalSettings } from './Legal'
 import type { LegalInfo } from '../lib/legal'
 import { supabase, type Tables } from '../lib/supabase'
@@ -9,24 +10,39 @@ import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, N
 
 export function AdminOverview() {
   const { data, error, loading, reload } = useAsync(async () => {
-    const [orgs, evs, subs, books, help, leads] = await Promise.all([
+    const [orgs, evs, subs, books, help, leads, orders, reports] = await Promise.all([
       supabase.from('organizer_profiles').select('status'), supabase.from('events').select('status'),
       supabase.from('organizer_subscriptions').select('status'), supabase.from('bookings').select('status'),
       supabase.from('assistance_requests').select('status'), supabase.from('vendor_leads').select('id', { count: 'exact', head: true }),
+      supabase.from('plan_orders').select('status'), supabase.from('reports').select('status,created_at,acknowledged_at'),
     ])
-    return { orgs: must(orgs), evs: must(evs), subs: must(subs), books: must(books), help: must(help), leads: leads.count ?? 0 }
+    return { orgs: must(orgs), evs: must(evs), subs: must(subs), books: must(books), help: must(help), leads: leads.count ?? 0, orders: must(orders), reports: must(reports) }
   }, [])
   if (loading && !data) return <div className="page"><Loading /></div>
   if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   const c = (a: { status: string }[], ...s: string[]) => a.filter(x => s.includes(x.status)).length
   const stats: [number, string][] = [
-    [c(data.orgs, 'approved'), 'Approved organizers'], [c(data.orgs, 'pending'), 'Awaiting approval'], [c(data.subs, 'active'), 'Active subscriptions'],
+    [c(data.orgs, 'approved'), 'Approved organizers'], [c(data.subs, 'active'), 'Active subscriptions'],
     [c(data.evs, 'published', 'registration_closed', 'ongoing'), 'Live listings'], [data.leads, 'Leads (all time)'], [c(data.books, 'confirmed'), 'Confirmed bookings'],
     [c(data.help, 'new', 'acknowledged', 'assigned', 'in_progress'), 'Open help requests'],
+  ]
+  const now = Date.now(), H = 36e5
+  const openReports = data.reports.filter(r => r.status === 'open' || r.status === 'acknowledged')
+  const overdue = openReports.filter(r => (r.status === 'open' && now - new Date(r.created_at).getTime() > 24 * H) || now - new Date(r.created_at).getTime() > 15 * 24 * H).length
+  const due: [number, string, string, string?][] = [
+    [c(data.orgs, 'pending'), 'Organizers to approve', '/admin/organizers'],
+    [c(data.orders, 'payment_submitted'), 'Plan payments to verify', '/admin/payments'],
+    [openReports.length, 'Open reports', '/admin/reports', overdue ? `${overdue} overdue` : undefined],
   ]
   return (
     <div className="page">
       <h1>Platform overview</h1>
+      <h2>Needs action</h2>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
+        {due.map(([n, l, to, warn]) => <Link key={l} to={to} className={`metric ${n > 0 ? 'metric-due' : 'metric-zero'}`}><span className="small muted">{l}</span><b>{n}</b>{warn && <Badge tone="bad">{warn}</Badge>}</Link>)}
+      </div>
+      <p className="small muted">Reports must be acknowledged within 24 hours and resolved within 15 days.</p>
+      <h2>Platform</h2>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>{stats.map(([n, l]) => <div key={l} className="metric"><span className="small muted">{l}</span><b>{n}</b></div>)}</div>
       <p className="small muted">Live counts from the database.</p>
       <Note>Admin oversees the platform. Stall allocation and payment verification stay with each organizer.</Note>

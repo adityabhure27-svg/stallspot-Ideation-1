@@ -96,3 +96,21 @@ with reduced motion the loader holds still; the offline page and service worker 
 ```
 python e2e/states.py http://localhost:5173
 ```
+
+## Help & FAQ
+
+`help.py`: footer link, topics, search (including everyday words like "UTR"), no-match message, the "How booking works"
+link on the request form opening that answer in view, the organizer's event type chooser with its "Which should I pick?"
+answer, and Help & FAQ in workspace menus.
+
+## Timed journeys
+
+`journeys.py`: five journeys done like a person on a phone (taps and typing only, starting from home or the workspace):
+vendor requests a stall, organizer offers it, vendor accepts, vendor submits payment, organizer verifies. Prints taps,
+typed fields, screens, app seconds and an estimated human time (Keystroke-Level Model), writes a JSON report, and cleans
+up. 8 Dec baseline: 20 taps, 3 typed fields, ~72 s of hands-on time from finding the event to a confirmed booking.
+
+```
+python e2e/help.py http://localhost:5173
+python e2e/journeys.py http://localhost:5173 /tmp/journeys.json
+```

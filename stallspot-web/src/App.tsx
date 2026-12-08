@@ -27,6 +27,7 @@ const OrgOverview = lazyNamed(orgPages, 'OrgOverview'), OrgEvents = lazyNamed(or
   OrgBookings = lazyNamed(orgPages, 'OrgBookings'), OrgPayments = lazyNamed(orgPages, 'OrgPayments'), OrgAnalytics = lazyNamed(orgPages, 'OrgAnalytics'), OrgHelp = lazyNamed(orgPages, 'OrgHelp'),
   OrgStaff = lazyNamed(orgPages, 'OrgStaff'), OrgSettings = lazyNamed(orgPages, 'OrgSettings')
 const legalPages = () => import('./pages/Legal')
+const HelpPage = lazyNamed(() => import('./pages/Help'), 'HelpPage')
 const LegalPage = lazyNamed(legalPages, 'LegalPage'), LegalIndex = lazyNamed(legalPages, 'LegalIndex'), DeleteAccountPage = lazyNamed(legalPages, 'DeleteAccountPage'), AdminReports = lazyNamed(legalPages, 'AdminReports')
 const planPages = () => import('./pages/Plans')
 const OrgPlans = lazyNamed(planPages, 'OrgPlans'), AdminPlanPayments = lazyNamed(planPages, 'AdminPlanPayments')
@@ -37,9 +38,9 @@ const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = 
 type Item = [to: string, label: string, icon: string]
 const NAV: Record<Workspace, Item[]> = {
   vendor: [['/vendor', 'Overview', 'home'], ['/explore', 'Discover', 'search'], ['/vendor/requests', 'My stall requests', 'inbox'], ['/vendor/bookings', 'My bookings', 'ticket'],
-    ['/vendor/payments', 'Payments', 'wallet'], ['/vendor/help', 'Event assistance', 'help'], ['/vendor/profile', 'Profile', 'user']],
+    ['/vendor/payments', 'Payments', 'wallet'], ['/vendor/help', 'Event assistance', 'help'], ['/vendor/profile', 'Profile', 'user'], ['/help', 'Help & FAQ', 'book']],
   organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/bookings', 'Bookings', 'ticket'],
-    ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings']],
+    ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings'], ['/help', 'Help & FAQ', 'book']],
   staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
   admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'], ['/admin/audit', 'Audit log', 'list'], ['/admin/settings', 'Settings', 'settings']],
 }
@@ -99,7 +100,14 @@ function ScrollManager() {
     return () => window.removeEventListener('scroll', save)
   }, [key])
   useLayoutEffect(() => {
-    if (hash) return
+    if (hash) { // a link to a section (e.g. /help#how-book): wait for the page to render it, then bring it into view
+      let n = 0
+      const t = window.setInterval(() => {
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)))
+        if (el) { el.scrollIntoView({ block: 'start' }); window.clearInterval(t) } else if (++n > 40) window.clearInterval(t)
+      }, 50)
+      return () => window.clearInterval(t)
+    }
     const saved = how === 'POP' ? scrollSpots.get(key) : undefined
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     if (!saved) return
@@ -110,7 +118,7 @@ function ScrollManager() {
     }, 50)
     return () => window.clearInterval(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
+  }, [pathname, hash])
   return null
 }
 
@@ -267,6 +275,7 @@ export default function App() {
             <Route path="/start" element={<PublicShell><Start /></PublicShell>} />
             <Route path="/legal" element={<PublicShell><LegalIndex /></PublicShell>} />
             <Route path="/legal/:doc" element={<PublicShell><LegalPage /></PublicShell>} />
+            <Route path="/help" element={<PublicShell><HelpPage /></PublicShell>} />
             <Route path="/delete-account" element={<PublicShell><DeleteAccountPage /></PublicShell>} />
             <Route path="/vendor" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity /></WorkspaceShell></Need>} />
             <Route path="/vendor/requests" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="requests" /></WorkspaceShell></Need>} />

@@ -33,12 +33,9 @@ export const PLAN_ORDER: Map = { awaiting_payment: ['Waiting for payment', 'warn
 export const SUB: Map = { pending_payment: ['Pending payment', 'warn'], active: ['Active', 'good'], expired: ['Expired', 'neutral'], suspended: ['Suspended', 'bad'], cancelled: ['Cancelled', 'neutral'] }
 export const AVAIL: Map = { available: ['Available', 'good'], held: ['On hold', 'warn'], booked: ['Booked', 'neutral'], unavailable: ['Not for sale', 'neutral'] }
 
-export const MODE: Record<string, string> = { lead_generation: 'Lead generation', website_booking: 'Website booking', combined: 'Combined' }
-export const MODE_HELP: Record<string, string> = {
-  lead_generation: 'Vendors can enquire and request callbacks. You follow up and record outcomes.',
-  website_booking: 'Vendors request a stall; you propose one, they pay you directly, you verify.',
-  combined: 'Enquiries and callbacks alongside online stall booking.',
-}
+/** what vendors see on an event: how they can join */
+export const JOIN_HOW: Record<string, string> = { lead_generation: 'Enquire to join', website_booking: 'Book a stall online', combined: 'Book online or enquire' }
+export const MODE: Record<string, string> = { lead_generation: 'Collects leads', website_booking: 'Online booking', combined: 'Online booking + leads' }
 export const ASSIST_CATS: [string, string][] = [
   ['water', 'Water'], ['electricity', 'Electricity / power'], ['stall_setup', 'Stall setup'], ['infrastructure', 'Infrastructure'],
   ['cleaning', 'Cleaning'], ['security', 'Security'], ['event_rules', 'Event rules'], ['supplies', 'Supplies'], ['other', 'Other'],

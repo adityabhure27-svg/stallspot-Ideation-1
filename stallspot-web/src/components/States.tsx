@@ -116,8 +116,9 @@ export function ConnectionBanner() {
   }, [on])
   if (on && !back) return null
   return (
-    <div className={`conn-banner ${on ? 'conn-back' : 'conn-off'}`} role="status" aria-live="polite">
-      {on ? <>Back online</> : <><span className="conn-dot" aria-hidden="true" />You’re offline. What’s on screen stays here; we’ll reconnect automatically.</>}
+    <div className={`conn-chip ${on ? 'conn-back' : 'conn-off'}`} role="status" aria-live="polite" title={on ? undefined : 'No internet. What’s on screen stays; we reconnect by ourselves.'}>
+      <span className="conn-dot" aria-hidden="true" />
+      {on ? 'Back online' : <>Offline<span className="sr-only">: you’re offline. What’s on screen stays here and we’ll reconnect automatically.</span></>}
     </div>
   )
 }

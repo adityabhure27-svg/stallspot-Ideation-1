@@ -10,7 +10,7 @@ import { useSession } from '../lib/session'
  * account (user metadata), so they don't repeat on another device. Steps whose element isn't on the page are skipped.
  */
 type Step = { target: string; title: string; body: string; optional?: boolean }
-type TourKey = 'home' | 'event' | 'vendor' | 'organizer' | 'org-event' | 'plans'
+type TourKey = 'home' | 'event' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help'
 
 const TOURS: Record<TourKey, Step[]> = {
   home: [
@@ -31,8 +31,8 @@ const TOURS: Record<TourKey, Step[]> = {
   ],
   vendor: [
     { target: 'nav-/explore', title: 'Find events', body: 'Browse markets and open one to pick a stall.' },
-    { target: 'nav-/vendor/requests', title: 'Your stall requests', body: 'Every request and where it stands: sent, under review, more info needed or offered.' },
-    { target: 'nav-/vendor/bookings', title: 'Offers and bookings', body: 'When an organizer offers you a stall, accept it here, pay the organizer directly and upload your payment proof.' },
+    { target: 'nav-/vendor/requests', title: 'Requests and offers', body: 'Every request and where it stands. When an organizer offers you a stall, accept it here or straight from your Overview.' },
+    { target: 'nav-/vendor/bookings', title: 'Your bookings', body: 'Stalls you’ve accepted. Pay the organizer directly and add your payment proof; the booking is confirmed once they check it.' },
     { target: 'nav-/vendor/payments|nav-more', title: 'Payment checks', body: 'Your booking is confirmed only after the organizer verifies your payment. Track that here.' },
     { target: 'nav-/vendor/help|nav-more', title: 'Help during the event', body: 'Power out or need water? Send the organizer a help request from your stall.' },
     { target: 'nav-/vendor/profile|nav-more', title: 'Stall alerts', body: 'In your profile, choose cities and event types. We’ll tell you when stalls open, including office and cafeteria brand days.' },
@@ -48,12 +48,16 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'tour-help', title: 'Replay any time', body: 'Tap ? to see this walkthrough again.' },
   ],
   'org-event': [
-    { target: 'org-details', title: '1. Event details', body: 'Name, venue, dates and how vendors join: stall requests, enquiries, or both.' },
+    { target: 'org-details', title: '1. Event details', body: 'Name, venue, dates and how vendors join: collect leads, book stalls online, or both. Each option explains what it means.' },
     { target: 'org-layout', title: '2. Layout picture', body: 'Upload a drawing, plan or photo of your venue. Vendors see it above your stalls.' },
     { target: 'org-stalls', title: '3. Add stalls row by row', body: 'For each row: how many stalls, size, price and what’s included. You can edit any stall later.' },
     { target: 'org-payment', title: '4. Payment details', body: 'Your UPI ID and instructions, shown only to vendors who accept a stall.' },
     { target: 'org-refunds', title: '5. Cancellation & refund terms', body: 'Write how and when you refund vendors. They see it before requesting, and you need it to publish.', optional: true },
     { target: 'org-publish', title: '6. Publish and run it', body: 'Confirm you have the event’s permissions, then publish (anything missing is listed). Later, close registration or mark the event live here.' },
+  ],
+  help: [
+    { target: 'help-search', title: 'Search any question', body: 'Type a word like refund, UTR or on hold to see the answers that match.' },
+    { target: 'help-topics', title: 'Or jump to a topic', body: 'Booking a stall, refunds, running an event, and your account. Still stuck? Write to us from the contact page.' },
   ],
   plans: [
     { target: 'plan-current', title: 'Your plan', body: 'How many events you can still publish, and until when.' },
@@ -69,6 +73,7 @@ function tourFor(path: string): TourKey | null {
   if (path === '/organizer') return 'organizer'
   if (path === '/vendor') return 'vendor'
   if (path === '/organizer/plans') return 'plans'
+  if (path === '/help') return 'help'
   return null
 }
 

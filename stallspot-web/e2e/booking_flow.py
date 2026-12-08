@@ -37,7 +37,7 @@ with sync_playwright() as p:
         m.wait_for_url('**/vendor', timeout=20000); step('Vendor sends a stall request', True, f'preferred {t}'); shot(m, '1-vendor-after-request')
         r = login(org, 'rohan@demo.stallspot.test', '/organizer/bookings'); r.wait_for_timeout(2500)
         card = r.locator('.card', has_text=TAG).first; expect(card).to_be_visible(timeout=15000); step('Organizer sees the request in Bookings', True)
-        card.get_by_role('button', name='Propose a stall').click(); psel = card.locator('select').first; pv, pt = available_value(psel); psel.select_option(pv)
+        card.get_by_role('button', name='Pick a different stall').click(); psel = card.locator('select').first; pv, pt = available_value(psel); psel.select_option(pv)
         card.get_by_role('button', name='Send proposal').click(); expect(r.get_by_text('Proposal sent')).to_be_visible(timeout=15000); r.get_by_role('button', name='Waiting for vendor').click(); expect(r.locator('.card', has_text=TAG).first.get_by_text('Waiting for the vendor')).to_be_visible(timeout=15000); step('Organizer proposes a stall; it shows under Waiting for vendor', True, pt); shot(r, '2-org-proposed')
         m.goto(f'{BASE}/vendor/requests'); m.wait_for_timeout(2500)
         acc = m.get_by_role('button', name='Accept').first; expect(acc).to_be_visible(timeout=15000); acc.click(); m.wait_for_timeout(2500); step('Vendor accepts the proposal', True)

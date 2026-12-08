@@ -6,7 +6,7 @@ import { useSession } from '../lib/session'
 import { AccountData } from './Legal'
 import { CATEGORIES, Icon } from '../components/Brand'
 import { NewPasswordForm } from '../components/Password'
-import { ALLOCATION, ASSIST, ASSIST_CATS, BOOKING, LEAD, PAYMENT, REQUEST, ago, assistCat, label, money } from '../lib/labels'
+import { ALLOCATION, ASSIST, ASSIST_CATS, BOOKING, LEAD, PAYMENT, REQUEST, ago, assistCat, label, money, when } from '../lib/labels'
 import { Badge, Button, Card, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
 
 async function loadActivity(uid: string) {
@@ -123,28 +123,38 @@ export function VendorActivity({ section = 'overview' }: { section?: VendorSecti
   const head = <div className="section-head"><div><h1>{title}</h1><p className="muted">{sub}</p></div><Link to="/explore" className="btn">Find events</Link></div>
   if (section === 'overview') {
     const todo = [
-      ...proposed.map(x => ({ k: x.id, t: `Stall proposed for ${evName(data.R.find(r => r.id === x.request_id)?.event_id ?? '')}`, d: 'Accept or decline before it expires.', to: '/vendor/requests', tone: 'warn' as const })),
       ...needInfo.map(r => ({ k: r.id, t: `Organizer needs more info · ${evName(r.event_id)}`, d: r.status_reason ?? 'Reply to keep your request moving.', to: '/vendor/requests', tone: 'info' as const })),
       ...awaitingPay.map(b => ({ k: b.id, t: `Pay ${money(b.amount_due)} · ${evName(data.R.find(r => r.id === b.request_id)?.event_id ?? '')}`, d: 'Pay the organizer directly, then send your reference.', to: '/vendor/payments', tone: 'warn' as const })),
     ]
     return (
       <div className="page">
         {head}
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 150px), 1fr))' }}>
-          <Link className="metric" to="/vendor/requests"><span className="small muted">Open requests</span><b>{openReqs.filter(r => !['rejected', 'withdrawn', 'expired'].includes(r.status)).length}</b></Link>
-          <Link className="metric" to="/vendor/requests"><span className="small muted">Stalls proposed</span><b>{proposed.length}</b></Link>
-          <Link className="metric" to="/vendor/payments"><span className="small muted">Awaiting your payment</span><b>{awaitingPay.length}</b></Link>
-          <Link className="metric" to="/vendor/payments"><span className="small muted">Being verified</span><b>{verifying.length}</b></Link>
-          <Link className="metric" to="/vendor/bookings"><span className="small muted">Confirmed bookings</span><b>{confirmed.length}</b></Link>
-        </div>
         <ErrorNote error={a.error} />
         <Card>
           <h2>Needs your attention</h2>
-          {todo.length === 0 ? <p className="muted">You’re all caught up.</p> : todo.map(t => (
+          {proposed.map(x => (
+            <div key={x.id} className="list-item offer-item" data-tour="offer-inline">
+              <div className="stack" style={{ gap: 2, flex: 1 }}>
+                <strong>Stall {stall(x.stall_id)?.code ?? ''} offered · {evName(x.event_id)}</strong>
+                <span className="small muted">{money(x.price_amount)}{x.expires_at ? ` · answer by ${when(x.expires_at)}` : ''}. Accepting means you’ll pay the organizer directly; it’s confirmed after they check your payment.</span>
+              </div>
+              <div className="row">
+                <Button variant="dark" busy={a.busy === `acc${x.id}`} onClick={() => act(`acc${x.id}`, () => rpc('respond_to_allocation', { p_allocation: x.id, p_accept: true }), 'Accepted. Next: pay the organizer and send your reference')}>Accept</Button>
+                <Link className="btn btn-ghost" to="/vendor/requests">Details</Link>
+              </div>
+            </div>))}
+          {todo.length === 0 && proposed.length === 0 ? <p className="muted">You’re all caught up.</p> : todo.map(t => (
             <Link key={t.k} to={t.to} className="list-item" style={{ textDecoration: 'none' }}>
               <div className="stack" style={{ gap: 2, flex: 1 }}><strong>{t.t}</strong><span className="small muted">{t.d}</span></div><Badge tone={t.tone}>Action needed</Badge>
             </Link>))}
         </Card>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 150px), 1fr))' }}>
+          <Link className="metric" to="/vendor/requests"><span className="small muted">Open requests</span><b>{openReqs.filter(r => !['rejected', 'withdrawn', 'expired'].includes(r.status)).length}</b></Link>
+          <Link className={`metric ${proposed.length ? 'metric-due' : 'metric-zero'}`} to="/vendor/requests"><span className="small muted">Stall offers to answer</span><b>{proposed.length}</b></Link>
+          <Link className={`metric ${awaitingPay.length ? 'metric-due' : 'metric-zero'}`} to="/vendor/payments"><span className="small muted">Awaiting your payment</span><b>{awaitingPay.length}</b></Link>
+          <Link className="metric" to="/vendor/payments"><span className="small muted">Being verified</span><b>{verifying.length}</b></Link>
+          <Link className="metric" to="/vendor/bookings"><span className="small muted">Confirmed bookings</span><b>{confirmed.length}</b></Link>
+        </div>
         {data.L.length === 0 && data.R.length === 0 && <Empty title="You haven’t contacted any events yet.">Explore events to enquire, request a callback or request a stall.</Empty>}
         {confirmed.length > 0 && <Card><h2>Confirmed stalls</h2>{confirmed.map(b => { const r = data.R.find(x => x.id === b.request_id); return (
           <div key={b.id} className="list-item"><div className="stack" style={{ gap: 2 }}><strong>{evName(r?.event_id ?? '')}</strong><span className="small muted">Stall {stall(b.stall_id)?.code ?? '—'} · {b.reference}</span></div><StatusBadge value={label(BOOKING, b.status)} /></div>) })}</Card>}
@@ -167,6 +177,7 @@ export function VendorActivity({ section = 'overview' }: { section?: VendorSecti
   )
   if (section === 'bookings') return (
     <div className="page">{head}<ErrorNote error={a.error} />
+      {proposed.length > 0 && <Note tone="warn">You have {proposed.length === 1 ? 'a stall offer' : `${proposed.length} stall offers`} waiting. <Link to="/vendor/requests">Accept or decline it in Requests</Link>.</Note>}
       {booked.length === 0 ? <Empty title="No bookings yet.">When you accept a stall the organizer proposes, it shows up here.</Empty> : booked.map(reqCard)}
     </div>
   )

@@ -27,7 +27,7 @@ ev_id = api('/rest/v1/events?slug=eq.koregaon-park-winter-flea&select=id', token
 TOURS = [  # name, who signs in, path, planned steps
     ('home', None, '/', 5), ('event', None, '/e/koregaon-park-winter-flea', 7),
     ('vendor', VENDOR, '/vendor', 7), ('organizer', ORG, '/organizer', 7), ('org-event', ORG, f'/organizer/events/{ev_id}', 6),
-    ('plans', ORG, '/organizer/plans', 3),
+    ('plans', ORG, '/organizer/plans', 3), ('help', None, '/help', 2),
 ]
 WALK = r"""() => { const c = document.querySelector('.tour-card'); if (!c) return null; const s = document.querySelector('.tour-spot');
   const r = c.getBoundingClientRect(), q = s ? s.getBoundingClientRect() : null;
@@ -47,7 +47,7 @@ with sync_playwright() as p:
                     pg.get_by_role('button', name='Sign in', exact=True).click(); pg.wait_for_url(f'**{path}', timeout=20000)
                 else:
                     pg.goto(BASE + path)
-                try: pg.wait_for_selector('.tour-card', timeout=12000); started = True
+                try: pg.wait_for_selector('.tour-card', timeout=20000); started = True  # waits for the page's data (Dev database)
                 except Exception: started = False
                 step(f'{name} @{size}: starts on first visit', started)
                 if not started: ctx.close(); continue
@@ -73,10 +73,14 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(500); pg.reload(); pg.wait_for_timeout(3500)
                 step(f'{name} @{size}: does not repeat once done', pg.locator('.tour-card').count() == 0)
                 help_btn = pg.locator('[data-tour="tour-help"]:visible').first
-                help_btn.click(); pg.wait_for_timeout(2500)
-                step(f'{name} @{size}: ? replays it', pg.locator('.tour-card').count() == 1)
-                pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
-                step(f'{name} @{size}: Esc closes it', pg.locator('.tour-card').count() == 0)
+                help_btn.click()
+                try: pg.wait_for_selector('.tour-card', timeout=10000); replayed = True
+                except Exception: replayed = False
+                step(f'{name} @{size}: ? replays it', replayed and pg.locator('.tour-card').count() == 1)
+                pg.keyboard.press('Escape')
+                try: pg.wait_for_selector('.tour-card', state='detached', timeout=3000); closed = True
+                except Exception: closed = False
+                step(f'{name} @{size}: Esc closes it', closed)
                 ctx.close()
     except Exception as e:
         step('run completed', False, str(e)[:300])

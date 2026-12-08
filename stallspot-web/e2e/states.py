@@ -2,7 +2,7 @@
 
 Phone (390 px):
 - A slow page shows the stall loader (after its short delay), then the content.
-- Losing the connection shows the offline banner; getting it back shows "Back online".
+- Losing the connection shows a small "Offline" chip; getting it back shows "Back online".
 - A page opened while offline shows the offline screen, and loads by itself when the connection returns.
 - A failing server shows the "having a moment" screen with Try again, which recovers.
 - Unknown addresses and unknown events show the "This spot is empty" page.
@@ -39,10 +39,10 @@ with sync_playwright() as p:
         # 2. connection drops and returns
         pg.goto(BASE + '/explore'); pg.wait_for_timeout(1500)
         ctx.set_offline(True)
-        check('offline banner appears', lambda: expect(pg.locator('.conn-off')).to_contain_text('offline', timeout=4000))
+        check('offline chip appears', lambda: expect(pg.locator('.conn-off')).to_contain_text('offline', timeout=4000))
         ctx.set_offline(False)
         check('"Back online" appears', lambda: expect(pg.locator('.conn-back')).to_contain_text('Back online', timeout=4000))
-        check('banner leaves by itself', lambda: expect(pg.locator('.conn-banner')).to_have_count(0, timeout=6000))
+        check('"Back online" fades by itself', lambda: expect(pg.locator('.conn-chip')).to_have_count(0, timeout=6000))
 
         # 3. a page opened while offline (client-side navigation), then recovery without tapping anything
         pg.goto(BASE + '/'); pg.wait_for_timeout(1500)

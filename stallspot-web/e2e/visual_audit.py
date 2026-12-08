@@ -17,13 +17,34 @@ OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/visual-audit')
 PW = 'Demo-34fesufDb8BWlE'
 SIZES = {'phone': (360, 780), 'tablet': (768, 1024), 'desktop': (1280, 800)}
 PAGES = {
-    None: ['/', '/explore', '/legal', '/legal/privacy', '/legal/grievance', '/delete-account', '/no-such-page', '/e/koregaon-park-winter-flea', '/e/viman-nagar-sunday-popup', '/e/pashan-lakeside-organic-market',
+    None: ['/', '/explore', '/legal', '/legal/privacy', '/legal/grievance', '/delete-account', '/help', '/no-such-page', '/e/koregaon-park-winter-flea', '/e/viman-nagar-sunday-popup', '/e/pashan-lakeside-organic-market',
            '/saved', '/signin', '/signup', '/admin/login'],
     'candle-craft-co': ['/vendor', '/vendor/requests', '/vendor/bookings', '/vendor/payments', '/vendor/help', '/vendor/profile'],
     'kp-collective': ['/organizer', '/organizer/events', '/organizer/events/#first', '/organizer/leads', '/organizer/bookings',
                       '/organizer/payments', '/organizer/plans', '/organizer/analytics', '/organizer/help', '/organizer/staff', '/organizer/settings'],
     'admin': ['/admin', '/admin/organizers', '/admin/plans', '/admin/payments', '/admin/reports', '/admin/audit', '/admin/settings'],
 }
+
+# Yellow buttons actually on screen together at the current scroll position (pinned bars can hide themselves while the
+# page's own main button is in view, so the estimate in PROBE is confirmed by really scrolling: see confirm_buttons).
+ON_SCREEN = r"""() => [...document.querySelectorAll('.btn-primary')].filter(e => { if (e.closest('.tour-card')) return false;
+  for (let p = e; p; p = p.parentElement) { const s = getComputedStyle(p); if (+s.opacity < 0.05 || s.visibility === 'hidden' || s.display === 'none') return false }
+  const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight)) return false;
+  // counts only if most of it can be seen: 2 of 3 points down its middle are on screen and not covered by a bar
+  const x = r.left + r.width / 2;
+  const hits = [0.25, 0.5, 0.75].map(f => r.top + r.height * f).filter(y => y > 0 && y < innerHeight)
+    .filter(y => { const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h)) }).length;
+  return hits >= 2 }).map(e => e.textContent.trim().slice(0, 24))"""
+
+def confirm_buttons(pg):
+    """Scroll through the page as a person would; return the largest set of yellow buttons seen at once."""
+    worst, h, H = [], pg.evaluate('innerHeight'), pg.evaluate('document.scrollingElement.scrollHeight')
+    for y in range(0, max(1, H - h + 80), max(80, h // 3)):
+        pg.evaluate(f'window.scrollTo(0, {y})'); pg.wait_for_timeout(180)
+        seen = pg.evaluate(ON_SCREEN)
+        if len(seen) > len(worst): worst = seen
+    pg.evaluate('window.scrollTo(0, 0)')
+    return worst
 
 PROBE = r"""(isPhone) => {
   const W = innerWidth, out = [];
@@ -104,6 +125,9 @@ def main():
                     pg.set_viewport_size({'width': w, 'height': h}); pg.goto(BASE + path); pg.wait_for_timeout(3500)
                     res = pg.evaluate(PROBE, size == 'phone')
                     seen = set(); issues = [i for i in res['issues'] if not (tuple(i) in seen or seen.add(tuple(i)))]
+                    if any(k == 'buttons' for k, _ in issues):  # confirm by really scrolling
+                        real = confirm_buttons(pg)
+                        issues = [i for i in issues if i[0] != 'buttons'] + ([['buttons', f'{len(real)} yellow buttons on screen together: ' + ' | '.join(real)]] if len(real) > 1 else [])
                     key = f'{who or "public"} {path} @{size}'
                     report[key] = {'logo_px': res['logo'], 'issues': issues}; total += len(issues)
                     pg.screenshot(path=str(OUT / f"{(who or 'public')}{path.replace('/', '_') or '_home'}@{size}.png"), full_page=True)

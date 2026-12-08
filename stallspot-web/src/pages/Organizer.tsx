@@ -4,12 +4,13 @@ import { supabase, type Tables } from '../lib/supabase'
 import { checkImage, must, ok, rpc, slugify, storagePath, toMarker } from '../lib/api'
 import { PlanSummary } from './Plans'
 import { ZoomPan } from '../components/ZoomPan'
+import { ModeChooser } from '../components/ModeChooser'
 import { useSession } from '../lib/session'
 import { AccountData } from './Legal'
 import { CATEGORIES } from '../components/Brand'
 import { Cover } from './Discover'
 import { NewPasswordForm } from '../components/Password'
-import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, MODE_HELP, ORG, PAYMENT, REQUEST, HOST_TYPES, ago, assistCat, label, money, when } from '../lib/labels'
+import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, ORG, PAYMENT, REQUEST, HOST_TYPES, ago, assistCat, label, money, when } from '../lib/labels'
 import { StallPicker, loadStalls } from '../components/StallPicker'
 import { nextRowPrefix, rowCodes } from '../lib/stalls'
 import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
@@ -58,25 +59,26 @@ export function OrgOverview() {
   if (loading && !data) return <div className="page"><Loading /></div>
   if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   const c = (arr: { status: string }[], ...s: string[]) => arr.filter(x => s.includes(x.status)).length
-  const stats: [number, string, string][] = [
-    [c(data.leads, 'new'), 'New leads', '/organizer/leads'],
-    [data.leads.filter(l => l.lead_type === 'callback' && ['new', 'follow_up_required'].includes(l.status)).length, 'Callbacks to make', '/organizer/leads'],
-    [c(data.reqs, 'requested', 'under_review'), 'Requests to review', '/organizer/bookings'],
-    [c(data.allocs, 'proposed'), 'Waiting on vendors', '/organizer/bookings'],
-    [c(data.books, 'payment_submitted'), 'Payments to verify', '/organizer/payments'],
-    [c(data.books, 'confirmed'), 'Confirmed bookings', '/organizer/bookings'],
-    [c(data.help, 'new', 'acknowledged', 'assigned', 'in_progress'), 'Open help requests', '/organizer/help'],
+  // [count, label, link, needs your action]
+  const stats: [number, string, string, boolean][] = [
+    [c(data.books, 'payment_submitted'), 'Payments to verify', '/organizer/payments', true],
+    [c(data.reqs, 'requested', 'under_review'), 'Requests to review', '/organizer/bookings', true],
+    [data.leads.filter(l => l.lead_type === 'callback' && ['new', 'follow_up_required'].includes(l.status)).length, 'Callbacks to make', '/organizer/leads', true],
+    [c(data.leads, 'new'), 'New leads', '/organizer/leads', true],
+    [c(data.help, 'new', 'acknowledged', 'assigned', 'in_progress'), 'Open help requests', '/organizer/help', true],
+    [c(data.allocs, 'proposed'), 'Waiting on vendors', '/organizer/bookings', false],
+    [c(data.books, 'confirmed'), 'Confirmed bookings', '/organizer/bookings', false],
   ]
   return (
     <div className="page">
       <div className="row between"><h1>{org.display_name}</h1><StatusBadge value={label(ORG, org.status)} /></div>
       {org.status === 'pending' && <Note tone="warn">StallSpot is reviewing your organizer account. You can build events as drafts; publishing unlocks after approval.</Note>}
       {org.status === 'suspended' && <Note tone="bad">Your organizer account is suspended. Contact StallSpot support.</Note>}
-      <PlanSummary sub={data.sub} />
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
-        {stats.map(([n, l, to]) => <Link key={l} to={to} className="metric"><b>{n}</b><span className="small">{l}</span></Link>)}
+        {stats.map(([n, l, to, act]) => <Link key={l} to={to} className={`metric ${act && n > 0 ? 'metric-due' : n === 0 ? 'metric-zero' : ''}`}><b>{n}</b><span className="small">{l}</span>{act && n > 0 && <span className="sr-only"> (needs your action)</span>}</Link>)}
       </div>
-      <p className="small muted">Counts come from your live records.</p>
+      <p className="small muted">Highlighted counts need your action. Tap one to open it.</p>
+      <PlanSummary sub={data.sub} />
       <div className="row between"><h2>Your events</h2><Link className="btn btn-primary" to="/organizer/events">Manage events</Link></div>
       {data.evs.length === 0 ? <Empty title="No events yet.">Create your first event to start receiving vendors.</Empty> :
         data.evs.slice(0, 4).map(e => <Card key={e.id}><div className="row between"><Link to={`/organizer/events/${e.id}`}><strong>{e.title}</strong></Link><div className="row"><Badge>{MODE[e.operating_mode]}</Badge><StatusBadge value={label(EVENT, e.status)} /></div></div></Card>)}
@@ -109,8 +111,7 @@ export function OrgEvents() {
         <div className="grid"><Field label="Event name"><input required minLength={3} maxLength={140} value={title} onChange={e => setTitle(e.target.value)} /></Field>
           <Field label="City"><input maxLength={60} value={city} onChange={e => setCity(e.target.value)} /></Field>
           <Field label="Category" hint="Helps visitors find it on Explore."><select value={category} onChange={e => setCategory(e.target.value)}>{CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}</select></Field></div>
-        <Pills label="How vendors join" value={mode} onChange={setMode} options={[['lead_generation', MODE.lead_generation], ['website_booking', MODE.website_booking], ['combined', MODE.combined]]} />
-        <p className="small muted">{MODE_HELP[mode]}</p>
+        <ModeChooser value={mode} onChange={setMode} />
         <ErrorNote error={a.error} />
         <Button variant="primary" busy={a.busy === 'c'} style={{ alignSelf: 'flex-start' }}>Create draft</Button>
       </form></Card>
@@ -263,8 +264,8 @@ function DetailsForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
         <Field label="Vendor registration closes"><input type="datetime-local" value={f.registration_closes_at} onChange={s('registration_closes_at')} /></Field>
         <Field label="Price shown on listing" hint="e.g. Stalls from ₹4,500"><input maxLength={200} value={f.pricing_display} onChange={s('pricing_display')} /></Field>
       </div>
-      <Pills label="How vendors join" value={f.operating_mode} onChange={v => setF({ ...f, operating_mode: v })} options={[['lead_generation', MODE.lead_generation], ['website_booking', MODE.website_booking], ['combined', MODE.combined]]} />
-      <p className="small muted">{MODE_HELP[f.operating_mode]}</p>
+      <ModeChooser value={f.operating_mode} onChange={v => setF({ ...f, operating_mode: v })} />
+      {ev.status === 'published' && f.operating_mode !== ev.operating_mode && <Note tone="warn">This event is live. Vendors who already enquired or requested a stall keep what they have, but new vendors will only see the new way to join.</Note>}
       {f.operating_mode !== 'website_booking' && <div className="row">
         <label className="row small"><input type="checkbox" checked={f.allow_enquiry} onChange={e => setF({ ...f, allow_enquiry: e.target.checked })} /> Allow enquiries</label>
         <label className="row small"><input type="checkbox" checked={f.allow_callback} onChange={e => setF({ ...f, allow_callback: e.target.checked })} /> Allow callback requests</label></div>}
@@ -578,7 +579,10 @@ function RequestCard({ r, d, onDone }: { r: Tables<'booking_requests'>; d: Booki
       {['requested', 'under_review'].includes(r.status) && !live && (
         <div className="stack">
           {!proposing ? <div className="row">
-            <Button variant="dark" onClick={() => setProposing(true)}>Propose a stall</Button>
+            {r.preferred_stall_id
+              ? <><Button variant="dark" busy={a.busy === 'pref'} onClick={() => a.run('pref', () => rpc('propose_allocation', { p_request: r.id, p_stall: r.preferred_stall_id! }), 'Proposal sent').then(done)}>Offer their pick: Stall {code(r.preferred_stall_id)}</Button>
+                <Button onClick={() => { setStall(r.preferred_stall_id ?? ''); setProposing(true) }}>Pick a different stall</Button></>
+              : <Button variant="dark" onClick={() => setProposing(true)}>Propose a stall</Button>}
             {r.status === 'requested' && <Button busy={a.busy === 'rv'} onClick={() => a.run('rv', () => rpc('review_booking_request', { p_request: r.id, p_action: 'under_review' }), 'Marked under review').then(done)}>Mark under review</Button>}
           </div> : (
             <div className="note stack">
@@ -599,7 +603,8 @@ function RequestCard({ r, d, onDone }: { r: Tables<'booking_requests'>; d: Booki
         <div className="row between note"><span>Proposed <strong>{code(live.stall_id)}</strong> · {money(live.price_amount)}{live.expires_at ? ` · expires ${new Date(live.expires_at).toLocaleString('en-IN')}` : ''}. Waiting for the vendor.</span>
           <ConfirmButton label="Withdraw proposal" confirm="Release this stall?" busy={a.busy === 'cx'} onConfirm={() => a.run('cx', () => rpc('cancel_allocation', { p_allocation: live.id, p_reason: 'Withdrawn by organizer' }), 'Proposal withdrawn').then(done)} /></div>
       )}
-      {book?.status === 'awaiting_payment' && <Note tone="warn">Stall {code(book.stall_id)} accepted. Waiting for the vendor’s payment evidence ({money(book.amount_due)}).</Note>}
+      {book?.status === 'awaiting_payment' && <Note tone="warn">Stall {code(book.stall_id)} accepted {ago(book.created_at)}. Waiting for the vendor’s payment evidence ({money(book.amount_due)}).
+        {Date.now() - new Date(book.created_at).getTime() > 3 * 864e5 && <> Still unpaid after 3 days: call them{p?.phone ? ` on ${p.phone}` : ''}, or cancel the booking below with a reason to free the stall.</>}</Note>}
       {pending && book && (
         <div className="note note-warn stack">
           <p className="field-label">Payment evidence · stall {code(book.stall_id)}</p>

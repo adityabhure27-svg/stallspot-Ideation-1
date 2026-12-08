@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { NotFound } from '../components/States'
 import { idem, maybe, ok, rpc, safeNext } from '../lib/api'
 import { useSession } from '../lib/session'
-import { HOST_TYPES, MODE, hostLabel, money, when } from '../lib/labels'
+import { HOST_TYPES, JOIN_HOW, hostLabel, money, when } from '../lib/labels'
 import { StallPicker } from '../components/StallPicker'
 import { ConsentBox, consentMeta } from '../components/Consent'
 import { ReportEvent, SellerCard } from './Legal'
@@ -104,7 +104,7 @@ export function EventPage() {
         <nav aria-label="Breadcrumb" className="small crumbs"><Link to="/explore">Explore</Link> / <Link to={`/explore?category=${cat.key}`}>{cat.label}</Link></nav>
         <div className="ev-hero"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: (ev as { cover_image_path?: string | null }).cover_image_path }} /></div>
         <section className="glass-strong ev-title" style={{ padding: 'clamp(18px, 3vw, 28px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div className="row"><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="info">{MODE[ev.operating_mode]}</Badge>
+          <div className="row"><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="info">{JOIN_HOW[ev.operating_mode]}</Badge>
             {ev.status === 'registration_closed' && <Badge tone="warn">Vendor registration closed</Badge>}{ev.status === 'ongoing' && <Badge tone="good">Happening now</Badge>}</div>
           <h1>{ev.title}</h1>
           <div className="facts">
@@ -228,6 +228,7 @@ function BookForm({ eventId, slug, city, ready, cats, pref, setPref, onDone }: {
     <Card strong>
       <form className="stack" onSubmit={submit}>
         <div className="row between"><h2 tabIndex={-1}>Request a stall</h2><Button type="button" variant="ghost" onClick={onDone}>Close</Button></div>
+        <p className="small muted">A request doesn’t book the stall yet: the organizer offers it, you pay them, they confirm. <Link to="/help#how-book">How booking works</Link></p>
         {cats.length > 0 && <Pills label="Category" value={cat} onChange={setCat} options={cats.map(c => [c.id, c.name] as [string, string])} />}
         <StallPicker eventId={eventId} value={pref} onChange={setPref} purpose="prefer" compact />
         <Pills label="Do you need electricity?" value={power} onChange={setPower} options={[['yes', 'Yes'], ['no', 'No']]} />
