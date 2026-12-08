@@ -6,6 +6,7 @@ Phone (390 px):
 - A page opened while offline shows the offline screen, and loads by itself when the connection returns.
 - A failing server shows the "having a moment" screen with Try again, which recovers.
 - Unknown addresses and unknown events show the "This spot is empty" page.
+- Moving to another page (bottom tabs) opens it at the top; Back returns to the earlier scroll position.
 - Reduced motion: the loader's animation is switched off.
 - The production build ships the offline page and service worker.
 """
@@ -72,7 +73,16 @@ with sync_playwright() as p:
         pg.goto(BASE + '/e/no-such-event-anywhere')
         check('unknown event: empty-spot page', lambda: expect(pg.get_by_role('heading', name='This spot is empty')).to_be_visible(timeout=10000))
 
-        # 6. reduced motion
+        # 6. page changes start at the top; Back returns to where you were
+        pg.goto(BASE + '/'); pg.wait_for_timeout(2500)
+        pg.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)'); pg.wait_for_timeout(400)
+        was = pg.evaluate('scrollY')
+        pg.locator('.tabbar').get_by_role('link', name='Explore').click(); pg.wait_for_timeout(1500)
+        check('tab change opens the page at the top', lambda: (_ for _ in ()).throw(AssertionError(f"at {pg.evaluate('scrollY')}px")) if pg.evaluate('scrollY') > 2 else None)
+        pg.go_back(); pg.wait_for_timeout(2500)
+        check('Back returns to the earlier spot', lambda: (_ for _ in ()).throw(AssertionError(f"at {pg.evaluate('scrollY')}px, was {was}px")) if abs(pg.evaluate('scrollY') - was) > 60 else None)
+
+        # 7. reduced motion
         rm = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); rm.add_init_script(NOTOUR)
         rp = rm.new_page()
         rp.route(re.compile(r'supabase\.co/rest/v1/events\?'), lambda r: (rp.wait_for_timeout(2500), r.continue_()) if not rp.is_closed() else None)
@@ -88,7 +98,7 @@ with sync_playwright() as p:
     finally:
         b.close()
 
-# 7. the offline fallback ships with the site
+# 8. the offline fallback ships with the site
 pub = Path(__file__).resolve().parent.parent / 'public'
 step('offline page and service worker present', (pub / 'offline.html').exists() and (pub / 'sw.js').exists() and 'offline.html' in (pub / 'sw.js').read_text())
 

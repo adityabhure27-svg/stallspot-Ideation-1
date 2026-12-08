@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react'
-import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { isConfigured } from './lib/supabase'
 import { SessionProvider, useSession, type Workspace } from './lib/session'
 import { ago } from './lib/labels'
@@ -87,6 +87,33 @@ function WorkspaceSwitch() {
 }
 
 /** Public pages: glass top bar, discovery-first. */
+/** A new page opens at its top; Back returns to where you were. Filter changes on the same page (?query) don't move you. */
+const scrollSpots = new Map<string, number>()
+function ScrollManager() {
+  const { pathname, key, hash } = useLocation()
+  const how = useNavigationType()
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    const save = () => scrollSpots.set(key, window.scrollY)
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
+  }, [key])
+  useLayoutEffect(() => {
+    if (hash) return
+    const saved = how === 'POP' ? scrollSpots.get(key) : undefined
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    if (!saved) return
+    // the page's content may still be loading: keep trying for a moment until it's tall enough
+    let tries = 0
+    const t = window.setInterval(() => {
+      if (document.documentElement.scrollHeight - window.innerHeight >= saved || ++tries > 20) { window.scrollTo({ top: saved, behavior: 'instant' }); window.clearInterval(t) }
+    }, 50)
+    return () => window.clearInterval(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname])
+  return null
+}
+
 /** Every page: a loader while its code arrives, and a crash screen that clears when you go elsewhere. */
 function Page({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
@@ -227,6 +254,7 @@ export default function App() {
           <TourProvider>
           <LegalGate />
           <ConnectionBanner />
+          <ScrollManager />
           <Routes>
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/" element={<PublicShell><Home /></PublicShell>} />
