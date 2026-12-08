@@ -2,3 +2,7 @@ node_modules/
 dist/
 .env
 .env.local
+
+# Python test caches
+__pycache__/
+*.pyc
