@@ -10,6 +10,7 @@ const GROUPS: { key: string; title: string; items: QA[] }[] = [
     { id: 'what', q: 'What is StallSpot?', a: <>A place to find markets, fairs and pop-ups, see their stall layouts, and request a stall. Organizers list events and manage requests, offers and payment checks in one place.</> },
     { id: 'account', q: 'Do I need an account to look around?', a: <>No. Anyone can browse events, layouts and stall details. You only sign up (one short step, on the same page) when you send a request, an enquiry or a callback request.</> },
     { id: 'age', q: 'Who can sign up?', a: <>Anyone 18 or older who agrees to the <Link to="/legal/terms">Terms</Link> and <Link to="/legal/privacy">Privacy Policy</Link>.</> },
+    { id: 'family', q: 'What are Gifting, Connect, Spotlight, Gather and Community?', a: <>Parts of the <Link to="/family">StallSpot family</Link> we’re building next: gift boxes with vendors’ products, a directory of event people, sponsored-stall challenges with voting, meetups, and WhatsApp groups. None are open yet; we’ll announce each one in the app first.</>, words: 'gifting connect spotlight gather community originals gift box coming soon' },
     { id: 'cost-vendor', q: 'Does StallSpot charge vendors?', a: <>No. Vendors never pay StallSpot. You pay the stall fee to the organizer directly, and StallSpot never holds that money.</>, words: 'fee free charge commission' },
   ] },
   { key: 'vendors', title: 'Booking a stall (vendors)', items: [

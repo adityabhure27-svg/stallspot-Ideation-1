@@ -27,7 +27,7 @@ ev_id = api('/rest/v1/events?slug=eq.koregaon-park-winter-flea&select=id', token
 TOURS = [  # name, who signs in, path, planned steps
     ('home', None, '/', 5), ('event', None, '/e/koregaon-park-winter-flea', 7),
     ('vendor', VENDOR, '/vendor', 7), ('organizer', ORG, '/organizer', 7), ('org-event', ORG, f'/organizer/events/{ev_id}', 6),
-    ('plans', ORG, '/organizer/plans', 3), ('help', None, '/help', 2),
+    ('plans', ORG, '/organizer/plans', 3), ('help', None, '/help', 2), ('family', None, '/family', 1), ('gifting', None, '/family/gifting', 1),
 ]
 WALK = r"""() => { const c = document.querySelector('.tour-card'); if (!c) return null; const s = document.querySelector('.tour-spot');
   const r = c.getBoundingClientRect(), q = s ? s.getBoundingClientRect() : null;

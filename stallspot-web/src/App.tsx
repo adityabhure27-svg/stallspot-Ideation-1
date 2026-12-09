@@ -28,6 +28,8 @@ const OrgOverview = lazyNamed(orgPages, 'OrgOverview'), OrgEvents = lazyNamed(or
   OrgStaff = lazyNamed(orgPages, 'OrgStaff'), OrgSettings = lazyNamed(orgPages, 'OrgSettings')
 const legalPages = () => import('./pages/Legal')
 const HelpPage = lazyNamed(() => import('./pages/Help'), 'HelpPage')
+const familyPages = () => import('./pages/Family')
+const FamilyHub = lazyNamed(familyPages, 'FamilyHub'), FamilyPage = lazyNamed(familyPages, 'FamilyPage')
 const LegalPage = lazyNamed(legalPages, 'LegalPage'), LegalIndex = lazyNamed(legalPages, 'LegalIndex'), DeleteAccountPage = lazyNamed(legalPages, 'DeleteAccountPage'), AdminReports = lazyNamed(legalPages, 'AdminReports')
 const planPages = () => import('./pages/Plans')
 const OrgPlans = lazyNamed(planPages, 'OrgPlans'), AdminPlanPayments = lazyNamed(planPages, 'AdminPlanPayments')
@@ -38,9 +40,9 @@ const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = 
 type Item = [to: string, label: string, icon: string]
 const NAV: Record<Workspace, Item[]> = {
   vendor: [['/vendor', 'Overview', 'home'], ['/explore', 'Discover', 'search'], ['/vendor/requests', 'My stall requests', 'inbox'], ['/vendor/bookings', 'My bookings', 'ticket'],
-    ['/vendor/payments', 'Payments', 'wallet'], ['/vendor/help', 'Event assistance', 'help'], ['/vendor/profile', 'Profile', 'user'], ['/help', 'Help & FAQ', 'book']],
+    ['/vendor/payments', 'Payments', 'wallet'], ['/vendor/help', 'Event assistance', 'help'], ['/vendor/profile', 'Profile', 'user'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
   organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/bookings', 'Bookings', 'ticket'],
-    ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings'], ['/help', 'Help & FAQ', 'book']],
+    ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
   staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
   admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'], ['/admin/audit', 'Audit log', 'list'], ['/admin/settings', 'Settings', 'settings']],
 }
@@ -275,6 +277,8 @@ export default function App() {
             <Route path="/start" element={<PublicShell><Start /></PublicShell>} />
             <Route path="/legal" element={<PublicShell><LegalIndex /></PublicShell>} />
             <Route path="/legal/:doc" element={<PublicShell><LegalPage /></PublicShell>} />
+            <Route path="/family" element={<PublicShell><FamilyHub /></PublicShell>} />
+            <Route path="/family/:key" element={<PublicShell><FamilyPage /></PublicShell>} />
             <Route path="/help" element={<PublicShell><HelpPage /></PublicShell>} />
             <Route path="/delete-account" element={<PublicShell><DeleteAccountPage /></PublicShell>} />
             <Route path="/vendor" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity /></WorkspaceShell></Need>} />

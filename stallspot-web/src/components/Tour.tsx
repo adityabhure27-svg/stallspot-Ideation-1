@@ -10,7 +10,7 @@ import { useSession } from '../lib/session'
  * account (user metadata), so they don't repeat on another device. Steps whose element isn't on the page are skipped.
  */
 type Step = { target: string; title: string; body: string; optional?: boolean }
-type TourKey = 'home' | 'event' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help'
+type TourKey = 'home' | 'event' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help' | 'family' | 'gifting'
 
 const TOURS: Record<TourKey, Step[]> = {
   home: [
@@ -55,6 +55,12 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'org-refunds', title: '5. Cancellation & refund terms', body: 'Write how and when you refund vendors. They see it before requesting, and you need it to publish.', optional: true },
     { target: 'org-publish', title: '6. Publish and run it', body: 'Confirm you have the event’s permissions, then publish (anything missing is listed). Later, close registration or mark the event live here.' },
   ],
+  family: [
+    { target: 'family-list', title: 'What’s coming next', body: 'Gifting, Connect, Spotlight, Gather, Community and Originals. None are open yet: tap one to read the plan.' },
+  ],
+  gifting: [
+    { target: 'gift-boxes', title: 'Four boxes, open spots', body: 'Each dashed spot is a product category. A vendor fills one spot with one product. This is an early example, not open yet.' },
+  ],
   help: [
     { target: 'help-search', title: 'Search any question', body: 'Type a word like refund, UTR or on hold to see the answers that match.' },
     { target: 'help-topics', title: 'Or jump to a topic', body: 'Booking a stall, refunds, running an event, and your account. Still stuck? Write to us from the contact page.' },
@@ -74,6 +80,8 @@ function tourFor(path: string): TourKey | null {
   if (path === '/vendor') return 'vendor'
   if (path === '/organizer/plans') return 'plans'
   if (path === '/help') return 'help'
+  if (path === '/family') return 'family'
+  if (path === '/family/gifting') return 'gifting'
   return null
 }
 

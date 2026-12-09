@@ -222,7 +222,6 @@ export function Home() {
           </div>
           <div className="row"><Link to="/signup" className="btn btn-primary">Join as a vendor</Link><Link to="/start" className="btn btn-dark">List your event</Link></div>
         </section>
-        <BrandFamily />
       </div>
     </>
   )
@@ -260,6 +259,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
           <h1>{savedOnly ? 'Saved events' : 'Explore events'}</h1>
           <p className="muted">{savedOnly ? 'Events you’ve saved. Past events drop off automatically.' : 'Markets, festivals, pop-ups and experiences across India.'}</p>
         </div>
+        {!savedOnly && <Link to="/family" className="family-strip small" data-tour="family-strip"><span><strong>New from StallSpot:</strong> Gifting, Connect, Spotlight, Gather and Community</span><span aria-hidden="true">→</span></Link>}
         {!savedOnly && <SearchBar key={`${q}|${city}|${date}`} initial={{ q, city, date }} cityList={(cityQ.data ?? []).map(c => c.city)} compact />}
         {!savedOnly && (
           <div className="pill-row" role="group" aria-label="Category">
@@ -309,28 +309,3 @@ export function Footer() {
   )
 }
 
-/* The StallSpot family: the platform's pillars, each with its own mark under the one StallSpot wordmark. */
-const FAMILY: { key: string; name: string; line: string }[] = [
-  { key: 'connect', name: 'StallSpot Connect', line: 'Organizers, vendors and venues finding each other, including office and cafeteria brand days.' },
-  { key: 'originals', name: 'StallSpot Originals', line: 'Signature markets and events run by StallSpot.' },
-  { key: 'spotlight', name: 'StallSpot Spotlight', line: 'Unique brands, special stalls and new finds, featured.' },
-  { key: 'gifting', name: 'StallSpot Gifting', line: 'Curated gifts from the vendors you meet at our events.' },
-  { key: 'gather', name: 'StallSpot Gather', line: 'Workshops and meetups to create, learn and connect.' },
-  { key: 'community', name: 'StallSpot Community', line: 'The people, ideas and places behind every market.' },
-]
-function BrandFamily() {
-  return (
-    <section className="stack" aria-labelledby="family-h">
-      <div><span className="eyebrow">The StallSpot family</span><h2 id="family-h">More than a stall booking app</h2></div>
-      <div className="family">
-        {FAMILY.map(f => (
-          <article key={f.key} className="glass family-card">
-            <img src={`/brand/family/${f.key}.webp`} alt={f.name} loading="lazy" width={560} height={300} />
-            <p className="small">{f.line}</p>
-            <span className="badge badge-neutral" style={{ alignSelf: 'flex-start' }}>Coming soon</span>
-          </article>
-        ))}
-      </div>
-    </section>
-  )
-}
