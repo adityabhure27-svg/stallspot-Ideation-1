@@ -52,7 +52,7 @@ create index if not exists vendor_profiles_geo_city_id_fk on public.vendor_profi
 
 alter policy allocations_read on public.allocation_proposals using (((vendor_user_id = (select auth.uid())) OR private.owns_event(event_id) OR private.is_admin() OR private.staff_has(event_id, 'bookings_view'::text) OR private.staff_has(event_id, 'allocate'::text)));
 alter policy assistance_messages_read on public.assistance_messages using ((EXISTS ( SELECT 1
-   FROM assistance_requests ar
+   FROM public.assistance_requests ar
   WHERE ((ar.id = assistance_messages.request_id) AND ((ar.vendor_user_id = (select auth.uid())) OR private.owns_event(ar.event_id) OR private.is_admin() OR private.is_assigned_staff(ar.id))))));
 alter policy assistance_read on public.assistance_requests using (((vendor_user_id = (select auth.uid())) OR private.owns_event(event_id) OR private.is_admin() OR private.is_assigned_staff(id)));
 alter policy audit_read on public.audit_logs using ((private.is_admin() OR ((organizer_id IS NOT NULL) AND private.owns_organizer(organizer_id)) OR ((vendor_user_id = (select auth.uid())) AND (action !~~ 'internal.%'::text))));
@@ -60,13 +60,13 @@ alter policy requests_read on public.booking_requests using (((vendor_user_id = 
 alter policy bookings_read on public.bookings using (((vendor_user_id = (select auth.uid())) OR private.owns_event(event_id) OR private.is_admin() OR private.staff_has(event_id, 'bookings_view'::text) OR private.staff_has(event_id, 'allocate'::text) OR private.staff_has(event_id, 'verify_payment'::text)));
 alter policy legal_acceptances_read on public.legal_acceptances using (((user_id = (select auth.uid())) OR private.is_admin()));
 alter policy notifications_read on public.notifications using ((recipient_id = (select auth.uid())));
-alter policy organizer_public_read on public.organizer_profiles using (((status = 'approved'::organizer_status) OR (owner_user_id = (select auth.uid())) OR private.is_admin() OR private.is_org_staff(id)));
+alter policy organizer_public_read on public.organizer_profiles using (((status = 'approved'::public.organizer_status) OR (owner_user_id = (select auth.uid())) OR private.is_admin() OR private.is_org_staff(id)));
 alter policy staff_read on public.organizer_staff_memberships using (((user_id = (select auth.uid())) OR private.owns_organizer(organizer_id) OR private.is_admin()));
 alter policy evidence_read on public.payment_evidence using (((vendor_user_id = (select auth.uid())) OR private.is_admin() OR (EXISTS ( SELECT 1
-   FROM bookings b
+   FROM public.bookings b
   WHERE ((b.id = payment_evidence.booking_id) AND (private.owns_event(b.event_id) OR private.staff_has(b.event_id, 'verify_payment'::text)))))));
 alter policy plan_orders_read on public.plan_orders using ((private.is_admin() OR (EXISTS ( SELECT 1
-   FROM organizer_profiles o
+   FROM public.organizer_profiles o
   WHERE ((o.id = plan_orders.organizer_id) AND (o.owner_user_id = (select auth.uid())))))));
 alter policy profiles_read on public.profiles using (((id = (select auth.uid())) OR private.is_admin() OR private.vendor_visible_to_event_team(id) OR private.is_my_staff_member(id)));
 alter policy profiles_update_own on public.profiles using ((id = (select auth.uid()))) with check ((id = (select auth.uid())));

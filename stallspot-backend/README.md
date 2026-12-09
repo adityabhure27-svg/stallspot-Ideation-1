@@ -3,7 +3,7 @@
 Database, security rules and server-side workflows for the StallSpot MVP, built from the *StallSpot Complete Autonomous Build Package* (2026-12-01).
 
 **Live dev project:** `StallSpot Dev` · ref `fyqdyvkrxywhzerdcunx` · Mumbai (ap-south-1) · API URL `https://fyqdyvkrxywhzerdcunx.supabase.co`
-**Status (9 Dec 2026):** 15 migrations applied to StallSpot Dev · 215 automated checks pass locally (`tests/run_all.sh`). Two more migrations wait for approval on branch `review/event-end-and-cancel`.
+**Status (9 Dec 2026):** 17 migrations applied to StallSpot Dev; 225 checks pass.
 **Not touched:** the live `StallSpot` project (`xsqpxdpcwfpjjxjlmdzi`). It gets built from these migrations at launch; see `docs/go-live-data.md`. Open owner actions live in the Daily EOD Log (*Needed from you*).
 
 ## What's inside

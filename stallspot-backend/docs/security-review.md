@@ -26,4 +26,4 @@ The security advisor raises **WARN** (not ERROR) items:
 6. **Realtime**: notification rows are protected by RLS, and Supabase Realtime respects RLS for postgres_changes. Verify in the client before relying on it for private channels.
 7. Policy-heavy reads call helper functions per row; fine at MVP scale. Revisit indexes and helpers once the inbox lists hold thousands of rows.
 8. **Log retention**: Supabase and Vercel platform logs are kept for days, not the 1 year DPDP asks for; the in-database `audit_logs` keeps every action.
-9. **Performance**: 45 foreign keys without an index and RLS calling `auth.uid()` per row; fixed in `20261208001700_performance_indexes_rls.sql` (awaiting approval).
+9. **Performance**: 45 foreign keys without an index and RLS calling `auth.uid()` per row; fixed in `20261208001700_performance_indexes_rls.sql` (applied 9 Dec).
