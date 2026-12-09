@@ -15,4 +15,4 @@ Sample data: *Winter Makers Mela (demo)* (combined mode, 12 stalls, two marked u
 
 `.test` addresses can't receive email; these accounts are already confirmed.
 
-**Before any real launch:** run `scripts/remove-demo-data.sql` (in the backend package) in the Supabase SQL editor. It deletes every `@demo.stallspot.test` account and everything they created, and it's been tested.
+**Before any real launch:** follow `stallspot-backend/docs/go-live-data.md`. It uses `scripts/purge_demo_data.sql`, which removes every `@demo.stallspot.test` account and everything they created. It's a dry run unless run with `confirm=yes`, and it's tested.

@@ -3,16 +3,17 @@
 Database, security rules and server-side workflows for the StallSpot MVP, built from the *StallSpot Complete Autonomous Build Package* (2026-12-01).
 
 **Live dev project:** `StallSpot Dev` · ref `fyqdyvkrxywhzerdcunx` · Mumbai (ap-south-1) · API URL `https://fyqdyvkrxywhzerdcunx.supabase.co`
-**Status:** all 8 migrations applied · 85 automated checks pass locally · live smoke test passed (rolled back, project left empty).
-**Not touched:** your existing `StallSpot` project (Tokyo), which holds live data. See `docs/owner-actions.md` for how the two relate.
+**Status (9 Dec 2026):** 15 migrations applied to StallSpot Dev · 215 automated checks pass locally (`tests/run_all.sh`). Two more migrations wait for approval on branch `review/event-end-and-cancel`.
+**Not touched:** the live `StallSpot` project (`xsqpxdpcwfpjjxjlmdzi`). It gets built from these migrations at launch; see `docs/go-live-data.md`. Open owner actions live in the Daily EOD Log (*Needed from you*).
 
 ## What's inside
 
 ```
-supabase/migrations/   8 SQL migrations, applied in this order to StallSpot Dev
+supabase/migrations/   SQL migrations, applied in filename order (the single source of truth)
 (types)                  generated into stallspot-web/src/lib/database.types.ts (single copy)
 tests/                 local Postgres test suite (flows, RLS isolation, concurrency)
-docs/                  decisions, security review, test results, owner actions
+scripts/               geo data loader; demo-data removal (dry run by default)
+docs/                  decisions, security review, locations, going live with real data
 ```
 
 ## Design in one paragraph

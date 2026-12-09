@@ -68,4 +68,4 @@ src/components/StallPicker.tsx  layout markers + accessible dropdown fallback
 - **Email for real users:** Supabase's built-in email only delivers to your Supabase team members. Before inviting real vendors, add a custom SMTP provider (Supabase → Authentication → SMTP).
 - **Mobile app:** this is the responsive website (bottom tab bar on phones). The Expo Android/iOS app is the next build and will use the same backend.
 - **Push notifications:** in-app notifications update live; phone push needs Expo setup.
-- **Live StallSpot data** isn't migrated yet (see the backend's `docs/owner-actions.md`).
+- **Live StallSpot project** isn't set up yet; see the backend's `docs/go-live-data.md`.
