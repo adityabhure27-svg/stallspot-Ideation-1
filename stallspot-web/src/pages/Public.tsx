@@ -32,6 +32,7 @@ type Action = null | 'enquiry' | 'callback' | 'book'
 const MODE_STEPS: Record<string, string[]> = {
   lead_generation: ['Send an enquiry or ask for a callback', 'The organizer contacts you', 'Stall and payment are agreed with them directly'],
   website_booking: ['Request a stall (not a reservation)', 'Organizer proposes a stall to you', 'Accept it and pay the organizer directly', 'Booking is confirmed once they verify payment'],
+  meetup: ['RSVP in one tap (it’s free)', 'Get a reminder the day before', 'Come along and meet other vendors'],
   combined: ['Request a stall, or just ask a question', 'Organizer proposes a stall to you', 'Accept it and pay the organizer directly', 'Booking is confirmed once they verify payment'],
 }
 
@@ -53,7 +54,7 @@ export function EventPage() {
     if (!session || !available.includes('vendor')) return
     const p = takePending(slug); if (!p) return
     const call = rpc as unknown as (fn: string, args: unknown) => Promise<unknown>
-    void resume.run('resume', () => call(p.fn, p.args), p.fn === 'submit_lead' ? 'Your message was sent to the organizer' : 'Your stall request was sent to the organizer')
+    void resume.run('resume', () => call(p.fn, p.args), p.fn === 'rsvp_meetup' ? 'Your RSVP is in' : p.fn === 'submit_lead' ? 'Your message was sent to the organizer' : 'Your stall request was sent to the organizer')
   }, [session, available, slug]) // eslint-disable-line react-hooks/exhaustive-deps
   // Bring the form into view when a vendor starts an action (it lives below the event details).
   useEffect(() => {
@@ -82,7 +83,8 @@ export function EventPage() {
   if (!data) return <NotFound what="event" />
   const { ev, org, cats, isSaved } = data
   const cat = catOf((ev as { category?: string }).category)
-  const canLead = ev.operating_mode !== 'website_booking'
+  const isMeetup = cat.key === 'meetup'
+  const canLead = ev.operating_mode !== 'website_booking' && !isMeetup
   const canBook = ev.operating_mode !== 'lead_generation' && ev.status === 'published'
   const stalls = stallsQ.data ?? []
   const free = stalls.filter(x => x.availability === 'available')
@@ -117,8 +119,9 @@ export function EventPage() {
         <section className={`glass-strong ev-head ${stallFirst ? 'ev-head-compact' : ''}`} data-tour="event-head">
           <div className="ev-thumb"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: (ev as { cover_image_path?: string | null }).cover_image_path }} /></div>
           <div className="ev-head-text">
-            {(!stallFirst || ['registration_closed', 'ongoing'].includes(ev.status)) && <div className="row">
-              {!stallFirst && <><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="info">{JOIN_HOW[ev.operating_mode]}</Badge></>}
+            {(!stallFirst || ev.is_original || ['registration_closed', 'ongoing'].includes(ev.status)) && <div className="row">
+              {ev.is_original && <Link to="/family/originals" className="badge original-inline">StallSpot Original</Link>}
+              {!stallFirst && <><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="info">{isMeetup ? 'Free · RSVP' : JOIN_HOW[ev.operating_mode]}</Badge></>}
               {ev.status === 'registration_closed' && <Badge tone="warn">Vendor registration closed</Badge>}{ev.status === 'ongoing' && <Badge tone="good">Happening now</Badge>}</div>}
             <h1>{ev.title}</h1>
             <div className="facts">
@@ -127,6 +130,7 @@ export function EventPage() {
               {!stallFirst && <div className="fact"><Icon name="store" /><span>Hosted by {org?.display_name ?? 'Organizer'}{hostLabel(org?.host_type) ? <span className="muted"> · {hostLabel(org?.host_type)}</span> : null}</span></div>}
             </div>
             {stallFirst && stalls.length > 0 && <p className="small ev-avail"><strong>{free.length} of {stalls.length} stalls free</strong>{from != null ? ` · from ${money(from)}` : ''} · {JOIN_HOW[ev.operating_mode]}</p>}
+            {isMeetup && <div className="choose-cta"><RsvpPanel ev={ev} compact /></div>}
             {!canBook && canLead && leadAction && <div className="choose-cta"><button type="button" className="btn btn-primary" onClick={() => setAction(leadAction)}>{leadAction === 'callback' ? 'Request a callback' : 'Ask the organizer'}</button><span className="small">The organizer arranges stalls with you directly.</span></div>}
           </div>
         </section>
@@ -170,18 +174,19 @@ export function EventPage() {
           </div>
           <aside className="side">
             <div className="glass-strong cta-panel" data-tour="vendor-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <span className="eyebrow">For vendors</span>
-              <h3>{canBook ? 'Want a stall here?' : 'Interested in selling here?'}</h3>
+              <span className="eyebrow">{isMeetup ? 'StallSpot Gather' : 'For vendors'}</span>
+              <h3>{isMeetup ? 'Join this meetup' : canBook ? 'Want a stall here?' : 'Interested in selling here?'}</h3>
+              {isMeetup && <RsvpPanel ev={ev} />}
               {canBook && <Button variant="dark" onClick={() => setAction('book')}>Request a stall</Button>}
               {canLead && ev.allow_enquiry && <Button onClick={() => setAction('enquiry')}>Ask the organizer</Button>}
               {canLead && ev.allow_callback && <Button onClick={() => setAction('callback')}>Request a callback</Button>}
-              {!canBook && !canLead && <p className="small muted">This event isn’t taking requests right now.</p>}
+              {!canBook && !canLead && !isMeetup && <p className="small muted">This event isn’t taking requests right now.</p>}
               {!session && (canBook || canLead) && <p className="small muted">No account needed to look around. You’ll add your details in one short step when you send a request. <Link to={`/signin?next=${encodeURIComponent(`/e/${ev.slug}`)}`}>Already a vendor? Sign in</Link></p>}
               <div className="stack" style={{ gap: 6 }}>
                 <p className="field-label">How it works</p>
-                <ol className="small" style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 4 }}>{(MODE_STEPS[ev.operating_mode] ?? []).map(s => <li key={s}>{s}</li>)}</ol>
+                <ol className="small" style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 4 }}>{(MODE_STEPS[isMeetup ? 'meetup' : ev.operating_mode] ?? []).map(s => <li key={s}>{s}</li>)}</ol>
               </div>
-              <Note tone="info">{ev.operating_mode === 'lead_generation' ? 'An enquiry is a conversation, not a booking. The organizer arranges stalls directly with you.' : 'A stall request doesn’t reserve a stall. Uploading payment proof doesn’t confirm it either: your booking is confirmed only after the organizer verifies payment.'}</Note>
+              <Note tone="info">{isMeetup ? 'Free to attend. If it’s full, you join the waitlist and we tell you as soon as a spot opens.' : ev.operating_mode === 'lead_generation' ? 'An enquiry is a conversation, not a booking. The organizer arranges stalls directly with you.' : 'A stall request doesn’t reserve a stall. Uploading payment proof doesn’t confirm it either: your booking is confirmed only after the organizer verifies payment.'}</Note>
             </div>
           </aside>
         </div>
@@ -197,6 +202,35 @@ export function EventPage() {
         </div>}
       </div>
     </>
+  )
+}
+
+/** StallSpot Gather: RSVP to a free meetup. Full → waitlist; cancelling frees the spot for the next person. */
+type MeetupStatus = { going: number; capacity: number | null; mine: { id: string; waitlisted: boolean; status: string } | null }
+function RsvpPanel({ ev, compact = false }: { ev: { id: string; slug: string; city: string | null; status: string; starts_at: string | null }; compact?: boolean }) {
+  const { session } = useSession()
+  const q = useAsync(async () => (await rpc('meetup_status', { p_event: ev.id })) as unknown as MeetupStatus | null, [ev.id, session?.user.id])
+  const a = useAction()
+  const [join, setJoin] = useState(false)
+  const st = q.data
+  const started = !!ev.starts_at && new Date(ev.starts_at).getTime() < Date.now()
+  const open = ev.status === 'published' && !started
+  const left = st?.capacity != null ? Math.max(st.capacity - st.going, 0) : null
+  const rsvp = () => a.run('rsvp', () => rpc('rsvp_meetup', { p_event: ev.id }), 'Your RSVP is in').then(() => q.reload())
+  const cancel = () => a.run('cancel', () => rpc('cancel_rsvp', { p_event: ev.id }), 'RSVP cancelled').then(() => q.reload())
+  const count = st ? <span className="small">{st.going} going{left != null ? ` · ${left ? `${left} spot${left === 1 ? '' : 's'} left` : 'full: waitlist open'}` : ''}</span> : null
+  return (
+    <div className="stack rsvp" style={{ gap: 8 }} data-tour="rsvp">
+      {count}
+      {st?.mine ? <>
+        <Note tone={st.mine.waitlisted ? 'warn' : 'good'}>{st.mine.status === 'converted' ? 'You attended this meetup.' : st.mine.waitlisted ? 'You’re on the waitlist. We’ll tell you if a spot opens.' : 'You’re going. We’ll remind you the day before.'}</Note>
+        {open && st.mine.status !== 'converted' && <Button variant="ghost" busy={a.busy === 'cancel'} onClick={cancel} style={{ alignSelf: 'flex-start' }}>Cancel my RSVP</Button>}
+      </> : open ? <>
+        {!join && <Button variant={compact ? 'primary' : 'dark'} busy={a.busy === 'rsvp'} onClick={() => (session ? void rsvp() : setJoin(true))} style={{ alignSelf: 'flex-start' }}>{left === 0 ? 'Join the waitlist' : 'RSVP, it’s free'}</Button>}
+        {join && !session && <QuickJoin city={ev.city} next={`/e/${ev.slug}`} verb="RSVP" onReady={() => void rsvp()} onPending={() => savePending({ slug: ev.slug, fn: 'rsvp_meetup', args: { p_event: ev.id } })} />}
+      </> : <p className="small muted">{started ? 'This meetup has started.' : 'RSVPs are closed.'}</p>}
+      <ErrorNote error={a.error ?? q.error} />
+    </div>
   )
 }
 

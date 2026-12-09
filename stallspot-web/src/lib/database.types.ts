@@ -539,6 +539,48 @@ export type Database = {
           },
         ]
       }
+      community_groups: {
+        Row: {
+          audience: string
+          city: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          link: string
+          moderator: string
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          audience?: string
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          link: string
+          moderator: string
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          link?: string
+          moderator?: string
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       coupons: {
         Row: {
           amount_off: number | null
@@ -829,6 +871,7 @@ export type Database = {
           allow_enquiry: boolean
           booking_requires_approval: boolean
           cancellation_policy: string | null
+          capacity: number | null
           category: string
           city: string | null
           compliance_declared_at: string | null
@@ -842,6 +885,7 @@ export type Database = {
           geo_city_id: number | null
           geo_state_id: number | null
           id: string
+          is_original: boolean
           operating_mode: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
           pricing_display: string | null
@@ -868,6 +912,7 @@ export type Database = {
           allow_enquiry?: boolean
           booking_requires_approval?: boolean
           cancellation_policy?: string | null
+          capacity?: number | null
           category?: string
           city?: string | null
           compliance_declared_at?: string | null
@@ -881,6 +926,7 @@ export type Database = {
           geo_city_id?: number | null
           geo_state_id?: number | null
           id?: string
+          is_original?: boolean
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
           pricing_display?: string | null
@@ -906,6 +952,7 @@ export type Database = {
           allow_enquiry?: boolean
           booking_requires_approval?: boolean
           cancellation_policy?: string | null
+          capacity?: number | null
           category?: string
           city?: string | null
           compliance_declared_at?: string | null
@@ -919,6 +966,7 @@ export type Database = {
           geo_city_id?: number | null
           geo_state_id?: number | null
           id?: string
+          is_original?: boolean
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id?: string
           pricing_display?: string | null
@@ -1972,6 +2020,7 @@ export type Database = {
           updated_at: string
           vendor_reply: string | null
           vendor_user_id: string
+          waitlisted: boolean
         }
         ComputedFields: never
         Insert: {
@@ -1988,6 +2037,7 @@ export type Database = {
           updated_at?: string
           vendor_reply?: string | null
           vendor_user_id: string
+          waitlisted?: boolean
         }
         Update: {
           callback_window?: string | null
@@ -2003,6 +2053,7 @@ export type Database = {
           updated_at?: string
           vendor_reply?: string | null
           vendor_user_id?: string
+          waitlisted?: boolean
         }
         Relationships: [
           {
@@ -2119,6 +2170,8 @@ export type Database = {
         Args: { p_approve: boolean; p_note?: string; p_order: string }
         Returns: undefined
       }
+      admin_save_community_group: { Args: { p: Json }; Returns: string }
+      admin_set_original: { Args: { p_event: string; p_on: boolean }; Returns: undefined }
       admin_set_organizer_status: {
         Args: {
           p_organizer: string
@@ -2214,6 +2267,7 @@ export type Database = {
         Args: { p_allocation: string; p_reason: string }
         Returns: undefined
       }
+      cancel_rsvp: { Args: { p_event: string }; Returns: undefined }
       cancel_booking: {
         Args: { p_booking: string; p_reason: string }
         Returns: undefined
@@ -2243,6 +2297,7 @@ export type Database = {
           p_from?: string
           p_limit?: number
           p_offset?: number
+          p_original?: boolean
           p_q?: string
           p_saved_only?: boolean
           p_sort?: string
@@ -2253,7 +2308,9 @@ export type Database = {
           city: string
           cover_image_path: string
           ends_at: string
+          capacity: number
           id: string
+          is_original: boolean
           is_saved: boolean
           min_price: number
           operating_mode: Database["public"]["Enums"]["event_mode"]
@@ -2352,6 +2409,7 @@ export type Database = {
           price_amount: number
         }[]
       }
+      meetup_status: { Args: { p_event: string }; Returns: Json }
       publish_event: { Args: { p_event: string }; Returns: undefined }
       quote_plan: { Args: { p_coupon?: string; p_plan: string }; Returns: Json }
       respond_to_allocation: {
@@ -2382,6 +2440,9 @@ export type Database = {
         }
         Returns: undefined
       }
+      rsvp_meetup: { Args: { p_event: string; p_note?: string }; Returns: string }
+      send_meetup_reminders: { Args: Record<PropertyKey, never>; Returns: number }
+      set_event_capacity: { Args: { p_capacity: number; p_event: string }; Returns: undefined }
       set_event_cancellation_policy: {
         Args: { p_event: string; p_policy: string }
         Returns: undefined
@@ -2502,7 +2563,7 @@ export type Database = {
         | "converted"
         | "not_proceeding"
         | "closed"
-      lead_type: "enquiry" | "callback"
+      lead_type: "enquiry" | "callback" | "rsvp"
       membership_role: "vendor" | "organizer" | "admin"
       membership_status:
         | "pending"
@@ -2707,7 +2768,7 @@ export const Constants = {
         "not_proceeding",
         "closed",
       ],
-      lead_type: ["enquiry", "callback"],
+      lead_type: ["enquiry", "callback", "rsvp"],
       membership_role: ["vendor", "organizer", "admin"],
       membership_status: [
         "pending",

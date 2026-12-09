@@ -6,7 +6,7 @@ import { useSession } from '../lib/session'
 import { AccountData } from './Legal'
 import { CATEGORIES, Icon } from '../components/Brand'
 import { NewPasswordForm } from '../components/Password'
-import { ALLOCATION, ASSIST, ASSIST_CATS, BOOKING, LEAD, PAYMENT, REQUEST, ago, assistCat, label, money, when } from '../lib/labels'
+import { ALLOCATION, ASSIST, ASSIST_CATS, BOOKING, LEAD, PAYMENT, REQUEST, ago, rsvpLabel, assistCat, label, money, when } from '../lib/labels'
 import { Badge, Button, Card, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
 
 async function loadActivity(uid: string) {
@@ -165,13 +165,13 @@ export function VendorActivity({ section = 'overview' }: { section?: VendorSecti
     <div className="page">{head}<ErrorNote error={a.error} />
       {openReqs.length === 0 && data.L.length === 0 && <Empty title="No requests yet.">Open an event to request a stall or ask the organizer a question.</Empty>}
       {openReqs.map(reqCard)}
-      {data.L.length > 0 && <Card><h2>Enquiries &amp; callbacks</h2>{data.L.map(l => (
+      {data.L.length > 0 && <Card><h2>Enquiries, callbacks &amp; meetups</h2>{data.L.map(l => (
         <div className="list-item" key={l.id}>
           <div className="stack" style={{ gap: 4, flex: 1 }}><strong>{evName(l.event_id)}</strong>
-            <span className="small muted">{l.lead_type === 'callback' ? `Callback · ${l.callback_window ?? 'any time'}` : 'Enquiry'} · {ago(l.created_at)} · not a booking</span>
+            <span className="small muted">{l.lead_type === 'rsvp' ? 'Meetup RSVP' : l.lead_type === 'callback' ? `Callback · ${l.callback_window ?? 'any time'}` : 'Enquiry'} · {ago(l.created_at)}{l.lead_type === 'rsvp' ? '' : ' · not a booking'}</span>
             {l.message && <span className="small">“{l.message}”</span>}
             {l.vendor_reply && <Note tone="good"><strong>Organizer:</strong> {l.vendor_reply}</Note>}</div>
-          <StatusBadge value={label(LEAD, l.status)} />
+          <StatusBadge value={l.lead_type === 'rsvp' ? rsvpLabel(l) : label(LEAD, l.status)} />
         </div>))}</Card>}
     </div>
   )

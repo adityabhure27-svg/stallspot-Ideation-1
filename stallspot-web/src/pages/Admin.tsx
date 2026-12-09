@@ -205,3 +205,54 @@ function PlatformPayment({ value, onDone }: { value?: PayTo; onDone: () => void 
     </form></Card>
   )
 }
+
+/* ---------------- StallSpot family: Originals and Community groups ---------------- */
+export function AdminFamily() {
+  const [q, setQ] = useState('')
+  const evs = useAsync(async () => must(await supabase.from('events').select('id,title,slug,city,status,is_original,starts_at,ends_at,timezone')
+    .in('status', ['draft', 'published', 'registration_closed', 'ongoing']).ilike('title', `%${q.replace(/[%_]/g, '')}%`).order('starts_at', { ascending: true }).limit(20)), [q])
+  const groups = useAsync(async () => must(await supabase.from('community_groups').select('*').order('is_active', { ascending: false }).order('city').order('sort_order')), [])
+  const a = useAction()
+  const empty = { name: '', city: '', audience: 'everyone', link: '', moderator: '' }
+  const [g, setG] = useState(empty)
+  const add = (e: FormEvent) => { e.preventDefault(); a.run('add', () => rpc('admin_save_community_group', { p: g }), 'Group added').then(ok => { if (ok) { setG(empty); groups.reload() } }) }
+  return (
+    <div className="page">
+      <h1>StallSpot family</h1>
+      <Card>
+        <h2>Originals</h2>
+        <p className="small muted">Events StallSpot runs. Marking one shows the <em>StallSpot Original</em> badge and puts it in the Originals filter. Only admins can do this.</p>
+        <Field label="Find an event"><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Event name" /></Field>
+        <ErrorNote error={evs.error} onRetry={evs.reload} />
+        {evs.data?.length === 0 && <Empty title="No matching events." />}
+        {evs.data?.map(ev => (
+          <div key={ev.id} className="list-item">
+            <div className="stack" style={{ gap: 2 }}><Link to={`/e/${ev.slug}`}><strong>{ev.title}</strong></Link><span className="small muted">{when(ev.starts_at, ev.ends_at, ev.timezone)}{ev.city ? ` · ${ev.city}` : ''} · {label(EVENT, ev.status)[0]}</span></div>
+            <Button variant={ev.is_original ? 'ghost' : 'dark'} busy={a.busy === ev.id} onClick={() => a.run(ev.id, () => rpc('admin_set_original', { p_event: ev.id, p_on: !ev.is_original }), ev.is_original ? 'No longer an Original' : 'Marked as a StallSpot Original').then(evs.reload)}>
+              {ev.is_original ? 'Remove Original' : 'Mark as Original'}</Button>
+          </div>))}
+      </Card>
+      <Card>
+        <h2>Community groups</h2>
+        <p className="small muted">WhatsApp groups and channels listed on StallSpot Community. Members see links only after signing in. Every group needs a named moderator.</p>
+        <form className="stack" onSubmit={add}>
+          <div className="grid">
+            <Field label="Group name"><input required minLength={3} maxLength={80} value={g.name} onChange={e => setG({ ...g, name: e.target.value })} placeholder="Pune vendors" /></Field>
+            <Field label="City" hint="Leave empty for all of India."><input maxLength={60} value={g.city} onChange={e => setG({ ...g, city: e.target.value })} /></Field>
+            <Field label="Who it's for"><select value={g.audience} onChange={e => setG({ ...g, audience: e.target.value })}><option value="everyone">Everyone</option><option value="vendors">Vendors</option><option value="organizers">Organizers</option></select></Field>
+            <Field label="WhatsApp link" hint="chat.whatsapp.com/… or whatsapp.com/channel/…"><input required type="url" maxLength={200} value={g.link} onChange={e => setG({ ...g, link: e.target.value })} /></Field>
+            <Field label="Moderator"><input required minLength={2} maxLength={80} value={g.moderator} onChange={e => setG({ ...g, moderator: e.target.value })} /></Field>
+          </div>
+          <Button variant="primary" busy={a.busy === 'add'} style={{ alignSelf: 'flex-start' }}>Add group</Button>
+        </form>
+        <ErrorNote error={a.error ?? groups.error} />
+        {groups.data?.map(x => (
+          <div key={x.id} className="list-item">
+            <div className="stack" style={{ gap: 2 }}><strong>{x.name}</strong><span className="small muted">{x.city ?? 'All of India'} · {x.audience} · {x.moderator}</span></div>
+            <div className="row">{!x.is_active && <Badge>Retired</Badge>}
+              <Button busy={a.busy === x.id} onClick={() => a.run(x.id, () => rpc('admin_save_community_group', { p: { id: x.id, is_active: !x.is_active } }), x.is_active ? 'Group retired' : 'Group restored').then(groups.reload)}>{x.is_active ? 'Retire' : 'Restore'}</Button></div>
+          </div>))}
+      </Card>
+    </div>
+  )
+}

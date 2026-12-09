@@ -3,7 +3,7 @@
 Database, security rules and server-side workflows for the StallSpot MVP, built from the *StallSpot Complete Autonomous Build Package* (2026-12-01).
 
 **Live dev project:** `StallSpot Dev` · ref `fyqdyvkrxywhzerdcunx` · Mumbai (ap-south-1) · API URL `https://fyqdyvkrxywhzerdcunx.supabase.co`
-**Status (9 Dec 2026):** 17 migrations applied to StallSpot Dev; 225 checks pass.
+**Status (10 Dec 2026):** 17 migrations applied to StallSpot Dev; 3 more written and tested locally on branch `family-phase1` (StallSpot family phase 1, audit hardening), waiting for the owner's go-ahead to apply. 266 database checks + 85 flow/security checks pass.
 **Not touched:** the live `StallSpot` project (`xsqpxdpcwfpjjxjlmdzi`). It gets built from these migrations at launch; see `docs/go-live-data.md`. Open owner actions live in the Daily EOD Log (*Needed from you*).
 
 ## What's inside
@@ -79,5 +79,5 @@ Environment variable names only: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABA
 Needs PostgreSQL 16 on port 54322 (socket `/tmp`). `tests/_supabase_shim.sql` mimics Supabase's `auth`/`storage` schemas and roles for testing only.
 
 ```bash
-./tests/run_all.sh   # fresh DB → migrations → 83 flow/security checks → 10-way concurrency race
+./tests/run_all.sh   # fresh DB → migrations → 85 flow/security checks, 266 feature checks → 10-way concurrency race
 ```

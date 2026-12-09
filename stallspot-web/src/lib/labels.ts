@@ -7,6 +7,10 @@ export const LEAD: Map = {
   new: ['New', 'warn'], contacted: ['Contacted', 'info'], follow_up_required: ['Follow-up required', 'warn'],
   converted: ['Converted', 'good'], not_proceeding: ['Not proceeding', 'bad'], closed: ['Closed', 'neutral'],
 }
+/** A meetup RSVP reuses the lead record: open = going (or waitlisted), converted = attended. */
+export const rsvpLabel = (l: { status: string; waitlisted: boolean }): [string, Tone] =>
+  l.status === 'converted' ? ['Attended', 'good'] : l.status === 'closed' ? ['Cancelled', 'neutral'] : l.status === 'not_proceeding' ? ['Removed', 'bad']
+    : l.waitlisted ? ['Waitlist', 'warn'] : ['Going', 'info']
 export const REQUEST: Map = {
   requested: ['Requested', 'warn'], under_review: ['Under review', 'warn'], more_info_required: ['More info needed', 'info'],
   approved: ['Stall proposed', 'brand'], rejected: ['Not selected', 'bad'], withdrawn: ['Withdrawn', 'neutral'], expired: ['Expired', 'neutral'],

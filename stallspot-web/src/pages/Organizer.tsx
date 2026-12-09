@@ -10,7 +10,7 @@ import { AccountData } from './Legal'
 import { CATEGORIES } from '../components/Brand'
 import { Cover } from './Discover'
 import { NewPasswordForm } from '../components/Password'
-import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, ORG, PAYMENT, REQUEST, HOST_TYPES, ago, assistCat, label, money, when } from '../lib/labels'
+import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, ORG, PAYMENT, REQUEST, HOST_TYPES, ago, rsvpLabel, assistCat, label, money, when } from '../lib/labels'
 import { StallPicker, loadStalls } from '../components/StallPicker'
 import { nextRowPrefix, rowCodes } from '../lib/stalls'
 import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
@@ -99,7 +99,7 @@ export function OrgEvents() {
   const create = (e: FormEvent) => {
     e.preventDefault()
     a.run('c', async () => {
-      const id = await rpc('create_event', { p: { title, slug: `${slugify(title)}-${Math.random().toString(36).slice(2, 6)}`, operating_mode: mode, city: city || null, category } })
+      const id = await rpc('create_event', { p: { title, slug: `${slugify(title)}-${Math.random().toString(36).slice(2, 6)}`, operating_mode: category === 'meetup' ? 'lead_generation' : mode, city: city || null, category } })
       nav(`/organizer/events/${id}`)
     }, 'Draft created')
   }
@@ -111,7 +111,7 @@ export function OrgEvents() {
         <div className="grid"><Field label="Event name"><input required minLength={3} maxLength={140} value={title} onChange={e => setTitle(e.target.value)} /></Field>
           <Field label="City"><input maxLength={60} value={city} onChange={e => setCity(e.target.value)} /></Field>
           <Field label="Category" hint="Helps visitors find it on Explore."><select value={category} onChange={e => setCategory(e.target.value)}>{CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}</select></Field></div>
-        <ModeChooser value={mode} onChange={setMode} />
+        {category === 'meetup' ? <MeetupNote /> : <ModeChooser value={mode} onChange={setMode} />}
         <ErrorNote error={a.error} />
         <Button variant="primary" busy={a.busy === 'c'} style={{ alignSelf: 'flex-start' }}>Create draft</Button>
       </form></Card>
@@ -183,7 +183,7 @@ function StatusPanel({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
   return (
     <Card strong tour="org-publish">
       <div className="row between"><h2>Status</h2>{ev.status === 'published' && <Link to={`/e/${ev.slug}`} className="small">View public page →</Link>}</div>
-      {ev.status === 'draft' && <><p className="small">Publishing checks: approved organizer, active plan, venue and dates{booking ? ', at least one stall, payment instructions and your cancellation & refund terms' : ''}.</p>
+      {ev.status === 'draft' && <><p className="small">Publishing checks: approved organizer, {(ev as { category?: string }).category === 'meetup' ? '' : 'active plan, '}venue and dates{booking ? ', at least one stall, payment instructions and your cancellation & refund terms' : ''}.</p>
         {booking && !ev.cancellation_policy && <Note tone="warn">Add your cancellation & refund terms below before publishing. Vendors see them before they request a stall.</Note>}
         <label className="consent small" data-tour="org-declare">
           <input type="checkbox" checked={declared} onChange={e => setDeclared(e.target.checked)} />
@@ -229,24 +229,33 @@ function CoverForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void })
   )
 }
 
+/* StallSpot Gather: a meetup has no stalls or payments; people RSVP for free. */
+function MeetupNote() {
+  return <Note tone="info"><strong>Meetup (free RSVP).</strong> No stalls, layout or payments. People RSVP in one tap and get a reminder the day before; RSVPs arrive in <em>Leads</em>, where you or your staff mark who attended. Meetups don’t use a plan credit. <Link to="/help#gather">How meetups work</Link></Note>
+}
+
 function DetailsForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void }) {
   const [f, setF] = useState({
     title: ev.title, description: ev.description ?? '', venue_name: ev.venue_name ?? '', venue_address: ev.venue_address ?? '', city: ev.city ?? '',
     starts_at: toLocal(ev.starts_at), ends_at: toLocal(ev.ends_at), registration_opens_at: toLocal(ev.registration_opens_at), registration_closes_at: toLocal(ev.registration_closes_at),
     operating_mode: ev.operating_mode, allow_enquiry: ev.allow_enquiry, allow_callback: ev.allow_callback, proposal_hold_hours: ev.proposal_hold_hours?.toString() ?? '',
     rules: ev.rules ?? '', pricing_display: ev.pricing_display ?? '', visibility: ev.visibility,
-    category: (ev as { category?: string }).category ?? 'other',
+    category: (ev as { category?: string }).category ?? 'other', capacity: ev.capacity?.toString() ?? '',
   })
+  const meetup = f.category === 'meetup'
   const a = useAction()
   const s = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const save = (e: FormEvent) => {
     e.preventDefault()
-    a.run('save', () => rpc('update_event', { p_event: ev.id, p: {
+    a.run('save', async () => { await rpc('update_event', { p_event: ev.id, p: {
       title: f.title, description: f.description || null, venue_name: f.venue_name || null, venue_address: f.venue_address || null, city: f.city || null,
       starts_at: fromLocal(f.starts_at), ends_at: fromLocal(f.ends_at), registration_opens_at: fromLocal(f.registration_opens_at), registration_closes_at: fromLocal(f.registration_closes_at),
       operating_mode: f.operating_mode, allow_enquiry: f.allow_enquiry, allow_callback: f.allow_callback, proposal_hold_hours: f.proposal_hold_hours ? Number(f.proposal_hold_hours) : null,
       rules: f.rules || null, pricing_display: f.pricing_display || null, visibility: f.visibility, category: f.category,
-    } }), 'Event saved').then(onDone)
+      ...(meetup ? { operating_mode: 'lead_generation' as const } : {}),
+    } })
+    if (meetup) await rpc('set_event_capacity', { p_event: ev.id, p_capacity: f.capacity ? Number(f.capacity) : null as unknown as number })
+    }, 'Event saved').then(onDone)
   }
   return (
     <Card tour="org-details"><form className="stack" onSubmit={save}>
@@ -260,16 +269,18 @@ function DetailsForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
         <Field label="Category"><select value={f.category} onChange={s('category')}>{CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}</select></Field>
         <Field label="Starts"><input type="datetime-local" value={f.starts_at} onChange={s('starts_at')} /></Field>
         <Field label="Ends"><input type="datetime-local" value={f.ends_at} onChange={s('ends_at')} /></Field>
+        {meetup ? <Field label="Capacity (optional)" hint="Leave empty for no limit. When it’s full, new RSVPs join a waitlist.">
+          <input type="number" min={1} max={5000} value={f.capacity} onChange={s('capacity')} /></Field> : <>
         <Field label="Vendor registration opens"><input type="datetime-local" value={f.registration_opens_at} onChange={s('registration_opens_at')} /></Field>
         <Field label="Vendor registration closes"><input type="datetime-local" value={f.registration_closes_at} onChange={s('registration_closes_at')} /></Field>
-        <Field label="Price shown on listing" hint="e.g. Stalls from ₹4,500"><input maxLength={200} value={f.pricing_display} onChange={s('pricing_display')} /></Field>
+        <Field label="Price shown on listing" hint="e.g. Stalls from ₹4,500"><input maxLength={200} value={f.pricing_display} onChange={s('pricing_display')} /></Field></>}
       </div>
-      <ModeChooser value={f.operating_mode} onChange={v => setF({ ...f, operating_mode: v })} />
-      {ev.status === 'published' && f.operating_mode !== ev.operating_mode && <Note tone="warn">This event is live. Vendors who already enquired or requested a stall keep what they have, but new vendors will only see the new way to join.</Note>}
-      {f.operating_mode !== 'website_booking' && <div className="row">
+      {meetup ? <MeetupNote /> : <ModeChooser value={f.operating_mode} onChange={v => setF({ ...f, operating_mode: v })} />}
+      {!meetup && ev.status === 'published' && f.operating_mode !== ev.operating_mode && <Note tone="warn">This event is live. Vendors who already enquired or requested a stall keep what they have, but new vendors will only see the new way to join.</Note>}
+      {!meetup && f.operating_mode !== 'website_booking' && <div className="row">
         <label className="row small"><input type="checkbox" checked={f.allow_enquiry} onChange={e => setF({ ...f, allow_enquiry: e.target.checked })} /> Allow enquiries</label>
         <label className="row small"><input type="checkbox" checked={f.allow_callback} onChange={e => setF({ ...f, allow_callback: e.target.checked })} /> Allow callback requests</label></div>}
-      {f.operating_mode !== 'lead_generation' && <div className="grid">
+      {!meetup && f.operating_mode !== 'lead_generation' && <div className="grid">
         <Field label="Proposal response deadline (hours, optional)" hint="Leave empty for no hold. If set, unanswered proposals are released automatically.">
           <input type="number" min={1} max={720} value={f.proposal_hold_hours} onChange={s('proposal_hold_hours')} /></Field></div>}
       <Field label="Rules"><textarea maxLength={5000} value={f.rules} onChange={s('rules')} /></Field>
@@ -465,7 +476,7 @@ export function OrgLeads() {
   return (
     <div className="page">
       <h1>Leads</h1>
-      <p className="muted small">Enquiries and callback requests. Follow up anywhere (phone, WhatsApp), then record the outcome here. Converting a lead doesn’t create a booking.</p>
+      <p className="muted small">Enquiries, callback requests and meetup RSVPs. Follow up anywhere (phone, WhatsApp), then record the outcome here. Converting a lead doesn’t create a booking.</p>
       <Pills label="Show" value={filter} onChange={setFilter} options={[['open', 'Open'], ['all', 'All']]} />
       {list.length === 0 && <Empty title="No leads here." />}
       {list.map(l => <LeadCard key={l.id} l={l} ev={data.evs.find(e => e.id === l.event_id)?.title ?? ''} p={data.people[l.vendor_user_id]} notes={data.notes.filter(n => n.lead_id === l.id)} onDone={reload} />)}
@@ -476,11 +487,12 @@ function LeadCard({ l, ev, p, notes, onDone }: { l: Tables<'vendor_leads'>; ev: 
   const [reply, setReply] = useState(l.vendor_reply ?? '')
   const [note, setNote] = useState('')
   const a = useAction()
+  const rsvp = l.lead_type === 'rsvp'
   const go = (status?: Tables<'vendor_leads'>['status']) => a.run(status ?? 'r', () => rpc('update_lead', { p_lead: l.id, p_status: status, p_vendor_reply: reply !== (l.vendor_reply ?? '') ? reply : undefined, p_internal_note: note || undefined }), 'Lead updated').then(ok => { if (ok) { setNote(''); onDone() } })
   return (
     <Card strong>
-      <div className="row between"><div><p className="field-label">{l.lead_type === 'callback' ? 'Callback request' : 'Enquiry'} · {ev}</p><h2>{who(p)}</h2>
-        <p className="small muted">{p?.phone ? `Phone ${p.phone} · ` : ''}{l.lead_type === 'callback' ? `best time ${l.callback_window ?? 'any'} · ` : ''}{ago(l.created_at)}</p></div><StatusBadge value={label(LEAD, l.status)} /></div>
+      <div className="row between"><div><p className="field-label">{rsvp ? 'Meetup RSVP' : l.lead_type === 'callback' ? 'Callback request' : 'Enquiry'} · {ev}</p><h2>{who(p)}</h2>
+        <p className="small muted">{p?.phone ? `Phone ${p.phone} · ` : ''}{l.lead_type === 'callback' ? `best time ${l.callback_window ?? 'any'} · ` : ''}{ago(l.created_at)}</p></div><StatusBadge value={rsvp ? rsvpLabel(l) : label(LEAD, l.status)} /></div>
       {l.message && <p>“{l.message}”</p>}
       {p?.phone && <p className="small">Call or WhatsApp: <strong>{p.phone}</strong></p>}
       <Field label="Reply the vendor sees"><textarea maxLength={2000} value={reply} onChange={e => setReply(e.target.value)} /></Field>
@@ -489,8 +501,9 @@ function LeadCard({ l, ev, p, notes, onDone }: { l: Tables<'vendor_leads'>; ev: 
         <input aria-label="Add a private note" maxLength={2000} value={note} onChange={e => setNote(e.target.value)} placeholder="Add a private note" /></div>
       <div className="row">
         <Button busy={a.busy === 'r'} onClick={() => go()}>Save</Button>
-        {([['contacted', 'Mark contacted'], ['follow_up_required', 'Needs follow-up'], ['converted', 'Converted'], ['not_proceeding', 'Not proceeding'], ['closed', 'Close']] as const)
-          .filter(([s]) => s !== l.status).map(([s, t]) => <Button key={s} busy={a.busy === s} onClick={() => go(s)}>{t}</Button>)}
+        {(rsvp ? ([['converted', 'Mark attended'], ['not_proceeding', 'Remove from list']] as const)
+          : ([['contacted', 'Mark contacted'], ['follow_up_required', 'Needs follow-up'], ['converted', 'Converted'], ['not_proceeding', 'Not proceeding'], ['closed', 'Close']] as const))
+          .filter(([s]) => s !== l.status && !(rsvp && ['converted', 'not_proceeding', 'closed'].includes(l.status))).map(([s, t]) => <Button key={s} busy={a.busy === s} onClick={() => go(s)}>{t}</Button>)}
       </div>
       <ErrorNote error={a.error} />
     </Card>

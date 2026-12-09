@@ -37,7 +37,7 @@ select t.login(t.get('rohan'));
 select t.put('org_rohan', public.apply_as_organizer('Utsav Events', 'Nagpur', 'Utsav Events LLP', '+919811111111', 'rohan@test.in', '27ABCDE1234F1Z5'));
 select public.become_vendor('Rohan''s Chai Cart', 'Food & beverages', 'Nagpur');
 select t.ok(public.my_workspaces() -> 'vendor' is not null and public.my_workspaces() -> 'organizer' is not null, 'dual-role user has vendor + organizer workspaces');
-select t.throws($$update public.organizer_profiles set status = 'approved' where id = t.get('org_rohan')$$, 'SS403', 'organizer cannot self-approve');
+select t.throws($$update public.organizer_profiles set status = 'approved' where id = t.get('org_rohan')$$, '42501', 'organizer cannot self-approve (status is not an editable column)');
 
 select t.login(t.get('neha'));
 select t.put('org_neha', public.apply_as_organizer('Rangmanch Fairs', 'Pune'));

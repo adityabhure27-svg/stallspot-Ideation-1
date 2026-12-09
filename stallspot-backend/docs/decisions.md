@@ -23,3 +23,7 @@
 | D19 | Account deletion scrubs personal data and keeps records others rely on | Bookings, payments and audit rows stay for the other party and for tax; blocked while upcoming bookings or live events exist. |
 | D20 | Reports and grievances get tickets with 24 h acknowledge / 15 day resolve targets | IT Rules 2021 grievance timelines. |
 | D21 | Demo data is removed by `scripts/purge_demo_data.sql`, dry run by default | Destructive; needs explicit `confirm=yes` and the owner's go-ahead. |
+| D22 | A meetup (StallSpot Gather) is an event with category `meetup` in lead mode; an RSVP is a lead of type `rsvp`; full meetups take a waitlist | Reuses events, the Leads inbox, staff and notifications instead of a parallel system. Owner, 10 Dec: meetups are free to publish (no plan credit), hosted by StallSpot or approved organizers. |
+| D23 | StallSpot Originals are ordinary events with `is_original`, set only by admins | Same booking flow for vendors; the badge can't be faked. Until the LLP has a bank account, Originals run in lead mode. |
+| D24 | Community groups are WhatsApp links managed by admins, shown only to signed-in users | Keeps links away from scrapers; every group has a named moderator. |
+| D25 | Gifting, Spotlight and Connect stay "coming soon" (no data collected) until phases 2–3 | Plan: *StallSpot Family — Workflow & Build Plan*. Selling boxes needs the LLP, GST and a gateway. |

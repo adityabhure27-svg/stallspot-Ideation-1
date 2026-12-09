@@ -17,7 +17,7 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'search', title: 'Find a market', body: 'Search by event name, city or date to see flea markets, food festivals, pop-ups and expos.' },
     { target: 'categories', title: 'Browse by type', body: 'Pick a kind of event to see only those.' },
     { target: 'soon', title: 'Happening soon', body: 'Upcoming events near you. Open one to see its details and stall layout.' },
-    { target: 'grow', title: 'More for vendors', body: 'Gift boxes, sponsored stalls, StallSpot’s own markets and meetups. Coming soon: tap a card to see how each will work.', optional: true },
+    { target: 'grow', title: 'More for vendors', body: 'Meetups and StallSpot’s own markets are open now; gift boxes and sponsored stalls are coming. Tap a card to see how each works.', optional: true },
     { target: 'join', title: 'Want to sell or host?', body: 'Create a free account. Vendors request stalls; organizers list events and manage bookings.' },
     { target: 'tour-help', title: 'Help is always here', body: 'Tap ? on any page to replay its walkthrough.' },
   ],
@@ -28,6 +28,7 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'stall-board', title: 'Tap a stall', body: 'See its size, price and what’s included, then request it or ask for a callback about it.' },
     { target: 'stall-legend', title: 'What the colours mean', body: 'Green is available. On hold means offered to another vendor. Grey is booked.' },
     { target: 'refund-terms', title: 'Refund terms', body: 'Each organizer sets their own cancellation and refund terms. Read them before you request; you pay and get refunds from the organizer directly.', optional: true },
+    { target: 'rsvp', title: 'RSVP for free', body: 'Meetups are free. Tap RSVP; if it’s full you join the waitlist and we tell you when a spot opens.', optional: true },
     { target: 'vendor-panel', title: 'Send it in one step', body: 'When you send a request, add your business name, phone, email and a password once. Nothing is booked until the organizer confirms your payment.' },
   ],
   vendor: [
@@ -57,7 +58,7 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'org-publish', title: '6. Publish and run it', body: 'Confirm you have the event’s permissions, then publish (anything missing is listed). Later, close registration or mark the event live here.' },
   ],
   family: [
-    { target: 'family-list', title: 'What’s coming next', body: 'Gifting, Connect, Spotlight, Gather, Community and Originals. None are open yet: tap one to read the plan.' },
+    { target: 'family-list', title: 'More than stall booking', body: 'Gather, Originals and Community are open now. Gifting, Spotlight and Connect are coming: tap any card to see how it works.' },
   ],
   gifting: [
     { target: 'gift-boxes', title: 'Four boxes, open spots', body: 'Each dashed spot is a product category. A vendor fills one spot with one product. This is an early example, not open yet.' },

@@ -78,7 +78,7 @@ export function QuickJoin({ city, next, verb, onReady, onPending }: {
 }
 
 const PENDING = 'ss_pending_request'
-type Pending = { slug: string; fn: 'submit_booking_request' | 'submit_lead'; args: Record<string, unknown>; at: number }
+type Pending = { slug: string; fn: 'submit_booking_request' | 'submit_lead' | 'rsvp_meetup'; args: Record<string, unknown>; at: number }
 export function savePending(p: Omit<Pending, 'at'>) { try { localStorage.setItem(PENDING, JSON.stringify({ ...p, at: Date.now() })) } catch { /* private mode */ } }
 /** A request saved before email confirmation, for this event, less than 7 days old. Removed once read. */
 export function takePending(slug: string): Pending | null {

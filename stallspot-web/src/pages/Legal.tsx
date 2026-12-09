@@ -42,6 +42,7 @@ const DOCS: Record<string, (i: LegalInfo) => ReactNode> = {
       <tr><td>Business name, phone, city, category, social links, FSSAI number (vendors)</td><td>Shown to organizers when you request a stall, enquire or ask for a callback, so they can contact you</td></tr>
       <tr><td>Organizer business details: legal name, contact email and phone, GSTIN</td><td>Account review; shown to vendors on your events, as the Consumer Protection (E-Commerce) Rules require</td></tr>
       <tr><td>Stall requests, bookings, enquiries, help requests</td><td>Running bookings between vendors and organizers</td></tr>
+      <tr><td>Meetup RSVPs: which meetups you RSVP to, waitlist place, attendance</td><td>Holding your spot, reminders, and showing the host who’s coming (your name, business and phone, as for an enquiry)</td></tr>
       <tr><td>Payment references and screenshots</td><td>So the organizer (for stalls) or StallSpot (for plans) can verify a payment. We never see card or bank logins</td></tr>
       <tr><td>Saved events, stall alerts, walkthrough progress</td><td>Features you switch on</td></tr>
       <tr><td>Reports and complaints</td><td>Handling grievances</td></tr>

@@ -333,6 +333,9 @@ html.touring body { padding-bottom: 60vh }
 .zoom-full .zoom-box { height: 100%; background: #fff }
 .zoom-full .zoom-ctl { bottom: 22px; right: 22px }
 
+/* StallSpot Original badge (cards and event page) */
+.original-tag { position: absolute; left: 10px; bottom: 10px; z-index: 1; background: #10172A; color: #FECF03; font-weight: 700 }
+.original-inline { background: #10172A; color: #FECF03; font-weight: 700 }
 /* Home: "Grow beyond your stall" row; sideways scroll on phones, a grid from tablet up */
 .grow-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 78%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; overscroll-behavior-x: contain }
 .grow-card { scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; border-radius: var(--r-lg); color: inherit; text-decoration: none }
