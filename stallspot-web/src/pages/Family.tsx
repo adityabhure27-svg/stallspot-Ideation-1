@@ -1,30 +1,10 @@
 import { Link, useParams } from 'react-router-dom'
 import { useTitle } from '../ui'
 import { NotFound } from '../components/States'
+import { PILLARS } from '../lib/family'
 
 /* The StallSpot family: what's coming after stall booking. Kept off the home page on purpose; reached from Explore
    and the vendor/organizer menus. Everything here is "coming soon": no sign-ups, payments or data collection yet. */
-type Pillar = { key: string; name: string; line: string; for: string; points: string[] }
-const PILLARS: Pillar[] = [
-  { key: 'gifting', name: 'StallSpot Gifting', line: 'Curated gift boxes filled with products from vendors you meet at our events.', for: 'Vendors with products that make good gifts',
-    points: ['Four boxes, from a starter box to a premium box for offices and festivals.', 'Each box has a few product spots. A vendor fills one spot with one product.',
-      'Every box carries a card naming the makers inside, so buyers can find you at the next market.'] },
-  { key: 'connect', name: 'StallSpot Connect', line: 'A directory where organizers, vendors, decorators, venues and other event services find each other.', for: 'Everyone who makes events happen',
-    points: ['Profiles by role: organizers, vendors, decorators, venues, photographers, sound and lights, tents and furniture.', 'Search by city and role, see past events, and send an enquiry in one step.',
-      'Includes office and cafeteria brand days: companies looking for vendors can post them here.'] },
-  { key: 'spotlight', name: 'StallSpot Spotlight', line: 'Win a sponsored stall at a special event through community challenges and voting.', for: 'Vendors and new brands',
-    points: ['We announce a challenge with a theme, like “best festive product” or “most creative stall”.', 'Brands enter with photos and a short story. The community votes, one vote per account.',
-      'Winners get a sponsored stall space at a special event, and are featured on StallSpot.'] },
-  { key: 'gather', name: 'StallSpot Gather', line: 'Meetups and workshops for the StallSpot community.', for: 'Vendors, organizers and makers',
-    points: ['Vendor meetups, organizer roundtables, and hands-on workshops (pricing, stall display, packaging).', 'Small, city-based and easy to join. RSVP from the app.',
-      'A place to meet the people you’ll share a market with.'] },
-  { key: 'community', name: 'StallSpot Community', line: 'WhatsApp groups and channels for vendors and organizers, by city and interest.', for: 'Anyone who wants to stay in the loop',
-    points: ['City groups for vendors and organizers: new events, tips and last-minute stall openings.', 'Clear rules and moderators, so groups stay useful and spam-free.',
-      'Group links will appear here once they open.'] },
-  { key: 'originals', name: 'StallSpot Originals', line: 'Signature markets and events run by StallSpot itself.', for: 'Vendors and visitors',
-    points: ['Markets we plan and run, with stalls booked through StallSpot like any other event.', 'A showcase for Spotlight winners and Gifting vendors.'] },
-]
-
 /* Gifting: four example boxes. Each spot is a product category one vendor can fill with one product. */
 const BOXES: { name: string; tag: string; spots: string[] }[] = [
   { name: 'Starter Box', tag: 'A small thank-you', spots: ['Sweet treat', 'Handmade card', 'Small keepsake'] },

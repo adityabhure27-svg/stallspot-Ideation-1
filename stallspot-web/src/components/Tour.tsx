@@ -17,6 +17,7 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'search', title: 'Find a market', body: 'Search by event name, city or date to see flea markets, food festivals, pop-ups and expos.' },
     { target: 'categories', title: 'Browse by type', body: 'Pick a kind of event to see only those.' },
     { target: 'soon', title: 'Happening soon', body: 'Upcoming events near you. Open one to see its details and stall layout.' },
+    { target: 'grow', title: 'More for vendors', body: 'Gift boxes, sponsored stalls, StallSpot’s own markets and meetups. Coming soon: tap a card to see how each will work.', optional: true },
     { target: 'join', title: 'Want to sell or host?', body: 'Create a free account. Vendors request stalls; organizers list events and manage bookings.' },
     { target: 'tour-help', title: 'Help is always here', body: 'Tap ? on any page to replay its walkthrough.' },
   ],

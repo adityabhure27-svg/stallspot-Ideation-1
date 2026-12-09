@@ -5,6 +5,7 @@ import { friendlyError, likeText, must, ok } from '../lib/api'
 import { useSession } from '../lib/session'
 import { MODE, when } from '../lib/labels'
 import { BrandLogo, CATEGORIES, catOf, CoverArt, HeroArt, Icon } from '../components/Brand'
+import { PILLARS } from '../lib/family'
 import { Button, Empty, ErrorNote, useAsync, useTitle, useToast } from '../ui'
 
 type DiscoverRow = {
@@ -196,6 +197,8 @@ export function Home() {
         </section>
 
         <Rail title="This weekend" sub="Plans for Saturday and Sunday." rows={weekend.data} loading={weekend.loading} error={weekend.error} reload={weekend.reload} more="/explore?date=weekend" empty="Nothing on this weekend yet." />
+        <GrowRow />
+
         <Rail title="Newly announced" sub="Just published by organizers." rows={fresh.data} loading={fresh.loading} error={fresh.error} reload={fresh.reload} more="/explore?sort=newest" empty="No new events right now." />
 
         {cityQ.data && cityQ.data.length > 0 && (
@@ -224,6 +227,27 @@ export function Home() {
         </section>
       </div>
     </>
+  )
+}
+
+/* Vendor-facing row of what's coming from the StallSpot family: small cards that scroll sideways on phones. */
+function GrowRow() {
+  return (
+    <section className="stack" aria-labelledby="grow-h" data-tour="grow">
+      <div className="section-head"><div><span className="eyebrow">For vendors · coming soon</span><h2 id="grow-h">Grow beyond your stall</h2>
+        <p className="small muted">More ways to sell, get seen and meet other vendors with StallSpot.</p></div>
+        <Link to="/family" className="btn btn-ghost">See all <Icon name="arrow" size={18} /></Link></div>
+      <div className="grow-row">
+        {PILLARS.filter(p => p.ask).map(p => (
+          <Link key={p.key} to={`/family/${p.key}`} className="glass grow-card">
+            <img src={`/brand/family/${p.key}.webp`} alt={p.name} loading="lazy" width={560} height={300} />
+            <b>{p.ask}</b>
+            <span className="small muted">{p.pitch}</span>
+            <span className="small grow-more">See how it works →</span>
+          </Link>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -259,7 +283,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
           <h1>{savedOnly ? 'Saved events' : 'Explore events'}</h1>
           <p className="muted">{savedOnly ? 'Events you’ve saved. Past events drop off automatically.' : 'Markets, festivals, pop-ups and experiences across India.'}</p>
         </div>
-        {!savedOnly && <Link to="/family" className="family-strip small" data-tour="family-strip"><span><strong>New from StallSpot:</strong> Gifting, Connect, Spotlight, Gather and Community</span><span aria-hidden="true">→</span></Link>}
+        {!savedOnly && <Link to="/family" className="family-strip small" data-tour="family-strip"><span><strong>New from StallSpot:</strong> Gifting, Spotlight, Originals, Gather, Connect and Community</span><span aria-hidden="true">→</span></Link>}
         {!savedOnly && <SearchBar key={`${q}|${city}|${date}`} initial={{ q, city, date }} cityList={(cityQ.data ?? []).map(c => c.city)} compact />}
         {!savedOnly && (
           <div className="pill-row" role="group" aria-label="Category">

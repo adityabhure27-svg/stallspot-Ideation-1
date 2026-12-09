@@ -25,7 +25,7 @@ org_tok = api('/auth/v1/token?grant_type=password', {'email': ORG, 'password': P
 ev_id = api('/rest/v1/events?slug=eq.koregaon-park-winter-flea&select=id', token=org_tok)[0]['id']
 
 TOURS = [  # name, who signs in, path, planned steps
-    ('home', None, '/', 5), ('event', None, '/e/koregaon-park-winter-flea', 7),
+    ('home', None, '/', 6), ('event', None, '/e/koregaon-park-winter-flea', 7),
     ('vendor', VENDOR, '/vendor', 7), ('organizer', ORG, '/organizer', 7), ('org-event', ORG, f'/organizer/events/{ev_id}', 6),
     ('plans', ORG, '/organizer/plans', 3), ('help', None, '/help', 2), ('family', None, '/family', 1), ('gifting', None, '/family/gifting', 1),
 ]
