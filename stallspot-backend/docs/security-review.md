@@ -29,3 +29,4 @@ The security advisor raises **WARN** (not ERROR) items:
 7. Policy-heavy reads call helper functions per row; fine at MVP scale. Revisit indexes and helpers once the inbox lists hold thousands of rows.
 8. **Log retention**: Supabase and Vercel platform logs are kept for days, not the 1 year DPDP asks for; the in-database `audit_logs` keeps every action.
 9. **Performance**: 45 foreign keys without an index and RLS calling `auth.uid()` per row; fixed in `20261208001700_performance_indexes_rls.sql` (applied 9 Dec).
+- 10 Dec 2026: the Buzz tables (a separate app that had been parked in StallSpot Dev) moved to their own project and were dropped from Dev (migration 2100). StallSpot Dev now holds only StallSpot objects.
