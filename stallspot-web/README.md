@@ -74,4 +74,5 @@ src/components/StallPicker.tsx  layout markers + accessible dropdown fallback
 Vercel's free Hobby plan is for non-commercial use only, so the public site moves to Cloudflare Pages (owner decision, 10 Dec 2026).
 - Project settings: root directory `stallspot-web`, build command `npm run build`, output directory `dist`, production branch `main` (previews for `develop`).
 - Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable key only), `SITE_URL=https://stallspot.in` (production).
+- Set up by the owner on 10 Dec 2026 (GitHub app limited to this repo). Vercel stays until the Cloudflare site is verified.
 - No `404.html` is built, so Cloudflare serves `index.html` for every route (single-page app). Caching and security headers live in `public/_headers`.
