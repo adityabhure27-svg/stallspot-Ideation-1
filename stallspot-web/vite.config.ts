@@ -1,11 +1,12 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-/** Absolute site address for link previews: production domain on Vercel production, branch URL on previews. */
+/** Absolute site address for link previews. SITE_URL wins (set it to https://stallspot.in for production on Cloudflare
+ *  Pages); otherwise the host's own address: Cloudflare Pages (CF_PAGES_URL) or Vercel (production domain / branch URL). */
 function siteUrl(): string {
   const e = process.env
-  const host = e.VERCEL_ENV === 'production' ? (e.VERCEL_PROJECT_PRODUCTION_URL || e.VERCEL_URL) : (e.VERCEL_BRANCH_URL || e.VERCEL_URL)
-  return (e.SITE_URL || (host ? `https://${host}` : '')).replace(/\/$/, '')
+  const vercel = e.VERCEL_ENV === 'production' ? (e.VERCEL_PROJECT_PRODUCTION_URL || e.VERCEL_URL) : (e.VERCEL_BRANCH_URL || e.VERCEL_URL)
+  return (e.SITE_URL || e.CF_PAGES_URL || (vercel ? `https://${vercel}` : '')).replace(/\/$/, '')
 }
 const injectSiteUrl = (): Plugin => ({ name: 'stallspot-site-url', transformIndexHtml: html => html.replaceAll('%SITE_URL%', siteUrl()) })
 
