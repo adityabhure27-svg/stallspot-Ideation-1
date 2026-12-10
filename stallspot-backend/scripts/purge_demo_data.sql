@@ -37,9 +37,12 @@ union all select 'demo organizers', count(*) from demo_orgs
 union all select 'demo events', count(*) from demo_events
 union all select 'bookings', count(*) from demo_bookings
 union all select 'stall requests', count(*) from demo_requests
-union all select 'help requests', count(*) from demo_assist;
+union all select 'help requests', count(*) from demo_assist
+union all select 'demo community groups', count(*) from public.community_groups where name ilike '%(demo)%';
 
 -- 1. kept rows that point at a demo account: clear the pointer
+delete from public.community_groups where name ilike '%(demo)%';
+update public.community_groups set created_by = null where created_by in (select id from demo_users);
 update public.subscription_plans set created_by = null where created_by in (select id from demo_users);
 update public.coupons set created_by = null where created_by in (select id from demo_users);
 update public.platform_settings set updated_by = null where updated_by in (select id from demo_users);

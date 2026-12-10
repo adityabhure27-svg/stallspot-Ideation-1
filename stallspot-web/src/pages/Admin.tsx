@@ -210,7 +210,7 @@ function PlatformPayment({ value, onDone }: { value?: PayTo; onDone: () => void 
 export function AdminFamily() {
   const [q, setQ] = useState('')
   const evs = useAsync(async () => must(await supabase.from('events').select('id,title,slug,city,status,is_original,starts_at,ends_at,timezone')
-    .in('status', ['draft', 'published', 'registration_closed', 'ongoing']).ilike('title', `%${q.replace(/[%_]/g, '')}%`).order('starts_at', { ascending: true }).limit(20)), [q])
+    .in('status', ['draft', 'published', 'registration_closed', 'ongoing']).ilike('title', `%${q.replace(/[%_]/g, '')}%`).order('is_original', { ascending: false }).order('starts_at', { ascending: true }).limit(8)), [q])
   const groups = useAsync(async () => must(await supabase.from('community_groups').select('*').order('is_active', { ascending: false }).order('city').order('sort_order')), [])
   const a = useAction()
   const empty = { name: '', city: '', audience: 'everyone', link: '', moderator: '' }

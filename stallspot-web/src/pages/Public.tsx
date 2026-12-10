@@ -161,7 +161,7 @@ export function EventPage() {
               </Card>
             </div>
             <div id="terms" className="ev-anchor stack">
-              {ev.rules && <Card><h2>Vendor rules</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.rules}</p></Card>}
+              {ev.rules && <Card><h2>{isMeetup ? 'Good to know' : 'Vendor rules'}</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.rules}</p></Card>}
               {ev.operating_mode !== 'lead_generation' && <Card tour="refund-terms"><h2>Cancellation & refunds</h2>
                 {ev.cancellation_policy ? <p style={{ whiteSpace: 'pre-line' }}>{ev.cancellation_policy}</p> : <p className="small">This organizer hasn’t published refund terms. Ask them before you pay.</p>}
                 <p className="caption">Set by the organizer, who refunds stall fees. See <Link to="/legal/refunds">how refunds work</Link>.</p></Card>}
@@ -216,8 +216,11 @@ function RsvpPanel({ ev, compact = false }: { ev: { id: string; slug: string; ci
   const started = !!ev.starts_at && new Date(ev.starts_at).getTime() < Date.now()
   const open = ev.status === 'published' && !started
   const left = st?.capacity != null ? Math.max(st.capacity - st.going, 0) : null
-  const rsvp = () => a.run('rsvp', () => rpc('rsvp_meetup', { p_event: ev.id }), 'Your RSVP is in').then(() => q.reload())
-  const cancel = () => a.run('cancel', () => rpc('cancel_rsvp', { p_event: ev.id }), 'RSVP cancelled').then(() => q.reload())
+  // Both RSVP boxes on the page (header and side panel) refresh together.
+  useEffect(() => { const on = () => q.reload(); window.addEventListener('ss:rsvp', on); return () => window.removeEventListener('ss:rsvp', on) }, [q.reload])
+  const changed = () => window.dispatchEvent(new Event('ss:rsvp'))
+  const rsvp = () => a.run('rsvp', () => rpc('rsvp_meetup', { p_event: ev.id }), 'Your RSVP is in').then(changed)
+  const cancel = () => a.run('cancel', () => rpc('cancel_rsvp', { p_event: ev.id }), 'RSVP cancelled').then(changed)
   const count = st ? <span className="small">{st.going} going{left != null ? ` · ${left ? `${left} spot${left === 1 ? '' : 's'} left` : 'full: waitlist open'}` : ''}</span> : null
   return (
     <div className="stack rsvp" style={{ gap: 8 }} data-tour="rsvp">

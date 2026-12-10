@@ -295,7 +295,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
         )}
         <div className="row between">
           <p className="small" aria-live="polite">{rows ? `${total} event${total === 1 ? '' : 's'}` : 'Loading…'}{active.length ? ` · ${active.join(' · ')}` : ''}
-            {active.length > 0 && <> · <button className="btn-ghost" style={{ background: 'none', border: 0, textDecoration: 'underline', cursor: 'pointer', padding: 0 }} onClick={() => setSp(new URLSearchParams(), { replace: true })}>Clear filters</button></>}</p>
+            {active.length > 0 && <> · <button className="btn-ghost" style={{ background: 'none', border: 0, textDecoration: 'underline', cursor: 'pointer', padding: '0 4px', minHeight: 40, font: 'inherit' }} onClick={() => setSp(new URLSearchParams(), { replace: true })}>Clear filters</button></>}</p>
           <label className="row small"><span className="field-label">Sort</span>
             <select value={sort} onChange={e => set('sort', e.target.value === 'newest' ? 'newest' : '')} style={{ width: 'auto', minHeight: 40 }}>
               <option value="soonest">Happening soonest</option><option value="newest">Newly announced</option>
