@@ -1,0 +1,148 @@
+{
+  "title": "पहली स्टॉल (The First Stall): how a small brand grows at flea markets",
+  "language": "hi",
+  "note": "Dramatised story. Meher, her mother and Kabir are fictional characters played by actors (or AI-generated people), never presented as real brand owners. The brand facts in shots 9-11 are real and sourced.",
+  "sources": [
+    {
+      "fact": "Innocent Drinks: 1998 smoothie stall at a London music festival; YES/NO bins asked whether the founders should quit their jobs; the YES bin filled; Coca-Cola now owns over 90%",
+      "url": "https://en.wikipedia.org/wiki/Innocent_Drinks"
+    },
+    {
+      "fact": "Kolkata Chai Co.: launched in 2018 at a farmers market; now a multi-million-dollar business",
+      "url": "https://sellingpartners.aboutamazon.com/the-entrepreneurial-brothers-who-grew-a-farmers-market-tea-stall-into-a-multi-million-dollar-cult-brand"
+    },
+    {
+      "fact": "Flea markets let founders test a business without a big outlay and get feedback from locals (Entrepreneur India, 1 Sep 2017)",
+      "url": "https://india.entrepreneur.com/en-in/lifestyle/how-flea-markets-are-the-biggest-attraction-for-indian/299642"
+    }
+  ],
+  "caption": "हर बड़ा ब्रांड कभी एक छोटी सी स्टॉल से शुरू हुआ था।\nInnocent Drinks ने 1998 में एक म्यूज़िक फ़ेस्टिवल की स्टॉल पर पूछा: नौकरी छोड़ें? जवाब था YES.\nआपका ब्रांड कौन सी मार्केट से शुरू होगा? कमेंट में बताइए 👇\n\n(काल्पनिक कहानी। ब्रांड तथ्य स्रोत सहित।)\n\n#fleamarket #smallbusinessindia #homegrownbrands #brandstory #startupindia #vendorlife #stallspot",
+  "voices": {
+    "narrator": "hm_omega",
+    "meher": "hf_beta",
+    "maa": "hf_alpha",
+    "kabir": "hm_psi"
+  },
+  "names": {
+    "meher": "मेहर",
+    "maa": "माँ",
+    "kabir": "कबीर"
+  },
+  "speed": 1.15,
+  "cast": {
+    "meher": "MEHER, 26, Indian woman, wheatish skin, long wavy black hair in a loose side braid, small gold nose stud, mustard-yellow cotton kurta with white block print",
+    "maa": "MAA, Meher's mother, 52, Indian woman, salt-and-pepper hair in a bun, reading glasses on a chain, maroon cotton saree",
+    "kabir": "KABIR, 28, Indian man, short beard, curly hair, olive-green t-shirt and a canvas apron, runs a coffee cart at markets"
+  },
+  "shots": [
+    {
+      "id": "01",
+      "speaker": "narrator",
+      "line": "हर बड़ा ब्रांड... कभी एक छोटी सी टेबल से शुरू हुआ था।",
+      "board": "Night. Meher at her desk in a small Pune flat, painting terracotta jhumkas under a warm desk lamp.",
+      "prompt": "{meher} sits at a wooden desk at night in a small Pune flat, painting handmade terracotta jhumka earrings with a fine brush under a warm desk lamp and string lights, trays of colourful earrings around her, focused hopeful expression"
+    },
+    {
+      "id": "02",
+      "speaker": "meher",
+      "line": "इतनी मेहनत करती हूँ... पर ऑनलाइन कोई देखता तक नहीं।",
+      "board": "Close-up: Meher scrolls her shop's Instagram on her phone, sighs, puts the phone face down.",
+      "prompt": "close-up of {meher} at her desk at night looking at her phone, disappointed, phone screen glow on her face, earrings blurred in the foreground"
+    },
+    {
+      "id": "03",
+      "speaker": "maa",
+      "line": "बेटा, ये झुमके आख़िर खरीदेगा कौन?",
+      "board": "Maa in the doorway with a cup of chai, gently doubtful.",
+      "prompt": "{maa} stands in a bedroom doorway at night holding a steel cup of chai, gently doubtful expression, warm lamp light, Indian home interior"
+    },
+    {
+      "id": "04",
+      "speaker": "kabir",
+      "line": "मेहर, इस संडे फ़्ली मार्केट में स्टॉल लगा। ग्राहक ख़ुद बताएँगे।",
+      "board": "Kabir at his coffee cart at an evening market, on a call with Meher, grinning.",
+      "prompt": "{kabir} stands behind his small wooden coffee cart at a busy evening flea market with string lights, talking on his phone and grinning"
+    },
+    {
+      "id": "05",
+      "speaker": "narrator",
+      "line": "संडे की सुबह। पहली स्टॉल। और पहला घंटा... बिल्कुल ठंडा।",
+      "board": "Morning. Meher sets out earrings on a small stall with a cotton tablecloth; the aisle is still empty. Nervous.",
+      "prompt": "early morning at an outdoor flea market under trees, {meher} arranging terracotta earrings on a small stall with a block-printed cotton tablecloth, the aisle still empty, nervous expression"
+    },
+    {
+      "id": "06",
+      "speaker": "narrator",
+      "line": "फिर एक लड़की रुकी। झुमके पहनकर आईने में देखा... और मुस्कुरा दी।",
+      "board": "A young woman tries a pair of jhumkas in a small stand mirror and smiles. Meher watches, hopeful.",
+      "prompt": "a young Indian woman customer tries terracotta jhumka earrings in a small round stand mirror at a flea market stall and smiles, {meher} watching hopefully behind the stall, soft daylight"
+    },
+    {
+      "id": "07",
+      "speaker": "narrator",
+      "line": "एक के बाद एक ग्राहक। और हर ग्राहक के साथ, सीधा फ़ीडबैक।",
+      "board": "Busy stall: three customers browsing, one paying by UPI QR, Meher chatting and noting feedback in a notebook.",
+      "prompt": "busy flea market stall in the afternoon, three Indian customers browsing terracotta earrings, one paying by scanning a QR code on a small stand, {meher} laughing and chatting with them"
+    },
+    {
+      "id": "08",
+      "speaker": "meher",
+      "line": "इंस्टाग्राम पर फ़ॉलो कर लीजिए!",
+      "board": "Meher hands over a kraft-paper bag; the customer scans a handwritten 'Follow us' card on the stall.",
+      "prompt": "{meher} hands a small kraft paper bag to a smiling customer who scans a handwritten card on the stall with her phone, flea market background with string lights"
+    },
+    {
+      "id": "09",
+      "speaker": "narrator",
+      "line": "यही है फ़्ली मार्केट की ताक़त। उन्नीस सौ अट्ठानवे, लंदन का एक म्यूज़िक फ़ेस्टिवल। तीन दोस्तों ने स्मूदी की स्टॉल लगाई और लोगों से पूछा: नौकरी छोड़ दें? हाँ वाला डिब्बा भर गया।",
+      "fact": {
+        "title": "Innocent Drinks · 1998",
+        "sub": "लंदन म्यूज़िक फ़ेस्टिवल: YES या NO?",
+        "source": "स्रोत: Wikipedia"
+      },
+      "board": "Archive-style b-roll: a festival crowd in summer, two bins labelled YES and NO (recreated, no real logos).",
+      "prompt": "summer music festival field in London in the late 1990s, a small smoothie stall with two bins labelled YES and NO, crowd in the background, film-photo look, no brand logos"
+    },
+    {
+      "id": "10",
+      "speaker": "narrator",
+      "line": "आज उस कंपनी, इनोसेंट ड्रिंक्स, का नब्बे प्रतिशत से ज़्यादा हिस्सा कोका-कोला के पास है।",
+      "fact": {
+        "title": "90%+",
+        "sub": "आज Innocent Drinks का 90% से ज़्यादा हिस्सा Coca-Cola के पास",
+        "source": "स्रोत: Wikipedia"
+      },
+      "board": "Fact card over smoothie bottles in a fridge (generic, no logos).",
+      "prompt": "rows of colourful fresh fruit smoothie bottles in a supermarket fridge, generic unbranded labels, shallow depth of field"
+    },
+    {
+      "id": "11",
+      "speaker": "narrator",
+      "line": "और दो हज़ार अठारह में, कोलकाता चाय कंपनी भी एक फ़ार्मर्स मार्केट की स्टॉल से शुरू हुई। आज वो मल्टी-मिलियन डॉलर ब्रांड है।",
+      "fact": {
+        "title": "Kolkata Chai Co. · 2018",
+        "sub": "फ़ार्मर्स मार्केट स्टॉल से मल्टी-मिलियन डॉलर ब्रांड",
+        "source": "स्रोत: Amazon Selling Partners"
+      },
+      "board": "B-roll: masala chai being poured at a market stall (generic, no logos).",
+      "prompt": "masala chai being poured from a steel kettle into paper cups at a small farmers market stall, steam rising, morning light, no logos"
+    },
+    {
+      "id": "12",
+      "speaker": "maa",
+      "line": "अगले संडे... कौन सी मार्केट है?",
+      "board": "Evening. Maa at Meher's stall, wearing a pair of Meher's jhumkas, proud smile. Meher laughs.",
+      "prompt": "evening at the flea market, {maa} standing at the stall wearing terracotta jhumka earrings and smiling proudly, {meher} laughing beside her, string lights"
+    },
+    {
+      "id": "13",
+      "speaker": "narrator",
+      "line": "फ़्ली मार्केट सिर्फ़ बिक्री नहीं। फ़ीडबैक है, फ़ॉलोअर्स हैं, पहचान है। छोटी स्टॉल... बड़ा ब्रांड।",
+      "end": {
+        "big": "छोटी स्टॉल। बड़ा ब्रांड।",
+        "small": "काल्पनिक कहानी · ब्रांड तथ्य स्रोत सहित"
+      },
+      "board": "End card."
+    }
+  ]
+}
