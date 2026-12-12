@@ -1,47 +1,71 @@
 {
-  "caption": "Sent a stall request? It isn't a booking yet.\nOn StallSpot it goes: request, offer, pay the organizer, confirmed. Only a Confirmed badge means the stall is yours.\n\nStallSpot launches 23 Dec. Follow for India's market calendar.\n\n#stallbooking #vendorlife #popupmarket #fleamarket #smallbusinessindia #homegrownbrands #stallspot",
-  "source": "stallspot-web/src/pages/Help.tsx (how-book, request-vs-booking, colours, pay, cost-vendor), develop, 12 Dec 2026",
+  "caption": "Diya sent her first stall request... and thought she was booked. Not yet!\nOn StallSpot it goes: request, offer, pay the organizer directly, confirmed. Only a Confirmed badge means the stall is yours.\n\nStallSpot launches 23 Dec. Follow for India's market calendar.\n\n#stallbooking #vendorlife #popupmarket #fleamarket #smallbusinessindia #homegrownbrands #stallspot",
+  "source": "stallspot-web/src/pages/Help.tsx (how-book, request-vs-booking, pay, cost-vendor), develop, 12 Dec 2026. Diya is a cartoon character, not a real vendor.",
+  "voice": "af_heart",
+  "speed": 1.05,
   "scenes": [
     {
-      "type": "hook",
-      "seconds": 3.2,
-      "kicker": "StallSpot how-to",
-      "title": "Sent a request? Your stall isn't booked yet"
+      "type": "story",
+      "product": "candles",
+      "sign": "Diya's Candles",
+      "prop": "phone",
+      "bubble": "Request sent! Stall booked!",
+      "vo": "Say you make candles, like Diya. She just sent her first stall request, and thinks she's booked.",
+      "say": "Say you make candles, like Deeya. She just sent her first stall request, and thinks she's booked."
     },
     {
-      "type": "list",
-      "seconds": 5.0,
-      "heading": "4 steps to a stall",
-      "rows": [
-        ["1. Request", "Pick a stall. Nothing is reserved yet"],
-        ["2. Offer", "The organizer offers you a stall"],
-        ["3. Accept and pay", "Pay the organizer by UPI or bank"],
-        ["4. Confirmed", "Once the organizer checks your payment"]
-      ]
+      "type": "twist",
+      "headline": "A request isn't a *booking*",
+      "stamp": "NOT YET!",
+      "vo": "Not yet! A request doesn't reserve anything."
     },
     {
-      "type": "list",
-      "seconds": 4.6,
-      "heading": "Reading the stall map",
-      "rows": [
-        ["Available", "You can request it"],
-        ["On hold", "Offered to another vendor; may free up"],
-        ["Booked", "Taken"],
-        ["Not for sale", "The organizer isn't offering it"]
-      ]
+      "type": "steps",
+      "headline": "4 steps to *your* stall",
+      "steps": [
+        [
+          "Request",
+          "Nothing reserved yet"
+        ],
+        [
+          "Offer",
+          "Organizer offers a stall"
+        ],
+        [
+          "Accept & pay",
+          "UPI or bank, to the organizer"
+        ],
+        [
+          "Confirmed",
+          "After the payment check"
+        ]
+      ],
+      "vo": "The organizer offers her a stall. She accepts, and pays the organizer directly, by UPI.",
+      "say": "The organizer offers her a stall. She accepts, and pays the organizer directly, by U P I."
     },
     {
-      "type": "tip",
-      "seconds": 4.2,
-      "heading": "Paid? Add the proof",
-      "body": "Add the UTR number or a screenshot under Payments so the organizer can verify it.",
-      "source": "Vendors never pay StallSpot. The stall fee goes to the organizer directly."
+      "type": "handoff",
+      "headline": "Add your *payment proof*",
+      "card": [
+        "UTR number",
+        "or a screenshot"
+      ],
+      "vo": "Then she adds the UTR number or a screenshot, so the organizer can check it.",
+      "say": "Then she adds the U T R number, or a screenshot, so the organizer can check it."
+    },
+    {
+      "type": "win",
+      "headline": "Now it's *yours*",
+      "badge": "CONFIRMED",
+      "vo": "Checked. Confirmed! Only that badge means the stall is yours.",
+      "sign": "Diya's Candles"
     },
     {
       "type": "cta",
-      "seconds": 3.4,
       "line": "Launching 23 Dec. Follow for India's market calendar",
-      "url": "stallspot.in"
+      "url": "stallspot.in",
+      "vo": "StallSpot launches December 23rd. Follow for India's market calendar!",
+      "say": "Stall Spot launches December twenty third. Follow for India's market calendar!"
     }
   ]
 }
