@@ -2098,7 +2098,7 @@ export type Database = {
         ]
       }
       brand_prospects: {
-        Row: { id: string; buzz_id: string | null; name: string; city: string | null; category: string | null; instagram: string | null; website: string | null; email: string | null; phone: string | null; seen_at: string | null; contact_source: string | null; status: string; invite_subject: string | null; invite_body: string | null; joined_user: string | null; first_seen: string; last_checked: string | null; created_at: string; updated_at: string }
+        Row: { id: string; buzz_id: string | null; name: string; city: string | null; category: string | null; instagram: string | null; website: string | null; email: string | null; phone: string | null; seen_at: string | null; contact_source: string | null; status: string; invite_subject: string | null; invite_body: string | null; joined_user: string | null; first_seen: string; last_checked: string | null; stage: string; created_at: string; updated_at: string }
         Insert: { id?: string; buzz_id?: string | null; name: string; city?: string | null; category?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; seen_at?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; joined_user?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
         Update: { id?: string; buzz_id?: string | null; name?: string; city?: string | null; category?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; seen_at?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; joined_user?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
         Relationships: []
@@ -2374,6 +2374,7 @@ export type Database = {
       listing_status: { Args: { p_event: string }; Returns: Json }
       want_stall: { Args: { p_event: string; p_note?: string; p_help?: boolean }; Returns: string }
       withdraw_stall_interest: { Args: { p_event: string }; Returns: undefined }
+      brand_pool: { Args: { p_city?: string }; Returns: Json }
       admin_brand_census: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_brand_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
       admin_listing_vendors: { Args: { p_event: string }; Returns: { lead_id: string; business_name: string; category: string; city: string; phone: string; handle: string; wants_help: boolean; status: string; note: string; created_at: string }[] }

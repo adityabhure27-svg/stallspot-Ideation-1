@@ -374,7 +374,7 @@ function ListingVendors({ eventId }: { eventId: string }) {
 }
 
 /* ---------------- brand census: small brands selling at flea markets, with invites ready ---------------- */
-type Census = { total: number; this_week: number; today: number; invites_ready: number; joined: number; by_status: Record<string, number>; by_city: { city: string; n: number }[]; by_category: { category: string; n: number }[] }
+type Census = { total: number; market: number; emerging: number; this_week: number; today: number; invites_ready: number; joined: number; by_status: Record<string, number>; by_city: { city: string; n: number }[]; by_category: { category: string; n: number }[] }
 const BRAND: Record<string, [string, 'neutral' | 'info' | 'warn' | 'good' | 'bad' | 'brand']> = {
   new: ['Found', 'neutral'], no_contact: ['DM ready', 'warn'], drafted: ['Email drafted', 'warn'], sent: ['Invited', 'info'], replied: ['Replied', 'brand'], joined: ['Joined', 'good'], opted_out: ['Opted out', 'bad'], skip: ['Skipped', 'neutral'],
 }
@@ -382,15 +382,17 @@ const BRAND: Record<string, [string, 'neutral' | 'info' | 'warn' | 'good' | 'bad
 export function AdminBrands() {
   const census = useAsync(async () => (await rpc('admin_brand_census', {})) as unknown as Census, [])
   const [st, setSt] = useState('')
+  const [stage, setStage] = useState('')
   const [city, setCity] = useState('')
   const [q, setQ] = useState('')
   const rows = useAsync(async () => {
     let r = supabase.from('brand_prospects').select('*').order('first_seen', { ascending: false }).order('name').limit(200)
     if (st) r = r.eq('status', st)
+    if (stage) r = r.eq('stage', stage)
     if (city) r = r.eq('city', city)
     if (q.trim()) r = r.or(`name.ilike.%${q.trim().replace(/[%,()]/g, '')}%,category.ilike.%${q.trim().replace(/[%,()]/g, '')}%`)
     return must(await r)
-  }, [st, city, q])
+  }, [st, stage, city, q])
   const a = useAction()
   const c = census.data
   const setStatus = (id: string, s: string) => a.run(id + s, () => rpc('admin_set_brand_status', { p_id: id, p_status: s }), 'Updated').then(() => { rows.reload(); census.reload() })
@@ -398,10 +400,10 @@ export function AdminBrands() {
   return (
     <div className="page">
       <h1>Brands</h1>
-      <p className="small muted">Small brands seen selling at flea markets, found every day from public pages (market vendor lists, articles, brand sites, public Instagram profiles that come up in search). Each has an invite ready to create their StallSpot brand page; you send it from your own email or Instagram. Also in the Buzz tracker (Brands tab).</p>
+      <p className="small muted">Small brands found every 5 hours from public pages: brands that sell at flea markets and emerging brands not at markets yet, (market vendor lists, articles, brand sites, public Instagram profiles that come up in search). Each has an invite ready to join StallSpot as a vendor or host their own pop-up; you send it from your own email or Instagram. Also in the Buzz tracker (Brands tab).</p>
       <ErrorNote error={census.error} onRetry={census.reload} />
       {c && <div className="stat-row">
-        {[['Brands found', c.total], ['New this week', c.this_week], ['Invites ready', c.invites_ready], ['Invited', (c.by_status.sent ?? 0) + (c.by_status.replied ?? 0)], ['Joined StallSpot', c.joined]].map(([l, n]) => (
+        {[['Brands found', c.total], ['Sell at markets', c.market], ['Emerging', c.emerging], ['New this week', c.this_week], ['Invites ready', c.invites_ready], ['Invited', (c.by_status.sent ?? 0) + (c.by_status.replied ?? 0)], ['Joined StallSpot', c.joined]].map(([l, n]) => (
           <Card key={String(l)}><span className="small muted">{l}</span><strong style={{ fontSize: 28 }}>{n}</strong></Card>))}
       </div>}
       {c && c.by_city.length > 0 && <Card><h2>Where they are</h2><div className="row" style={{ flexWrap: 'wrap' }}>
@@ -410,6 +412,7 @@ export function AdminBrands() {
       <Card>
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <input type="search" aria-label="Search brands" placeholder="Search brand or category" value={q} onChange={e => setQ(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
+          <select aria-label="Stage" value={stage} onChange={e => setStage(e.target.value)}><option value="">Markets + emerging</option><option value="market">Sell at markets</option><option value="emerging">Emerging brands</option></select>
           <select aria-label="Status" value={st} onChange={e => setSt(e.target.value)}><option value="">All statuses</option>{Object.entries(BRAND).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
         </div>
         <ErrorNote error={rows.error ?? a.error} onRetry={rows.reload} />
@@ -420,7 +423,7 @@ export function AdminBrands() {
           return (
             <details key={b.id} className="list-item" style={{ display: 'block' }}>
               <summary className="row between" style={{ cursor: 'pointer', minHeight: 44 }}>
-                <span className="stack" style={{ gap: 2 }}><strong>{b.name}</strong><span className="small muted">{[b.category, b.city, b.seen_at].filter(Boolean).join(' · ')}</span></span>
+                <span className="stack" style={{ gap: 2 }}><strong>{b.name}</strong><span className="small muted">{[b.stage === 'emerging' ? 'Emerging' : 'At markets', b.category, b.city, b.seen_at].filter(Boolean).join(' · ')}</span></span>
                 <StatusBadge value={s} />
               </summary>
               <div className="stack" style={{ gap: 8, marginTop: 8 }}>

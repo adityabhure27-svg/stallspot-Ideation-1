@@ -61,6 +61,7 @@ const TOURS: Record<TourKey, Step[]> = {
   organizer: [
     { target: 'nav-/organizer/events', title: 'Create your event', body: 'Add details, upload your layout picture, add stalls row by row, set payment details and publish.' },
     { target: 'nav-/organizer/leads', title: 'Enquiries and callbacks', body: 'Vendors’ questions and callback requests, including ones about a specific stall.' },
+    { target: 'brand-pool', title: 'Brands near you', body: 'How many small brands StallSpot has found in your city. As they join, you can invite them from Find vendors.', optional: true },
     { target: 'nav-/organizer/vendors|nav-more', title: 'Find vendors', body: 'Browse vendors’ brand pages and invite them to your event, one at a time or in bulk.', optional: true },
     { target: 'nav-/organizer/bookings', title: 'Stall requests', body: 'Review requests, offer a stall, and see who accepted.' },
     { target: 'nav-/organizer/payments|nav-more', title: 'Verify payments', body: 'Vendors pay you directly and upload proof. Verifying it confirms the booking.' },

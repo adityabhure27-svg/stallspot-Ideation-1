@@ -79,10 +79,33 @@ export function OrgOverview() {
       </div>
       <p className="small muted">Highlighted counts need your action. Tap one to open it.</p>
       <PlanSummary sub={data.sub} />
+      <BrandPool oid={oid} />
       <div className="row between"><h2>Your events</h2><Link className="btn btn-primary" to="/organizer/events">Manage events</Link></div>
       {data.evs.length === 0 ? <Empty title="No events yet.">Create your first event to start receiving vendors.</Empty> :
         data.evs.slice(0, 4).map(e => <Card key={e.id}><div className="row between"><Link to={`/organizer/events/${e.id}`}><strong>{e.title}</strong></Link><div className="row"><Badge>{MODE[e.operating_mode]}</Badge><StatusBadge value={label(EVENT, e.status)} /></div></div></Card>)}
     </div>
+  )
+}
+
+/** How many small brands StallSpot has found in the organizer's city (counts only; brands who join appear in Find vendors). */
+function BrandPool({ oid }: { oid: string }) {
+  const q = useAsync(async () => {
+    const o = must(await supabase.from('organizer_profiles').select('city').eq('id', oid).single())
+    return { city: o.city, pool: (await rpc('brand_pool', { p_city: o.city ?? undefined })) as unknown as { total: number; market: number; emerging: number; on_stallspot: number; by_category: { category: string; n: number }[] } }
+  }, [oid])
+  const p = q.data?.pool
+  if (!p || (p.total === 0 && p.on_stallspot === 0)) return null
+  return (
+    <Card tour="brand-pool">
+      <div className="row between"><h2>Brands {q.data?.city ? `in ${q.data.city}` : 'across India'}</h2><Link className="btn" to="/organizer/vendors">Find vendors</Link></div>
+      <div className="stat-row">
+        <div><b style={{ fontSize: 24 }}>{p.on_stallspot}</b><br /><span className="small muted">on StallSpot, open to invites</span></div>
+        <div><b style={{ fontSize: 24 }}>{p.market}</b><br /><span className="small muted">sell at markets, invited to join</span></div>
+        <div><b style={{ fontSize: 24 }}>{p.emerging}</b><br /><span className="small muted">emerging brands, invited to join</span></div>
+      </div>
+      {p.by_category.length > 0 && <p className="small">Most common: {p.by_category.slice(0, 5).map(x => `${x.category} (${x.n})`).join(', ')}</p>}
+      <p className="small muted">StallSpot finds small brands every day and invites them to create a brand page. Once they join, they appear in Find vendors and you can invite them to your events.</p>
+    </Card>
   )
 }
 

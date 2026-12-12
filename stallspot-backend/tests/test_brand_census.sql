@@ -13,3 +13,14 @@ select t.ok((public.admin_brand_census() ->> 'total')::int = 2 and (public.admin
 select public.admin_set_brand_status((select id from public.brand_prospects where name = 'Clay & Co'), 'opted_out');
 select t.root();
 select t.ok((select email is null and status = 'opted_out' from public.brand_prospects where name = 'Clay & Co'), 'opting out clears the contact details');
+
+-- brand pool for organizers: counts only
+select t.root();
+update public.brand_prospects set stage = 'emerging' where name = 'Masala Box';
+select t.login(t.get('meera'));
+select t.throws($$select public.brand_pool('Pune')$$, 'SS403', 'vendors don''t see the brand pool');
+select t.login(t.get('rohan'));
+select t.ok((public.brand_pool('Mumbai') ->> 'emerging')::int = 1 and (public.brand_pool() ->> 'total')::int = 1, 'organizers see counts by city (opted-out brands excluded)');
+select t.ok(public.brand_pool()::text not like '%Masala%', 'organizers never see brand names or contacts');
+select t.login(t.get('admin'));
+select t.ok((public.admin_brand_census() ->> 'emerging')::int = 1, 'admins see the market/emerging split');
