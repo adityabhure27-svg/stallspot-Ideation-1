@@ -1,0 +1,96 @@
+{
+  "series": "Stall Se Star: 10-day brand challenge, Day 1 of 10: why flea markets",
+  "caption": "Day 1 of the Stall Se Star challenge: why should a small brand go to a flea market?\nReal buyers, honest feedback, new followers and fresh content, all in one weekend.\nToday's task: write 3 things that make your brand special. Comment DONE when you finish!\n\nStallSpot launches 23 Dec. Follow for India's market calendar.\n\n#StallSeStar #smallbusinessindia #fleamarket #homegrownbrands #vendorlife #popupmarket #stallspot",
+  "source": "Advice episode, no statistics. Diya and Spotu are cartoon characters, not real people. StallSpot launch line per owner, 12 Dec 2026.",
+  "voice": "hm_omega:0.7+am_michael:0.3",
+  "speed": 0.88,
+  "scenes": [
+    {
+      "type": "title",
+      "title": "Stall Se *Star*",
+      "subtitle": "10-day challenge for small brands",
+      "day": 1,
+      "of": 10,
+      "vo": "Hello friends! Welcome to Stall Se Star. A ten day challenge, for small brands. Today is day one.",
+      "say": "Hello friends! Welcome to, Stall say Star. A ten day challenge, for small brands. Today is day one."
+    },
+    {
+      "type": "home",
+      "mood": "happy",
+      "prop": "phone",
+      "product": "candles",
+      "headline": "Meet *Diya*",
+      "vo": "Meet Diya. She makes beautiful candles, at home. And she sells them on Instagram.",
+      "say": "Meet Deeya. She makes beautiful candles, at home. And she sells them on Instagram."
+    },
+    {
+      "type": "home",
+      "mood": "worried",
+      "prop": "phone",
+      "product": "candles",
+      "bubble": "Nobody can smell them online...",
+      "vo": "But there is one problem. On a phone screen, nobody can smell her candles."
+    },
+    {
+      "type": "spotu",
+      "headline": "Spotu has an *idea*!",
+      "mood": "wow",
+      "pose": "cheer",
+      "idea": true,
+      "vo": "Then Spotu had an idea. Diya, take your candles to a flea market!",
+      "say": "Then Spotu had an idea. Deeya, take your candles, to a flea market!"
+    },
+    {
+      "type": "board",
+      "headline": "Why a *market*?",
+      "rows": [
+        [
+          "Real buyers",
+          "They touch, smell and try"
+        ],
+        [
+          "Honest feedback",
+          "Right there, on the spot"
+        ],
+        [
+          "New followers",
+          "Happy buyers find your page"
+        ],
+        [
+          "Fresh content",
+          "Photos and reels from your stall"
+        ]
+      ],
+      "vo": "So, why a market? One. Real buyers can touch, smell and try your product. Two. You get honest feedback, right there, on the spot. Three. Happy buyers follow your Instagram page. Four. You get photos and videos, for your content.",
+      "say": "So, why a market? One. Real buyers can touch, smell, and try your product. Two. You get honest feedback, right there, on the spot. Three. Happy buyers follow your Instagram page. Four. You get photos and videos, for your content."
+    },
+    {
+      "type": "win",
+      "headline": "Face to *face*",
+      "badge": "MARKET DAY!",
+      "sign": "Diya's Candles",
+      "spotu": "right",
+      "vo": "At the market, Diya met her buyers face to face. And everyone loved the smell!",
+      "say": "At the market, Deeya met her buyers, face to face. And everyone loved the smell!"
+    },
+    {
+      "type": "task",
+      "heading": "Today's task",
+      "body": "Write down 3 things that make your brand special.",
+      "items": [
+        "1. ...",
+        "2. ...",
+        "3. ..."
+      ],
+      "vo": "Now, your task for today. Write down three things that make your brand special. Keep this list safe. You will need it on day seven."
+    },
+    {
+      "type": "cta",
+      "line": "Launching 23 Dec. Follow for India's market calendar",
+      "url": "stallspot.in",
+      "next": "Day 2: Is your brand market-ready?",
+      "vo": "Tomorrow, day two. Is your brand ready for a market? StallSpot launches on December 23rd. Follow us, and don't miss it!",
+      "say": "Tomorrow, day two. Is your brand, ready for a market? Stall Spot launches on December twenty third. Follow us, and don't miss it!"
+    }
+  ]
+}

@@ -21,7 +21,16 @@ Spec: {"voice": "af_heart", "caption": "...", "scenes": [ {"type": ..., "vo": ".
   win     {badge, product?}                               badge stamp + confetti at the stall
   board   {rows: [[title, detail], ...] (up to 4), note?} organizer holds a signboard (lists, market roundups)
   stat    {number, label, note?}                          big number bursts in, vendor points at it
-  cta     {line, url}                                     logo card, waving vendor and organizer
+  cta     {line, url, next?}                              logo card, Spotu waving (+ "next episode" chip)
+  title   {title, subtitle?, day?, of?}                   series title card with a DAY badge and Spotu
+  home    {mood?, prop?, product?, bubble?|headline?}     Diya at her worktable at home (before she has a stall)
+  spotu   {headline, mood?, pose?, idea?}                 Spotu centre stage (idea = lightbulb pops)
+  task    {heading?, body, items?}                        homework notepad card
+  board/win also take spotu: left|right (cameo) and board host: spotu|organizer.
+
+Pacing (owner, 12 Dec): slow and clear. Narration is synthesised sentence by sentence with a pause between sentences,
+list items appear as their sentence is spoken (sentence 0 introduces the list), and every scene holds a beat after its
+voice ends. Default voice: an Indian English male blend "hm_omega:0.7+am_michael:0.3" at speed 0.88.
 """
 import json, math, os, random, subprocess, sys, tempfile
 import numpy as np
@@ -497,6 +506,7 @@ def sc_win(cr, s, t, d):
     person(cr, W / 2, GROUND - 30, 0.95, t, mood='grin', pose='cheer'); cr.restore()
     table(cr, W / 2, t, product=s.get('product', 'candles'), sign=s.get('sign'))
     stamp(cr, W / 2, 560, s.get('badge', 'CONFIRMED'), t - 0.45, color=SAGE, rot=-8, size=96)
+    if s.get('spotu'): spotu(cr, 960 if s['spotu'] == 'right' else 120, GROUND + 10, 0.38, t, mood='wow', pose='cheer')
     confetti(cr, t, t0=0.5)
     headline(cr, s, t, y=410, size=76); brand_chip(cr)
 
@@ -511,16 +521,17 @@ def sc_board(cr, s, t, d):
     for px in (bx + 120, bx + bw - 120): cr.rectangle(px - 12, by + bh - 20, 24, GROUND - by - bh + 10); fill_stroke(cr, '#E9B872', lw=5)
     rrect(cr, bx, by, bw, bh, 34); fill_stroke(cr, WHITE, lw=7); cr.restore()
     for i, (title, detail) in enumerate(rows):
-        ra = ease((t - 0.6 - 0.35 * i) / 0.35); yy = by + 40 + i * rh
+        rt = s.get('_rowt', [0.6 + 0.35 * j for j in range(len(rows))])[i]; ra = ease((t - rt) / 0.45); yy = by + 40 + i * rh
         cr.save(); cr.translate(40 * (1 - ra), 0)
         cr.set_source_rgba(*rgb([RED, SAGE, CORAL, YELLOW_DEEP][i % 4], ra)); cr.arc(bx + 60, yy + 55, 18, 0, 2 * math.pi); cr.fill()
         font(cr, 44); cr.set_source_rgba(*rgb(INK, ra)); cr.move_to(bx + 100, yy + 62); show(cr, title)
         font(cr, 32, False); cr.set_source_rgba(*rgb(INK2, ra)); cr.move_to(bx + 100, yy + 110); show(cr, detail); cr.restore()
-    person(cr, 180, GROUND, 0.62, t, kind='organizer', pose='point', look=1, mood='happy')
+    if s.get('host') == 'organizer': person(cr, 180, GROUND, 0.62, t, kind='organizer', pose='point', look=1, mood='happy')
+    else: spotu(cr, 170, GROUND, 0.5, t, mood='grin', pose='point', look=1)
     if s.get('note'): text_c(cr, s['note'], W / 2, GROUND + 0, 30, INK2, .9 * ease((t - 1) / .4), bold=False)
     brand_chip(cr)
 
-def fx_board(s, d): return [(0.2, 'whoosh')] + [(0.6 + 0.35 * i, 'pop') for i in range(len(s['rows'][:4]))]
+def fx_board(s, d): return [(0.2, 'whoosh')] + [(rt, 'pop') for rt in s.get('_rowt', [0.6 + 0.35 * i for i in range(4)])[:len(s['rows'][:4])]]
 
 def sc_stat(cr, s, t, d):
     background(cr, t, CORAL_SOFT, WHITE); bunting(cr, t)
@@ -561,14 +572,103 @@ def sc_cta(cr, s, t, d):
     b = back((t - 0.9) / 0.4); pw = 560
     cr.save(); cr.translate(W / 2, y + 60); cr.scale(max(b, 1e-3), max(b, 1e-3)); rrect(cr, -pw / 2, -60, pw, 120, 60); fill_stroke(cr, YELLOW, lw=6)
     text_c(cr, s['url'], 0, 18, 54, INK); cr.restore()
-    text_c(cr, 'Discover. Book. Grow.', W / 2, y + 200, 44, RED, ease((t - 1.2) / .4))
-    person(cr, 190, GROUND, 0.52, t, pose='wave', look=1, mood='grin')
-    person(cr, 890, GROUND, 0.52, t + 1.3, kind='organizer', pose='wave', look=-1, mood='grin')
+    if s.get('next'):
+        c = back((t - 1.4) / 0.4); font(cr, 40); nw = tw(cr, s['next']) + 70
+        cr.save(); cr.translate(W / 2, y + 200); cr.scale(max(c, 1e-3), max(c, 1e-3)); rrect(cr, -nw / 2, -42, nw, 84, 42); fill_stroke(cr, CORAL, lw=5)
+        cr.set_source_rgba(*rgb(WHITE)); cr.move_to(-nw / 2 + 35, 14); show(cr, s['next']); cr.restore()
+    else: text_c(cr, 'Discover. Book. Grow.', W / 2, y + 200, 44, RED, ease((t - 1.2) / .4))
+    spotu(cr, W / 2, GROUND, 0.42 if not s.get('next') else 0.5, t + .7, mood='grin', pose='wave')
+    if not s.get('next'):
+        person(cr, 190, GROUND, 0.52, t, pose='wave', look=1, mood='grin')
+        person(cr, 890, GROUND, 0.52, t + 1.3, kind='organizer', pose='wave', look=-1, mood='grin')
 
 def fx_cta(s, d): return [(0.0, 'whoosh'), (0.1, 'pop'), (0.95, 'ding')]
 
+def sc_title(cr, s, t, d):
+    """Series title card: big title, subtitle, a DAY badge and Spotu."""
+    background(cr, t, YELLOW_SOFT, WHITE); bunting(cr, t)
+    y = rich_lines(cr, s['title'], W / 2, 520, 128, W - 140, t, start=0.2)
+    if s.get('subtitle'): rich_lines(cr, s['subtitle'], W / 2, y + 10, 52, W - 200, t, color=INK2, start=0.9)
+    if s.get('day'):
+        a = back((t - 1.6) / 0.45)
+        cr.save(); cr.translate(250, 960); cr.rotate(-.15); cr.scale(max(a, 1e-3), max(a, 1e-3))
+        for i in range(20):
+            r = 140 if i % 2 == 0 else 118; ang = 2 * math.pi * i / 20
+            (cr.move_to if i == 0 else cr.line_to)(r * math.cos(ang), r * math.sin(ang))
+        cr.close_path(); fill_stroke(cr, RED, lw=6)
+        text_c(cr, 'DAY', 0, -22, 40, WHITE); text_c(cr, str(s['day']), 0, 62, 96, WHITE)
+        if s.get('of'): text_c(cr, f"of {s['of']}", 0, 102, 28, YELLOW_SOFT, bold=False)
+        cr.restore()
+    up = back((t - 0.5) / 0.5)
+    spotu(cr, 700, GROUND + (1 - up) * 700, 0.78, t, mood='wow' if t < 2.5 else 'grin', pose='cheer' if t < 2.5 else 'wave')
+
+def fx_title(s, d): return [(0.1, 'whoosh'), (0.55, 'boing'), (1.6, 'stamp'), (1.7, 'tada')]
+
+def sc_home(cr, s, t, d):
+    """Diya at home at her worktable (before she has a stall)."""
+    background(cr, t, CORAL_SOFT, WHITE)
+    rrect(cr, 70, 560, 280, 300, 20); fill_stroke(cr, WHITE, lw=7)          # window
+    rrect(cr, 88, 578, 244, 264, 12); cr.set_source_rgba(*rgb(YELLOW_SOFT)); cr.fill()
+    cr.set_source_rgba(*rgb(YELLOW)); cr.arc(260, 660, 40, 0, 2 * math.pi); cr.fill()
+    cr.set_source_rgba(*rgb(LINE)); cr.set_line_width(7); cr.move_to(210, 578); cr.line_to(210, 842); cr.move_to(88, 710); cr.line_to(332, 710); cr.stroke()
+    up = ease((t - 0.2) / 0.5)
+    cr.save(); cr.rectangle(0, 0, W, GROUND - 300); cr.clip()
+    person(cr, W / 2 + 40, GROUND - 30 + (1 - up) * 500, 0.95, t, mood=s.get('mood', 'happy'), pose='phone' if s.get('prop') == 'phone' else 'idle', hold=s.get('prop'), look=s.get('look', 0)); cr.restore()
+    products(cr, W / 2 + 40, GROUND - 300, 640, t, s.get('product', 'candles'))
+    cr.rectangle(W / 2 + 40 - 360, GROUND - 300, 720, 40); fill_stroke(cr, '#E9B872', lw=5)
+    for lx in (W / 2 + 40 - 320, W / 2 + 40 + 300): cr.rectangle(lx, GROUND - 260, 24, 250); fill_stroke(cr, '#E9B872', lw=5)
+    if s.get('bubble'): bubble(cr, 760, 520, s['bubble'], back((t - 1.0) / 0.4), tail=(640, 700), maxw=560)
+    elif s.get('headline'): headline(cr, s, t, y=420, size=74)
+    brand_chip(cr)
+
+def fx_home(s, d): return [(0.2, 'whoosh'), (1.0, 'pop')] if s.get('bubble') else [(0.2, 'whoosh')]
+
+def bulb(cr, x, y, a, t):
+    if a <= 0.01: return
+    cr.save(); cr.translate(x, y); cr.scale(max(a, 1e-3), max(a, 1e-3))
+    cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_source_rgba(*rgb(YELLOW_DEEP)); cr.set_line_width(12)
+    for i in range(8):
+        ang = 2 * math.pi * i / 8 + t * .5; r0 = 110 + 8 * math.sin(t * 8)
+        cr.move_to(r0 * math.cos(ang), r0 * math.sin(ang)); cr.line_to((r0 + 40) * math.cos(ang), (r0 + 40) * math.sin(ang)); cr.stroke()
+    cr.set_line_cap(cairo.LINE_CAP_BUTT); cr.new_path(); cr.arc(0, 0, 80, 0, 2 * math.pi); fill_stroke(cr, YELLOW, lw=7)
+    rrect(cr, -40, 70, 80, 50, 10); fill_stroke(cr, INK2, lw=5); cr.restore()
+
+def sc_spotu(cr, s, t, d):
+    """Spotu takes centre stage: an idea, a reaction or a lesson headline."""
+    background(cr, t, YELLOW_SOFT, WHITE); bunting(cr, t)
+    headline(cr, s, t, y=420, size=76)
+    up = back((t - 0.2) / 0.55)
+    spotu(cr, W / 2 - (60 if s.get('idea') else 0), GROUND + (1 - up) * 800, 1.05, t, mood=s.get('mood', 'wow'), pose=s.get('pose', 'cheer'))
+    if s.get('idea'): bulb(cr, 860, 760, back((t - 0.9) / 0.4), t)
+
+def fx_spotu(s, d): return [(0.2, 'boing'), (0.9, 'ding')] if s.get('idea') else [(0.2, 'boing')]
+
+def sc_task(cr, s, t, d):
+    """Homework card: 'Today's task' on a notepad, Spotu pointing at it."""
+    background(cr, t, SAGE_SOFT, WHITE); bunting(cr, t)
+    a = back((t - 0.2) / 0.5); x0, y0, w, h = 90, 470, 800, 660
+    cr.save(); cr.translate(x0 + w / 2, y0 + h / 2); cr.rotate(-.025); cr.scale(max(a, 1e-3), max(a, 1e-3)); cr.translate(-(x0 + w / 2), -(y0 + h / 2))
+    rrect(cr, x0, y0, w, h, 28); fill_stroke(cr, WHITE, lw=7)
+    cr.set_source_rgba(*rgb(CORAL_SOFT)); cr.set_line_width(3)
+    for i in range(9): cr.move_to(x0 + 30, y0 + 170 + 56 * i); cr.line_to(x0 + w - 30, y0 + 170 + 56 * i); cr.stroke()
+    cr.set_source_rgba(*rgb(RED, .5)); cr.move_to(x0 + 90, y0 + 20); cr.line_to(x0 + 90, y0 + h - 20); cr.stroke()
+    for i in range(5): cr.new_path(); cr.arc(x0 + 160 + i * 130, y0, 16, 0, 2 * math.pi); fill_stroke(cr, SAGE_SOFT, lw=5)
+    font(cr, 64); cr.set_source_rgba(*rgb(RED)); cr.move_to(x0 + 120, y0 + 120); show(cr, s.get('heading', "Today's task"))
+    font(cr, 46); yy = y0 + 215
+    for line in wrap(cr, s['body'], w - 170): cr.set_source_rgba(*rgb(INK)); cr.move_to(x0 + 120, yy); show(cr, line); yy += 58
+    cr.restore()
+    for i, item in enumerate(s.get('items', [])[:3]):
+        ia = ease((t - 1.2 - 0.5 * i) / 0.4); iy = y0 + 330 + 90 * i + (58 * (len(wrap(cr, s['body'], w - 170)) - 2))
+        cr.save(); cr.translate(0, 20 * (1 - ia))
+        rrect(cr, x0 + 120, iy - 40, 48, 48, 10); fill_stroke(cr, WHITE, ia, lw=5)
+        font(cr, 44, False); cr.set_source_rgba(*rgb(INK2, ia)); cr.move_to(x0 + 190, iy); show(cr, item); cr.restore()
+    spotu(cr, 930, GROUND, 0.44, t, mood='grin', pose='wave')
+
+def fx_task(s, d): return [(0.2, 'whoosh'), (0.7, 'pop')] + [(1.2 + 0.5 * i, 'hop') for i in range(len(s.get('items', [])[:3]))]
+
 SCENES = {'story': (sc_story, fx_story), 'twist': (sc_twist, fx_twist), 'steps': (sc_steps, fx_steps), 'handoff': (sc_handoff, fx_handoff),
-          'win': (sc_win, fx_win), 'board': (sc_board, fx_board), 'stat': (sc_stat, fx_stat), 'cta': (sc_cta, fx_cta)}
+          'win': (sc_win, fx_win), 'board': (sc_board, fx_board), 'stat': (sc_stat, fx_stat), 'cta': (sc_cta, fx_cta), 'title': (sc_title, fx_title), 'home': (sc_home, fx_home),
+          'spotu': (sc_spotu, fx_spotu), 'task': (sc_task, fx_task)}
 
 
 # ---------- captions + transitions ----------
@@ -580,27 +680,38 @@ def chunks(text, maxw=3):
     if cur: out.append(cur)
     return out
 
+def caption_timeline(s):
+    """[(words, start, end)] for the scene: chunks laid out inside each spoken sentence's real time span."""
+    if '_tl' in s: return s['_tl']
+    segs = s.get('_segs') or []; sents = sentences(s.get('vo', '').replace('*', ''))
+    if len(sents) != len(segs): sents, segs = [' '.join(sents)], [(0, s.get('_vo', 0))]
+    tl = []
+    for sent, (a, b) in zip(sents, segs):
+        ch = chunks(sent); total = sum(len(' '.join(c)) for c in ch) or 1; acc = 0
+        for c in ch:
+            L = len(' '.join(c)); tl.append((c, a + acc / total * (b - a), a + (acc + L) / total * (b - a))); acc += L
+    s['_tl'] = tl; return tl
+
 def captions(cr, s, t, vo_start, vo_dur):
     if not s.get('vo') or vo_dur <= 0: return
-    ch = chunks(s['vo']); total = sum(len(' '.join(c)) for c in ch); tt = t - vo_start
-    if tt < -0.1 or tt > vo_dur + 0.4: return
-    acc = 0
-    for c in ch:
-        L = len(' '.join(c)); a, b = acc / total * vo_dur, (acc + L) / total * vo_dur; acc += L
-        if a - 0.05 <= tt < b or (c is ch[-1] and tt >= b):
-            words = c; ww = sum(len(w) for w in words) or 1
-            font(cr, 54); line = ' '.join(words); w = tw(cr, line) + 70; y = 1475
-            pa = back((tt - a + .05) / 0.18)
+    tt = t - vo_start; tl = caption_timeline(s)
+    if tt < -0.1 or tt > vo_dur + 0.6: return
+    for j, (words, a, b) in enumerate(tl):
+        nxt = tl[j + 1][1] if j + 1 < len(tl) else vo_dur + 0.6
+        if a - 0.05 <= tt < nxt:
+            ww = sum(len(w) for w in words) or 1
+            font(cr, 56); line = ' '.join(words); w = tw(cr, line) + 70; y = 1475
+            pa = back((tt - a + .05) / 0.2)
             cr.save(); cr.translate(W / 2, y); cr.scale(.9 + .1 * pa, .9 + .1 * pa)
-            rrect(cr, -w / 2, -52, w, 98, 30); fill_stroke(cr, WHITE, lw=5)
+            rrect(cr, -w / 2, -54, w, 100, 30); fill_stroke(cr, WHITE, lw=5)
             x = -w / 2 + 35; cum = 0
             for wd in words:
                 wa = a + cum / ww * (b - a); cum += len(wd)
-                cr.set_source_rgba(*rgb(RED if wa <= tt < a + cum / ww * (b - a) else INK)); cr.move_to(x, 18); show(cr, wd); x += tw(cr, wd + ' ')
+                cr.set_source_rgba(*rgb(RED if wa <= tt < a + cum / ww * (b - a) else INK)); cr.move_to(x, 19); show(cr, wd); x += tw(cr, wd + ' ')
             cr.restore(); return
 
 def wipe(cr, t, d, color):
-    k = 0.28
+    k = 0.4
     if t < k: r = (1 - ease(t / k)) * 1200
     elif t > d - k: r = ease((t - (d - k)) / k) * 1200
     else: return
@@ -615,15 +726,33 @@ def kokoro():
             return Kokoro(os.path.join(d, 'kokoro-v1.0.onnx'), os.path.join(d, 'voices-v1.0.bin'))
     raise SystemExit('Kokoro model files not found: set KOKORO_DIR (see docstring)')
 
+import re
+PAUSE = 0.55   # silence between sentences, so each idea lands
+
+def sentences(text): return [x for x in re.split(r'(?<=[.!?])\s+', text.strip()) if x]
+
+def voice_style(k, voice):
+    """'hm_omega' or a blend like 'hm_omega:0.7+am_michael:0.3' (Indian male base, clearer diction)."""
+    if '+' not in voice and ':' not in voice: return voice
+    st = None
+    for part in voice.split('+'):
+        name, w = (part.split(':') + ['1'])[:2]; v = k.get_voice_style(name.strip()) * float(w)
+        st = v if st is None else st + v
+    return st
+
 def voiceovers(scenes, voice, speed):
+    """Returns per scene (audio, [(start, end) per sentence]) at 44.1 kHz, sentence by sentence with pauses."""
     k = None; out = []
     for s in scenes:
         text = s.get('say') or s.get('vo', '').replace('*', '')
-        if not text: out.append(np.zeros(0)); continue
-        k = k or kokoro(); a, sr = k.create(text, voice=voice, speed=speed, lang='en-us')
-        a = np.interp(np.arange(0, len(a) * SR / sr) * sr / SR, np.arange(len(a)), a)   # to 44.1 kHz
-        nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(nz[0] - 800, 0): nz[-1] + 2000] if len(nz) else a
-        out.append(a.astype(np.float32))
+        if not text: out.append((np.zeros(0, np.float32), [])); continue
+        k = k or kokoro(); style = voice_style(k, voice); parts, segs, t = [], [], 0.0
+        for sent in sentences(text):
+            a, sr = k.create(sent, voice=style, speed=speed, lang='en-us')
+            a = np.interp(np.arange(0, len(a) * SR / sr) * sr / SR, np.arange(len(a)), a)
+            nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(nz[0] - 600, 0): nz[-1] + 1500] if len(nz) else a
+            segs.append((t, t + len(a) / SR)); parts += [a, np.zeros(int(PAUSE * SR))]; t += len(a) / SR + PAUSE
+        out.append((np.concatenate(parts[:-1]).astype(np.float32), segs))
     return out
 
 def env(n, rate): return np.exp(-np.arange(n) / SR * rate)
@@ -687,11 +816,26 @@ def sfx(name):
 
 
 # ---------- render ----------
-LEAD, TAIL = 0.35, 0.55
+LEAD, TAIL = 0.6, 1.1
 
 def plan(spec):
-    scenes = spec['scenes']; vos = voiceovers(scenes, spec.get('voice', 'af_heart'), spec.get('speed', 1.05)) if '--stills' not in sys.argv else [np.zeros(int(SR * 3))] * len(scenes)
-    durs = [max(float(s.get('seconds', 0)), LEAD + len(v) / SR + TAIL, 2.2) for s, v in zip(scenes, vos)]
+    scenes = spec['scenes']
+    if '--stills' in sys.argv:
+        vos = []
+        for s in scenes:   # fake timing: ~2.4 words a second, for layout checks only
+            segs, t = [], 0.0
+            for x in sentences(s.get('vo', 'x')): n = len(x.split()) / 2.4; segs.append((t, t + n)); t += n + PAUSE
+            vos.append((np.zeros(int(max(t - PAUSE, 0.1) * SR), np.float32), segs))
+    else: vos = voiceovers(scenes, spec.get('voice', 'hm_omega:0.7+am_michael:0.3'), spec.get('speed', 0.88))
+    durs = []
+    for s, (v, segs) in zip(scenes, vos):
+        s['_vo'] = len(v) / SR; s['_segs'] = segs
+        n = len(s.get('rows', s.get('steps', [])))
+        if n:   # list items appear as they're spoken: item i with sentence i+1 (sentence 0 introduces the list)
+            starts = [LEAD + a for a, _ in segs]
+            s['_rowt'] = [starts[i + 1] if i + 1 < len(starts) else LEAD + s['_vo'] * (i + 1) / (n + 1) for i in range(n)]
+        durs.append(max(float(s.get('seconds', 0)), LEAD + len(v) / SR + TAIL, 3.0))
+    vos = [v for v, _ in vos]
     return scenes, vos, durs
 
 def draw_frame(cr, s, t, d, vo_dur, idx):
@@ -706,7 +850,7 @@ def main():
     if '--stills' in sys.argv:
         d = sys.argv[sys.argv.index('--stills') + 1]; os.makedirs(d, exist_ok=True)
         for i, s in enumerate(scenes):
-            draw_frame(cr, s, durs[i] * .75 if s['type'] != 'steps' else durs[i] - 0.5, durs[i], 2.5, i); surf.write_to_png(os.path.join(d, f'{i:02d}-{s["type"]}.png'))
+            draw_frame(cr, s, durs[i] - 0.6, durs[i], s['_vo'], i); surf.write_to_png(os.path.join(d, f'{i:02d}-{s["type"]}.png'))
         return
     total = sum(durs); work = tempfile.mkdtemp(prefix='reel-')
     # audio
