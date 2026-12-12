@@ -291,6 +291,72 @@ def person(cr, x, y, s, t, kind='vendor', mood='happy', pose='idle', hold=None, 
     cr.restore()
     return [(x + hx * s, y - bob * s + hy2 * s) for hx, hy2 in hands]
 
+def spotu(cr, x, y, s, t, mood='happy', pose='idle', look=0.0, rays=None):
+    """Spotu, StallSpot's mascot: a little market stall that walks to every market. Feet at (x, y), scale s (about 560 tall).
+    mood happy|wow|think|sad|grin; pose idle|wave|cheer|point|hop. Never speaks: reacts, the narrator talks."""
+    bob = 8 * math.sin(t * 4.5) if pose != 'cheer' else 22 * abs(math.sin(t * 7))
+    cr.save(); cr.translate(x, y - bob * s); cr.scale(s, s)
+    # legs + shoes
+    for lx in (-60, 60):
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        for wd, col in ((34, LINE), (22, SAGE)): cr.set_line_width(wd); cr.set_source_rgba(*rgb(col)); cr.move_to(lx, -80); cr.line_to(lx, -24); cr.stroke()
+        ellipse(cr, lx + 10, -14, 40, 18); fill_stroke(cr, RED, lw=5)
+    # arms
+    w8 = math.sin(t * 9)
+    A = {'idle': (-25, 25), 'wave': (-25, 140 + 25 * w8), 'cheer': (-150 - 10 * w8, 150 + 10 * w8), 'point': (-25, 95), 'hop': (-120, 120)}[pose]
+    if mood == 'think': A = (A[0], 150)
+    for side, ang in zip((-1, 1), A):
+        sx, sy = 150 * side, -230; a = math.radians(abs(ang)); hx, hy = sx + side * 120 * math.sin(a), sy + 120 * math.cos(a)
+        if mood == 'think' and side == 1: hx, hy = 70, -150
+        for wd, col in ((30, LINE), (18, SAGE)): cr.set_line_width(wd); cr.set_source_rgba(*rgb(col)); cr.move_to(sx, sy); cr.line_to(hx, hy); cr.stroke()
+        cr.arc(hx, hy, 24, 0, 2 * math.pi); fill_stroke(cr, CREAM, lw=5)
+    cr.set_line_cap(cairo.LINE_CAP_BUTT)
+    # body = stall counter with a scalloped tablecloth
+    rrect(cr, -150, -360, 300, 290, 46); fill_stroke(cr, YELLOW, lw=7)
+    cr.save(); rrect(cr, -150, -360, 300, 290, 46); cr.clip()
+    for i in range(6):
+        cr.new_sub_path(); cr.arc(-125 + i * 50, -100, 25, 0, math.pi); cr.set_source_rgba(*rgb(YELLOW_DEEP, .55)); cr.fill()
+    cr.rectangle(-150, -125, 300, 26); cr.set_source_rgba(*rgb(YELLOW_DEEP, .55)); cr.fill(); cr.restore()
+    # posts + canopy hat (tilts with mood like eyebrows)
+    tilt = {'wow': -.06, 'sad': .14, 'think': .08}.get(mood, 0) + (.04 * math.sin(t * 3) if pose == 'idle' else 0)
+    for px in (-120, 120): cr.rectangle(px - 9, -430, 18, 80); fill_stroke(cr, '#E9B872', lw=4)
+    cr.save(); cr.translate(0, -440 - (18 if mood == 'wow' else 0)); cr.rotate(tilt)
+    n = 6; w0, w1 = 290, 370
+    for i in range(n):
+        xa, xb = -w0 / 2 + i * w0 / n, -w0 / 2 + (i + 1) * w0 / n; ya, yb = -w1 / 2 + i * w1 / n, -w1 / 2 + (i + 1) * w1 / n
+        cr.move_to(xa, -70); cr.line_to(xb, -70); cr.line_to(yb, 10); cr.line_to(ya, 10); cr.close_path(); cr.set_source_rgba(*rgb(RED if i % 2 == 0 else WHITE)); cr.fill()
+    for i in range(n):
+        cr.new_sub_path(); cr.arc(-w1 / 2 + (i + .5) * w1 / n, 10, w1 / n / 2, 0, math.pi); cr.set_source_rgba(*rgb(RED if i % 2 == 0 else WHITE)); cr.fill_preserve(); cr.set_source_rgba(*rgb(LINE)); cr.set_line_width(5); cr.stroke()
+    cr.move_to(-w0 / 2, -70); cr.line_to(w0 / 2, -70); cr.line_to(w1 / 2, 10); cr.line_to(-w1 / 2, 10); cr.close_path(); cr.set_source_rgba(*rgb(LINE)); cr.set_line_width(6); cr.stroke()
+    # the logo's three yellow rays pop above the hat
+    r = rays if rays is not None else (1.0 if mood in ('wow', 'grin') or pose == 'cheer' else 0.55)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_width(20); cr.set_source_rgba(*rgb(YELLOW))
+    for a in (-32, 0, 32):
+        aa = math.radians(a - 90); r0, r1 = 95, 95 + 70 * r
+        cr.move_to(r0 * math.cos(aa), -60 + r0 * math.sin(aa) + 60); cr.line_to(r1 * math.cos(aa), -60 + r1 * math.sin(aa) + 60); cr.stroke()
+    cr.set_line_cap(cairo.LINE_CAP_BUTT); cr.restore()
+    # face on the counter
+    ey = -255; blink = (t % 3.1) < 0.12 and mood not in ('wow',)
+    for ex in (-58, 58):
+        if blink:
+            cr.set_source_rgba(*rgb(LINE)); cr.set_line_width(7); cr.move_to(ex - 22, ey); cr.line_to(ex + 22, ey); cr.stroke(); continue
+        ry = 50 if mood == 'wow' else 42
+        ellipse(cr, ex, ey, 36, ry); fill_stroke(cr, WHITE, lw=6)
+        lx, ly = (look * 10, -14) if mood == 'think' else (look * 10, 6)
+        cr.set_source_rgba(*rgb(LINE)); cr.arc(ex + lx, ey + ly, 16 if mood != 'wow' else 12, 0, 2 * math.pi); cr.fill()
+        cr.set_source_rgba(*rgb(WHITE)); cr.arc(ex + lx + 6, ey + ly - 6, 5, 0, 2 * math.pi); cr.fill()
+    for ex in (-100, 100): cr.set_source_rgba(*rgb(CORAL, .6)); cr.arc(ex, -195, 18, 0, 2 * math.pi); cr.fill()
+    my = -180
+    if mood == 'wow': ellipse(cr, 0, my, 22, 28); fill_stroke(cr, '#8E3B3B', lw=5)
+    elif mood == 'grin':
+        cr.move_to(-46, my - 12); cr.curve_to(-36, my + 40, 36, my + 40, 46, my - 12); cr.close_path(); fill_stroke(cr, '#8E3B3B', lw=5)
+        ellipse(cr, 0, my + 16, 18, 9); cr.set_source_rgba(*rgb(CORAL)); cr.fill()
+    elif mood == 'sad': cr.set_source_rgba(*rgb(LINE)); cr.set_line_width(7); cr.move_to(-30, my + 10); cr.curve_to(-12, my - 10, 12, my - 10, 30, my + 10); cr.stroke()
+    elif mood == 'think': cr.set_source_rgba(*rgb(LINE)); cr.set_line_width(7); cr.move_to(-20, my + 2); cr.line_to(22, my - 4); cr.stroke()
+    else: cr.set_source_rgba(*rgb(LINE)); cr.set_line_width(7); cr.move_to(-36, my - 6); cr.curve_to(-16, my + 20, 16, my + 20, 36, my - 6); cr.stroke()
+    cr.restore()
+
+
 def bubble(cr, x, y, text, a, tail=(0, 0), size=46, maxw=560, fill=WHITE):
     if a <= 0.01: return
     font(cr, size); lines = wrap(cr, text, maxw - 60); w = min(maxw, max(tw(cr, l) for l in lines) + 70); h = len(lines) * size * 1.2 + 50
