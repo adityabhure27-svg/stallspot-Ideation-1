@@ -117,3 +117,10 @@ select t.ok((select wants_help and phone is not distinct from (select contact_ph
 select t.ok((select wants_help from public.admin_outreach_overview() where event_id = t.get('lm3')) = 1, 'the outreach list counts them');
 select t.root();
 select t.ok(exists (select 1 from public.notifications where kind = 'listing.help' and entity_id = t.get('lm3')), 'admins are told');
+
+-- Gather meetups stay out of event cards (owner, 12 Dec)
+select t.root();
+insert into public.events (organizer_id, title, slug, city, category, operating_mode, starts_at, status, published_at)
+values (t.get('org_rohan'), 'Vendor Chai Meetup', 'vendor-chai-meetup', 'Nagpur', 'meetup', 'lead_generation', now() + interval '4 days', 'published', now());
+select t.ok(not exists (select 1 from public.discover_events(p_limit => 48) where category = 'meetup'), 'search and home rails show no meetups');
+select t.ok(exists (select 1 from public.discover_events(p_category => 'meetup', p_limit => 48)), 'the Gather page still lists meetups');

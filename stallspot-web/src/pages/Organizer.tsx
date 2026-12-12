@@ -218,8 +218,8 @@ function CoverForm({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void })
   return (
     <Card>
       <h2>Cover photo</h2>
-      <div className="ev-hero" style={{ aspectRatio: '21 / 8', minHeight: 140 }}><Cover wide row={{ id: ev.id, category: (ev as { category?: string }).category, cover_image_path: cover }} /></div>
-      <p className="small muted">{cover ? 'Shown on your event page and listing cards.' : 'Until you upload a photo, visitors see a branded StallSpot cover for this category.'} Landscape JPG, PNG or WebP up to 5 MB.</p>
+      <div className="ev-hero" style={{ aspectRatio: '21 / 8', minHeight: 140 }}><Cover wide row={{ id: ev.id, category: (ev as { category?: string }).category, city: ev.city, cover_image_path: cover }} /></div>
+      <p className="small muted">{cover ? 'Shown on your event page and listing cards.' : 'Until you upload a photo, visitors see a StallSpot cover with your city’s landmark (or a pattern for this category).'} Landscape JPG, PNG or WebP up to 5 MB.</p>
       <div className="row">
         <label className="btn" style={{ cursor: 'pointer' }}>{a.busy === 'up' ? 'Uploading…' : cover ? 'Replace photo' : 'Upload photo'}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = '' }} /></label>

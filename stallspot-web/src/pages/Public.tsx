@@ -118,7 +118,7 @@ export function EventPage() {
         </div>
         {/* Stall-first: a compact header, then the stall map straight away (like picking seats); details follow below. */}
         <section className={`glass-strong ev-head ${stallFirst ? 'ev-head-compact' : ''}`} data-tour="event-head">
-          <div className="ev-thumb"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: (ev as { cover_image_path?: string | null }).cover_image_path }} /></div>
+          <div className="ev-thumb"><Cover wide row={{ id: ev.id, category: cat.key, city: ev.city, cover_image_path: (ev as { cover_image_path?: string | null }).cover_image_path }} /></div>
           <div className="ev-head-text">
             {(!stallFirst || ev.is_original || ['registration_closed', 'ongoing'].includes(ev.status)) && <div className="row">
               {ev.is_original && <Link to="/family/originals" className="badge original-inline">StallSpot Original</Link>}
@@ -223,7 +223,7 @@ function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
         <SaveButton row={{ id: ev.id, slug: ev.slug, title: ev.title, is_saved: isSaved }} className="icon-btn save" />
       </div>
       <section className="glass-strong ev-head" data-tour="event-head">
-        <div className="ev-thumb"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: ev.cover_image_path }} /></div>
+        <div className="ev-thumb"><Cover wide row={{ id: ev.id, category: cat.key, city: ev.city, cover_image_path: ev.cover_image_path }} /></div>
         <div className="ev-head-text">
           <div className="row"><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="neutral">Listed by StallSpot</Badge></div>
           <h1>{ev.title}</h1>

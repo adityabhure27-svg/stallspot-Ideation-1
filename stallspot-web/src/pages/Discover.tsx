@@ -5,6 +5,7 @@ import { friendlyError, likeText, must, ok } from '../lib/api'
 import { useSession } from '../lib/session'
 import { MODE, when } from '../lib/labels'
 import { BrandLogo, CATEGORIES, catOf, CoverArt, HeroArt, Icon } from '../components/Brand'
+import { CityArt, cityKey } from '../components/CityArt'
 import { PILLARS } from '../lib/family'
 import { Button, Empty, ErrorNote, useAsync, useTitle, useToast } from '../ui'
 
@@ -20,7 +21,9 @@ export async function discover(p: Query): Promise<DiscoverRow[]> {
     p_q: likeText(p.q), p_city: likeText(p.city), p_category: p.category || undefined, p_from: p.from || undefined, p_to: p.to || undefined,
     p_sort: p.sort ?? 'soonest', p_saved_only: p.saved ?? false, ...(p.original ? { p_original: true } : {}), p_limit: p.limit ?? 12, p_offset: p.offset ?? 0,
   })
-  return must(res) as unknown as DiscoverRow[]
+  const rows = must(res) as unknown as DiscoverRow[]
+  // Gather meetups have their own page and stay out of event cards (the database does this too, from migration 2600)
+  return p.category === 'meetup' || p.saved ? rows : rows.filter(r => r.category !== 'meetup')
 }
 async function cities() { return must(await supabase.rpc('public_event_cities')) as { city: string; event_count: number }[] }
 
@@ -79,9 +82,9 @@ export function SaveButton({ row, className = 'icon-btn save', withText = false 
   )
 }
 
-export function Cover({ row, wide = false }: { row: { id: string; category?: string | null; cover_image_path?: string | null }; wide?: boolean }) {
+export function Cover({ row, wide = false }: { row: { id: string; category?: string | null; cover_image_path?: string | null; city?: string | null }; wide?: boolean }) {
   const url = coverUrl(row.cover_image_path)
-  return url ? <img src={url} alt="" loading="lazy" /> : <CoverArt seed={row.id} category={row.category} wide={wide} />
+  return url ? <img src={url} alt="" loading="lazy" /> : cityKey(row.city) ? <CityArt city={row.city} wide={wide} /> : <CoverArt seed={row.id} category={row.category} wide={wide} />
 }
 
 export function EventCard({ e }: { e: DiscoverRow }) {
@@ -145,7 +148,7 @@ function SearchBar({ initial, cityList, compact = false }: { initial?: { q?: str
 }
 
 function CategoryGrid({ active }: { active?: string }) {
-  const items = [...CATEGORIES.filter(c => c.key !== 'other'), { key: '', label: 'All Events', icon: 'grid', bg: '#10172A', fg: '#FECF03' }]
+  const items = [...CATEGORIES.filter(c => c.key !== 'other' && c.key !== 'meetup'), { key: '', label: 'All Events', icon: 'grid', bg: '#10172A', fg: '#FECF03' }]
   return (
     <nav className="cats" aria-label="Browse by category">
       {items.map(c => (
@@ -291,7 +294,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
           <div className="pill-row" role="group" aria-label="Category">
             <button className={`pill ${!category ? 'on' : ''}`} aria-pressed={!category} onClick={() => set('category', '')}>All</button>
             <button className={`pill ${originals ? 'on' : ''}`} aria-pressed={originals} onClick={() => set('originals', originals ? '' : '1')}>StallSpot Originals</button>
-            {CATEGORIES.map(c => <button key={c.key} className={`pill ${category === c.key ? 'on' : ''}`} aria-pressed={category === c.key} onClick={() => set('category', c.key)}>{c.label}</button>)}
+            {CATEGORIES.filter(c => c.key !== 'meetup').map(c => <button key={c.key} className={`pill ${category === c.key ? 'on' : ''}`} aria-pressed={category === c.key} onClick={() => set('category', c.key)}>{c.label}</button>)}
           </div>
         )}
         <div className="row between">
