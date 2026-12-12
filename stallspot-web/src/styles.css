@@ -497,3 +497,5 @@ html.touring body { padding-bottom: 60vh }
 .invite-bar { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px rgba(16, 23, 42, .22) }
 @media (max-width: 860px) { .invite-bar { bottom: calc(86px + env(safe-area-inset-bottom)) } .vlogo { width: 80px; height: 80px } }
 .invite-one { min-width: min(100%, 320px) }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px }
+.stat-row .card { gap: 4px }

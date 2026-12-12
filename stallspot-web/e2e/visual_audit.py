@@ -23,7 +23,7 @@ PAGES = {
     'candle-craft-co': ['/vendor', '/vendor/requests', '/vendor/bookings', '/vendor/payments', '/vendor/help', '/vendor/brand', '/vendor/profile'],
     'kp-collective': ['/organizer', '/organizer/events', '/organizer/events/#first', '/organizer/leads', '/organizer/vendors', '/organizer/bookings',
                       '/organizer/payments', '/organizer/plans', '/organizer/analytics', '/organizer/help', '/organizer/staff', '/organizer/settings'],
-    'admin': ['/admin', '/admin/organizers', '/admin/plans', '/admin/payments', '/admin/reports', '/admin/audit', '/admin/family', '/admin/outreach', '/admin/settings'],
+    'admin': ['/admin', '/admin/organizers', '/admin/plans', '/admin/payments', '/admin/reports', '/admin/audit', '/admin/family', '/admin/outreach', '/admin/brands', '/admin/settings'],
 }
 
 # Yellow buttons actually on screen together at the current scroll position (pinned bars can hide themselves while the

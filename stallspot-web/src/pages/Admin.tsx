@@ -372,3 +372,75 @@ function ListingVendors({ eventId }: { eventId: string }) {
     </div>
   )
 }
+
+/* ---------------- brand census: small brands selling at flea markets, with invites ready ---------------- */
+type Census = { total: number; this_week: number; today: number; invites_ready: number; joined: number; by_status: Record<string, number>; by_city: { city: string; n: number }[]; by_category: { category: string; n: number }[] }
+const BRAND: Record<string, [string, 'neutral' | 'info' | 'warn' | 'good' | 'bad' | 'brand']> = {
+  new: ['Found', 'neutral'], no_contact: ['DM ready', 'warn'], drafted: ['Email drafted', 'warn'], sent: ['Invited', 'info'], replied: ['Replied', 'brand'], joined: ['Joined', 'good'], opted_out: ['Opted out', 'bad'], skip: ['Skipped', 'neutral'],
+}
+/** Small brands seen selling at flea markets (found daily from public pages), with an invite ready for each. */
+export function AdminBrands() {
+  const census = useAsync(async () => (await rpc('admin_brand_census', {})) as unknown as Census, [])
+  const [st, setSt] = useState('')
+  const [city, setCity] = useState('')
+  const [q, setQ] = useState('')
+  const rows = useAsync(async () => {
+    let r = supabase.from('brand_prospects').select('*').order('first_seen', { ascending: false }).order('name').limit(200)
+    if (st) r = r.eq('status', st)
+    if (city) r = r.eq('city', city)
+    if (q.trim()) r = r.or(`name.ilike.%${q.trim().replace(/[%,()]/g, '')}%,category.ilike.%${q.trim().replace(/[%,()]/g, '')}%`)
+    return must(await r)
+  }, [st, city, q])
+  const a = useAction()
+  const c = census.data
+  const setStatus = (id: string, s: string) => a.run(id + s, () => rpc('admin_set_brand_status', { p_id: id, p_status: s }), 'Updated').then(() => { rows.reload(); census.reload() })
+  const copy = (t: string) => void navigator.clipboard?.writeText(t)
+  return (
+    <div className="page">
+      <h1>Brands</h1>
+      <p className="small muted">Small brands seen selling at flea markets, found every day from public pages (market vendor lists, articles, brand sites, public Instagram profiles that come up in search). Each has an invite ready to create their StallSpot brand page; you send it from your own email or Instagram. Also in the Buzz tracker (Brands tab).</p>
+      <ErrorNote error={census.error} onRetry={census.reload} />
+      {c && <div className="stat-row">
+        {[['Brands found', c.total], ['New this week', c.this_week], ['Invites ready', c.invites_ready], ['Invited', (c.by_status.sent ?? 0) + (c.by_status.replied ?? 0)], ['Joined StallSpot', c.joined]].map(([l, n]) => (
+          <Card key={String(l)}><span className="small muted">{l}</span><strong style={{ fontSize: 28 }}>{n}</strong></Card>))}
+      </div>}
+      {c && c.by_city.length > 0 && <Card><h2>Where they are</h2><div className="row" style={{ flexWrap: 'wrap' }}>
+        {c.by_city.map(x => <button key={x.city} type="button" className={`pill ${city === x.city ? 'on' : ''}`} aria-pressed={city === x.city} onClick={() => setCity(city === x.city ? '' : x.city)}>{x.city} · {x.n}</button>)}</div>
+        <p className="small muted" style={{ marginTop: 8 }}>Top categories: {c.by_category.map(x => `${x.category} (${x.n})`).join(', ') || 'none yet'}</p></Card>}
+      <Card>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <input type="search" aria-label="Search brands" placeholder="Search brand or category" value={q} onChange={e => setQ(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
+          <select aria-label="Status" value={st} onChange={e => setSt(e.target.value)}><option value="">All statuses</option>{Object.entries(BRAND).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
+        </div>
+        <ErrorNote error={rows.error ?? a.error} onRetry={rows.reload} />
+        {rows.loading && !rows.data && <Loading />}
+        {rows.data && rows.data.length === 0 && <Empty title="No brands yet.">The daily brand census adds them each morning.</Empty>}
+        {rows.data?.map(b => {
+          const s = BRAND[b.status] ?? [b.status, 'neutral' as const]
+          return (
+            <details key={b.id} className="list-item" style={{ display: 'block' }}>
+              <summary className="row between" style={{ cursor: 'pointer', minHeight: 44 }}>
+                <span className="stack" style={{ gap: 2 }}><strong>{b.name}</strong><span className="small muted">{[b.category, b.city, b.seen_at].filter(Boolean).join(' · ')}</span></span>
+                <StatusBadge value={s} />
+              </summary>
+              <div className="stack" style={{ gap: 8, marginTop: 8 }}>
+                <span className="small">{[b.instagram ? `@${b.instagram}` : null, b.email, b.phone].filter(Boolean).join(' · ') || 'No contact published'}</span>
+                <div className="row" style={{ flexWrap: 'wrap' }}>
+                  {b.instagram && <a className="btn btn-ghost" href={`https://www.instagram.com/${b.instagram}/`} target="_blank" rel="noopener noreferrer nofollow">Instagram</a>}
+                  {b.website && <a className="btn btn-ghost" href={b.website} target="_blank" rel="noopener noreferrer nofollow">Website</a>}
+                  {b.contact_source && <a className="btn btn-ghost" href={b.contact_source} target="_blank" rel="noopener noreferrer nofollow">Where we found them</a>}
+                </div>
+                {b.invite_body && <><p className="field-label">{b.email ? 'Invite email (also in your Gmail drafts)' : 'Invite message to paste in a DM'}{b.invite_subject ? `: ${b.invite_subject}` : ''}</p>
+                  <p className="small" style={{ whiteSpace: 'pre-line', margin: 0 }}>{b.invite_body}</p>
+                  <div className="row"><Button onClick={() => copy(b.invite_body!)}>Copy message</Button>
+                    {b.email && <a className="btn" href={`mailto:${b.email}?subject=${encodeURIComponent(b.invite_subject ?? 'Your brand on StallSpot')}&body=${encodeURIComponent(b.invite_body)}`}>Open in email</a>}</div></>}
+                <div className="row" style={{ flexWrap: 'wrap' }}>
+                  {['sent', 'replied', 'joined', 'skip', 'opted_out'].filter(k => k !== b.status).map(k => <Button key={k} variant="ghost" busy={a.busy === b.id + k} onClick={() => void setStatus(b.id, k)}>Mark {BRAND[k][0].toLowerCase()}</Button>)}
+                </div>
+              </div>
+            </details>)
+        })}
+      </Card>
+    </div>
+  )
+}
