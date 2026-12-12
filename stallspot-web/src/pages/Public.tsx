@@ -54,7 +54,7 @@ export function EventPage() {
     if (!session || !available.includes('vendor')) return
     const p = takePending(slug); if (!p) return
     const call = rpc as unknown as (fn: string, args: unknown) => Promise<unknown>
-    void resume.run('resume', () => call(p.fn, p.args), p.fn === 'rsvp_meetup' ? 'Your RSVP is in' : p.fn === 'submit_lead' ? 'Your message was sent to the organizer' : 'Your stall request was sent to the organizer')
+    void resume.run('resume', () => call(p.fn, p.args), p.fn === 'rsvp_meetup' ? 'Your RSVP is in' : p.fn === 'want_stall' ? 'Noted: we’ll tell the organizer' : p.fn === 'submit_lead' ? 'Your message was sent to the organizer' : 'Your stall request was sent to the organizer')
   }, [session, available, slug]) // eslint-disable-line react-hooks/exhaustive-deps
   // Bring the form into view when a vendor starts an action (it lives below the event details).
   useEffect(() => {
@@ -82,6 +82,7 @@ export function EventPage() {
   if (error) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   if (!data) return <NotFound what="event" />
   const { ev, org, cats, isSaved } = data
+  if (ev.listing_only) return <ListedEvent ev={ev} isSaved={isSaved} />
   const cat = catOf((ev as { category?: string }).category)
   const isMeetup = cat.key === 'meetup'
   const canLead = ev.operating_mode !== 'website_booking' && !isMeetup
@@ -202,6 +203,106 @@ export function EventPage() {
         </div>}
       </div>
     </>
+  )
+}
+
+/**
+ * A market StallSpot listed from its organizer's public page ("Listed by StallSpot"): facts and a link to the organizer,
+ * no stall booking. Vendors tap "I want a stall here" (that demand is what we show the organizer when we invite them);
+ * the organizer can ask to claim the listing or take it down.
+ */
+type ListedEv = { id: string; slug: string; title: string; city: string | null; venue_name: string | null; venue_address: string | null; category: string; starts_at: string | null; ends_at: string | null; timezone: string; description: string | null; external_url: string | null }
+function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
+  const cat = catOf(ev.category)
+  const place = [ev.venue_name, ev.city].filter(Boolean).join(', ')
+  const mapsUrl = place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueLine(ev.venue_name, ev.venue_address, ev.city))}` : null
+  return (
+    <div className="page">
+      <div className="row between ev-crumbs">
+        <nav aria-label="Breadcrumb" className="small crumbs"><Link to="/explore">Explore</Link> / <Link to={`/explore?category=${cat.key}`}>{cat.label}</Link></nav>
+        <SaveButton row={{ id: ev.id, slug: ev.slug, title: ev.title, is_saved: isSaved }} className="icon-btn save" />
+      </div>
+      <section className="glass-strong ev-head" data-tour="event-head">
+        <div className="ev-thumb"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: null }} /></div>
+        <div className="ev-head-text">
+          <div className="row"><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="neutral">Listed by StallSpot</Badge></div>
+          <h1>{ev.title}</h1>
+          <div className="facts">
+            <div className="fact"><Icon name="calendar" /><span>{when(ev.starts_at, ev.ends_at, ev.timezone)}</span></div>
+            <div className="fact"><Icon name="pin" /><span>{place || 'Venue to be announced'}{mapsUrl && <> · <a href={mapsUrl} target="_blank" rel="noreferrer">Directions</a></>}</span></div>
+          </div>
+          <p className="small">This organizer doesn’t take stall bookings on StallSpot yet. We listed their market so you can find it. <Link to="/help#listed">What “Listed” means</Link></p>
+        </div>
+      </section>
+      <div className="split ev-split">
+        <div className="main stack">
+          {ev.description && <Card><h2>About this market</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.description}</p></Card>}
+          <Card>
+            <h2>Book a stall with the organizer</h2>
+            <p className="small">Stalls, prices and payment are handled by the organizer on their own page. Check their terms before you pay anyone.</p>
+            {ev.external_url && <a className="btn btn-dark" href={ev.external_url} target="_blank" rel="noopener noreferrer nofollow" style={{ alignSelf: 'flex-start' }}>Open the organizer’s page <Icon name="arrow" size={18} /></a>}
+          </Card>
+          <OrganizerAsk eventId={ev.id} />
+        </div>
+        <aside className="side">
+          <div className="glass-strong cta-panel" data-tour="want-stall" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <span className="eyebrow">For vendors</span>
+            <h3>Want a stall here?</h3>
+            <WantStall ev={ev} />
+          </div>
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+function WantStall({ ev }: { ev: { id: string; slug: string; city: string | null } }) {
+  const { session } = useSession()
+  const q = useAsync(async () => (await rpc('listing_status', { p_event: ev.id })) as unknown as { interested: number; mine: boolean } | null, [ev.id, session?.user.id])
+  const a = useAction()
+  const [join, setJoin] = useState(false)
+  const n = q.data?.interested ?? 0
+  const want = () => a.run('want', () => rpc('want_stall', { p_event: ev.id }), 'Noted: we’ll tell the organizer').then(() => q.reload())
+  const undo = () => a.run('undo', () => rpc('withdraw_stall_interest', { p_event: ev.id }), 'Removed').then(() => q.reload())
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      {n > 0 && <span className="small"><strong>{n} vendor{n === 1 ? '' : 's'}</strong> want{n === 1 ? 's' : ''} a stall here</span>}
+      {q.data?.mine ? <>
+        <Note tone="good">You’re on the list. We’ll show the organizer that vendors want stalls here, and tell you if stall booking opens on StallSpot.</Note>
+        <Button variant="ghost" busy={a.busy === 'undo'} onClick={undo} style={{ alignSelf: 'flex-start' }}>Take me off the list</Button>
+      </> : <>
+        <p className="small muted">Tap to show the organizer there’s demand. It’s free, and it isn’t a booking.</p>
+        {!join && <Button variant="primary" busy={a.busy === 'want'} onClick={() => (session ? void want() : setJoin(true))} style={{ alignSelf: 'flex-start' }}>I want a stall here</Button>}
+        {join && !session && <QuickJoin city={ev.city} next={`/e/${ev.slug}`} verb="add me" onReady={() => void want()} onPending={() => savePending({ slug: ev.slug, fn: 'want_stall', args: { p_event: ev.id } })} />}
+      </>}
+      <ErrorNote error={a.error ?? q.error} />
+    </div>
+  )
+}
+
+/** "Are you the organizer?": claim the listing (we send a private claim link) or ask us to take it down. No sign-in needed. */
+function OrganizerAsk({ eventId }: { eventId: string }) {
+  const [open, setOpen] = useState(false)
+  const [kind, setKind] = useState<'claim' | 'remove'>('claim')
+  const [contact, setContact] = useState('')
+  const [note, setNote] = useState('')
+  const [done, setDone] = useState(false)
+  const a = useAction()
+  const send = (e: FormEvent) => { e.preventDefault(); void a.run('send', () => rpc('listing_contact_request', { p_event: eventId, p_kind: kind, p_contact: contact, p_note: note || undefined }), 'Sent to StallSpot').then(ok => ok && setDone(true)) }
+  return (
+    <Card tour="organizer-ask">
+      <h2>Are you the organizer?</h2>
+      <p className="small">Claim this listing to take stall requests and payments here, free for your first event. Or ask us to take it down; we remove it within 2 working days.</p>
+      {done ? <Note tone="good">{kind === 'claim' ? 'Thanks. We’ll check it’s you and send your private claim link.' : 'Thanks. We’ll confirm it’s you and remove the listing.'}</Note>
+        : !open ? <Button onClick={() => setOpen(true)} style={{ alignSelf: 'flex-start' }}>I run this market</Button>
+        : <form className="stack" onSubmit={send}>
+            <Pills label="I’d like to" value={kind} onChange={setKind} options={[['claim', 'Claim it'], ['remove', 'Take it down']]} />
+            <Field label="Your email or phone" hint="So we can confirm it’s you"><input required maxLength={160} value={contact} onChange={e => setContact(e.target.value)} /></Field>
+            <Field label="Anything else? (optional)"><textarea maxLength={500} value={note} onChange={e => setNote(e.target.value)} /></Field>
+            <ErrorNote error={a.error} />
+            <Button variant="primary" busy={a.busy === 'send'} style={{ alignSelf: 'flex-start' }}>Send</Button>
+          </form>}
+    </Card>
   )
 }
 
@@ -409,7 +510,7 @@ export function Start() {
   const next = safeNext(params.get('next'))
   const carry = next !== '/' ? `?next=${encodeURIComponent(next)}` : ''
   useTitle('Set up your workspace')
-  const [tab, setTab] = useState<'vendor' | 'organizer'>('vendor')
+  const [tab, setTab] = useState<'vendor' | 'organizer'>(params.get('as') === 'organizer' || next.startsWith('/claim/') ? 'organizer' : 'vendor')
   const [v, setV] = useState({ business: '', category: '', city: '', phone: '', desc: '' })
   const [o, setO] = useState({ name: '', city: '', legal: '', phone: '', email: '', gst: '', host: 'event_organizer' })
   const a = useAction()
@@ -421,7 +522,7 @@ export function Start() {
   const doOrg = (e: FormEvent) => { e.preventDefault(); a.run('o', async () => {
     const oid = await rpc('apply_as_organizer', { p_display_name: o.name, p_city: o.city || undefined, p_legal_name: o.legal || undefined, p_contact_phone: o.phone || undefined, p_contact_email: o.email || undefined, p_gst_number: o.gst || undefined })
     if (o.host !== 'event_organizer') ok(await supabase.from('organizer_profiles').update({ host_type: o.host }).eq('id', oid))
-    await refresh(); setCurrent('organizer'); nav('/organizer')
+    await refresh(); setCurrent('organizer'); nav(next !== '/' ? next : '/organizer')
   }, 'Organizer application sent') }
   return (
     <div className="page" style={{ maxWidth: 720 }}>

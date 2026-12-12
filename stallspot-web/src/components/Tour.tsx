@@ -10,7 +10,7 @@ import { useSession } from '../lib/session'
  * account (user metadata), so they don't repeat on another device. Steps whose element isn't on the page are skipped.
  */
 type Step = { target: string; title: string; body: string; optional?: boolean }
-type TourKey = 'home' | 'event' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help' | 'family' | 'gifting'
+type TourKey = 'home' | 'event' | 'listed' | 'claim' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help' | 'family' | 'gifting'
 
 const TOURS: Record<TourKey, Step[]> = {
   home: [
@@ -30,6 +30,15 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'refund-terms', title: 'Refund terms', body: 'Each organizer sets their own cancellation and refund terms. Read them before you request; you pay and get refunds from the organizer directly.', optional: true },
     { target: 'rsvp', title: 'RSVP for free', body: 'Meetups are free. Tap RSVP; if it’s full you join the waitlist and we tell you when a spot opens.', optional: true },
     { target: 'vendor-panel', title: 'Send it in one step', body: 'When you send a request, add your business name, phone, email and a password once. Nothing is booked until the organizer confirms your payment.' },
+  ],
+  // an event page for a market StallSpot listed from its organizer's page (shown instead of the event tour there)
+  listed: [
+    { target: 'event-head', title: 'Listed by StallSpot', body: 'This organizer doesn’t take bookings on StallSpot yet. We listed their market so you can find it; book with them on their own page.' },
+    { target: 'want-stall', title: 'Want a stall here?', body: 'Tap “I want a stall here”. It’s free and isn’t a booking: we show the organizer the demand and tell you if booking opens on StallSpot.' },
+    { target: 'organizer-ask', title: 'Run this market?', body: 'Organizers can claim the listing to take stall requests here, or ask us to take it down.', optional: true },
+  ],
+  claim: [
+    { target: 'claim-event', title: 'Your market, already listed', body: 'Vendors can find it on StallSpot. Claim it and it becomes your draft event, with the vendors who asked for a stall.' },
   ],
   vendor: [
     { target: 'nav-/explore', title: 'Find events', body: 'Browse markets and open one to pick a stall.' },
@@ -77,6 +86,7 @@ const TOURS: Record<TourKey, Step[]> = {
 function tourFor(path: string): TourKey | null {
   if (path === '/') return 'home'
   if (path.startsWith('/e/')) return 'event'
+  if (path.startsWith('/claim/')) return 'claim'
   if (/^\/organizer\/events\/[^/]+$/.test(path)) return 'org-event'
   if (path === '/organizer') return 'organizer'
   if (path === '/vendor') return 'vendor'
@@ -123,16 +133,17 @@ export function TourProvider({ children }: { children: ReactNode }) {
   }, [seenAll, session])
 
   /** Start once the first step's element exists (pages load their data first); skip steps that never appear. */
-  const start = useCallback((k: TourKey) => {
+  const start = useCallback((k: TourKey, replay = false) => {
     let tries = 0
     const tick = () => {
+      if (k === 'event' && find('want-stall')) { if (replay || !seenAll().has('listed')) setRun({ key: 'listed', steps: TOURS.listed.filter(s => find(s.target)), i: 0 }); return }
       const steps = TOURS[k].filter(s => find(s.target))
       if (TOURS[k].every(s => s.optional || steps.includes(s)) || tries > 24) { if (steps.length) setRun({ key: k, steps, i: 0 }); return }
       tries++; timer = window.setTimeout(tick, 250)
     }
     let timer = window.setTimeout(tick, 400)
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [seenAll])
 
   useEffect(() => {
     setRun(null)
@@ -142,7 +153,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   const end = () => { if (run) markSeen(run.key); setRun(null) }
   return (
-    <Ctx.Provider value={{ replay: () => { if (key) start(key) }, available: !!key }}>
+    <Ctx.Provider value={{ replay: () => { if (key) start(key, true) }, available: !!key }}>
       {children}
       {run && <TourCard step={run.steps[run.i]} i={run.i} n={run.steps.length}
         onBack={() => setRun({ ...run, i: run.i - 1 })}

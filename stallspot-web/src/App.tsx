@@ -9,6 +9,7 @@ import { TourButton, TourProvider } from './components/Tour'
 import { LegalGate } from './components/Consent'
 import { ConnectionBanner, ErrorBoundary, NotFound } from './components/States'
 import { AdminLogin, AuthPage, EventPage, ResetPassword, Start } from './pages/Public'
+import { ClaimPage } from './pages/Claim'
 import { Explore, Footer, Home } from './pages/Discover'
 import { useTitle } from './ui'
 
@@ -35,7 +36,8 @@ const planPages = () => import('./pages/Plans')
 const OrgPlans = lazyNamed(planPages, 'OrgPlans'), AdminPlanPayments = lazyNamed(planPages, 'AdminPlanPayments')
 const StaffHome = lazyNamed(() => import('./pages/Staff'), 'StaffHome')
 const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = lazyNamed(adminPages, 'AdminOrganizers'), AdminPlans = lazyNamed(adminPages, 'AdminPlans'),
-  AdminAudit = lazyNamed(adminPages, 'AdminAudit'), AdminSettings = lazyNamed(adminPages, 'AdminSettings'), AdminFamily = lazyNamed(adminPages, 'AdminFamily')
+  AdminAudit = lazyNamed(adminPages, 'AdminAudit'), AdminSettings = lazyNamed(adminPages, 'AdminSettings'), AdminFamily = lazyNamed(adminPages, 'AdminFamily'),
+  AdminOutreach = lazyNamed(adminPages, 'AdminOutreach')
 
 type Item = [to: string, label: string, icon: string]
 const NAV: Record<Workspace, Item[]> = {
@@ -44,7 +46,7 @@ const NAV: Record<Workspace, Item[]> = {
   organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/bookings', 'Bookings', 'ticket'],
     ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
   staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
-  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'], ['/admin/audit', 'Audit log', 'list'], ['/admin/family', 'StallSpot family', 'sparkle'], ['/admin/settings', 'Settings', 'settings']],
+  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'], ['/admin/audit', 'Audit log', 'list'], ['/admin/family', 'StallSpot family', 'sparkle'], ['/admin/outreach', 'Outreach', 'inbox'], ['/admin/settings', 'Settings', 'settings']],
 }
 const HOME: Record<Workspace, string> = { vendor: '/vendor', organizer: '/organizer', staff: '/staff', admin: '/admin' }
 const WS_LABEL: Record<Workspace, string> = { vendor: 'Vendor', organizer: 'Organizer', staff: 'Staff', admin: 'Admin' }
@@ -274,6 +276,7 @@ export default function App() {
             <Route path="/signin" element={<PublicShell><AuthPage mode="signin" /></PublicShell>} />
             <Route path="/signup" element={<PublicShell><AuthPage mode="signup" /></PublicShell>} />
             <Route path="/reset-password" element={<PublicShell><ResetPassword /></PublicShell>} />
+            <Route path="/claim/:token" element={<PublicShell><ClaimPage /></PublicShell>} />
             <Route path="/start" element={<PublicShell><Start /></PublicShell>} />
             <Route path="/legal" element={<PublicShell><LegalIndex /></PublicShell>} />
             <Route path="/legal/:doc" element={<PublicShell><LegalPage /></PublicShell>} />
@@ -307,6 +310,7 @@ export default function App() {
             <Route path="/admin/reports" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminReports /></WorkspaceShell></Need>} />
             <Route path="/admin/audit" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminAudit /></WorkspaceShell></Need>} />
             <Route path="/admin/family" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminFamily /></WorkspaceShell></Need>} />
+            <Route path="/admin/outreach" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOutreach /></WorkspaceShell></Need>} />
             <Route path="/admin/settings" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSettings /></WorkspaceShell></Need>} />
             <Route path="*" element={<PublicShell><NotFound /></PublicShell>} />
           </Routes>

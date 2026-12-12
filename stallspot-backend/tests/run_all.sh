@@ -14,6 +14,7 @@ $PSQL -f tests/test_brand_alerts.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[
 $PSQL -f tests/test_plans.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 $PSQL -f tests/test_compliance.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 $PSQL -f tests/test_family.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
+$PSQL -f tests/test_listings.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 $PSQL -f tests/test_hardening.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 ./tests/test_concurrency.sh
 $PSQL -f tests/test_event_edges.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'  # last: it cancels the shared test event

@@ -168,7 +168,7 @@ export function VendorActivity({ section = 'overview' }: { section?: VendorSecti
       {data.L.length > 0 && <Card><h2>Enquiries, callbacks &amp; meetups</h2>{data.L.map(l => (
         <div className="list-item" key={l.id}>
           <div className="stack" style={{ gap: 4, flex: 1 }}><strong>{evName(l.event_id)}</strong>
-            <span className="small muted">{l.lead_type === 'rsvp' ? 'Meetup RSVP' : l.lead_type === 'callback' ? `Callback · ${l.callback_window ?? 'any time'}` : 'Enquiry'} · {ago(l.created_at)}{l.lead_type === 'rsvp' ? '' : ' · not a booking'}</span>
+            <span className="small muted">{l.lead_type === 'rsvp' ? 'Meetup RSVP' : l.lead_type === 'interest' ? 'You want a stall here' : l.lead_type === 'callback' ? `Callback · ${l.callback_window ?? 'any time'}` : 'Enquiry'} · {ago(l.created_at)}{l.lead_type === 'rsvp' ? '' : ' · not a booking'}</span>
             {l.message && <span className="small">“{l.message}”</span>}
             {l.vendor_reply && <Note tone="good"><strong>Organizer:</strong> {l.vendor_reply}</Note>}</div>
           <StatusBadge value={l.lead_type === 'rsvp' ? rsvpLabel(l) : label(LEAD, l.status)} />

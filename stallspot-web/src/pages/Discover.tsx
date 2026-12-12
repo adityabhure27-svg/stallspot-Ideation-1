@@ -11,7 +11,7 @@ import { Button, Empty, ErrorNote, useAsync, useTitle, useToast } from '../ui'
 type DiscoverRow = {
   id: string; slug: string; title: string; city: string | null; venue_name: string | null; starts_at: string; ends_at: string | null; timezone: string
   category: string; operating_mode: keyof typeof MODE; status: string; pricing_display: string | null; cover_image_path: string | null
-  organizer_name: string | null; min_price: number | null; published_at: string | null; is_saved: boolean; is_original: boolean; capacity: number | null; total_count: number
+  organizer_name: string | null; min_price: number | null; published_at: string | null; is_saved: boolean; is_original: boolean; capacity: number | null; listing_only?: boolean; total_count: number
 }
 type Query = { q?: string; city?: string; category?: string; from?: string; to?: string; sort?: 'soonest' | 'newest'; saved?: boolean; original?: boolean; limit?: number; offset?: number }
 
@@ -85,7 +85,7 @@ export function Cover({ row, wide = false }: { row: { id: string; category?: str
 
 export function EventCard({ e }: { e: DiscoverRow }) {
   const cat = catOf(e.category)
-  const price = e.category === 'meetup' ? 'Free · RSVP' : e.min_price != null ? `Stalls from ₹${Number(e.min_price).toLocaleString('en-IN')}` : e.pricing_display
+  const price = e.listing_only ? 'Book via organizer' : e.category === 'meetup' ? 'Free · RSVP' : e.min_price != null ? `Stalls from ₹${Number(e.min_price).toLocaleString('en-IN')}` : e.pricing_display
   return (
     <article className="card ev-card" style={{ position: 'relative' }}>
       <div className="ev-cover">
@@ -100,7 +100,7 @@ export function EventCard({ e }: { e: DiscoverRow }) {
         <p className="ev-meta"><Icon name="pin" size={16} />{[e.venue_name, e.city].filter(Boolean).join(', ') || 'Venue to be announced'}</p>
         <div style={{ flex: 1 }} />
         <div className="row between small" style={{ marginTop: 6 }}>
-          <span className="muted">{e.organizer_name ? `By ${e.organizer_name}` : ''}</span>
+          <span className="muted">{e.listing_only ? 'Listed by StallSpot' : e.organizer_name ? `By ${e.organizer_name}` : ''}</span>
           {price && <strong>{price}</strong>}
         </div>
       </div>

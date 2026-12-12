@@ -491,7 +491,7 @@ function LeadCard({ l, ev, p, notes, onDone }: { l: Tables<'vendor_leads'>; ev: 
   const go = (status?: Tables<'vendor_leads'>['status']) => a.run(status ?? 'r', () => rpc('update_lead', { p_lead: l.id, p_status: status, p_vendor_reply: reply !== (l.vendor_reply ?? '') ? reply : undefined, p_internal_note: note || undefined }), 'Lead updated').then(ok => { if (ok) { setNote(''); onDone() } })
   return (
     <Card strong>
-      <div className="row between"><div><p className="field-label">{rsvp ? 'Meetup RSVP' : l.lead_type === 'callback' ? 'Callback request' : 'Enquiry'} · {ev}</p><h2>{who(p)}</h2>
+      <div className="row between"><div><p className="field-label">{rsvp ? 'Meetup RSVP' : l.lead_type === 'interest' ? 'Wants a stall (from your StallSpot listing)' : l.lead_type === 'callback' ? 'Callback request' : 'Enquiry'} · {ev}</p><h2>{who(p)}</h2>
         <p className="small muted">{p?.phone ? `Phone ${p.phone} · ` : ''}{l.lead_type === 'callback' ? `best time ${l.callback_window ?? 'any'} · ` : ''}{ago(l.created_at)}</p></div><StatusBadge value={rsvp ? rsvpLabel(l) : label(LEAD, l.status)} /></div>
       {l.message && <p>“{l.message}”</p>}
       {p?.phone && <p className="small">Call or WhatsApp: <strong>{p.phone}</strong></p>}

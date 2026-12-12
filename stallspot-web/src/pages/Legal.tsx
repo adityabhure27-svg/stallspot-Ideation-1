@@ -43,6 +43,8 @@ const DOCS: Record<string, (i: LegalInfo) => ReactNode> = {
       <tr><td>Organizer business details: legal name, contact email and phone, GSTIN</td><td>Account review; shown to vendors on your events, as the Consumer Protection (E-Commerce) Rules require</td></tr>
       <tr><td>Stall requests, bookings, enquiries, help requests</td><td>Running bookings between vendors and organizers</td></tr>
       <tr><td>Meetup RSVPs: which meetups you RSVP to, waitlist place, attendance</td><td>Holding your spot, reminders, and showing the host who’s coming (your name, business and phone, as for an enquiry)</td></tr>
+      <tr><td>Markets we list from organizers’ public pages, and “I want a stall here” taps</td><td>Helping vendors find markets and showing organizers the demand; if the organizer claims the market, they see who tapped (as for an enquiry)</td></tr>
+      <tr><td>Organizer invites: the published business name and email we contacted, and whether the link was opened or claimed</td><td>Inviting organizers to StallSpot. If you opt out, we delete the address and keep only a one-way code of it so we never contact it again. Requests to claim or remove a listing keep the contact you give us, to confirm it’s you</td></tr>
       <tr><td>Payment references and screenshots</td><td>So the organizer (for stalls) or StallSpot (for plans) can verify a payment. We never see card or bank logins</td></tr>
       <tr><td>Saved events, stall alerts, walkthrough progress</td><td>Features you switch on</td></tr>
       <tr><td>Reports and complaints</td><td>Handling grievances</td></tr>
@@ -71,7 +73,8 @@ const DOCS: Record<string, (i: LegalInfo) => ReactNode> = {
     <h2>Your listings</h2>
     <ul><li>Event details, layout pictures, stall sizes, prices and inclusions must be accurate and kept up to date. Show the total price a vendor pays, with every charge included.</li>
       <li>Your business name, city and contact details are shown to vendors on your events, as the law requires.</li>
-      <li>Ranking: events appear by date and filters; StallSpot does not sell placement.</li></ul>
+      <li>Ranking: events appear by date and filters; StallSpot does not sell placement. Events that take bookings on StallSpot are shown before markets StallSpot only lists.</li>
+      <li>Claimed markets: if you claim a market StallSpot listed, it becomes your draft event and these terms apply to it from then on. The vendors who asked for a stall there move to your leads.</li></ul>
     <h2>Permissions</h2>
     <p>Before publishing, you confirm that you hold, or will hold before the event, every permission it needs: venue owner's consent, police, traffic, fire and municipal permissions, loudspeaker and music licences (PPL, IPRS, Novex), liquor licences, and any company approval for office events. If a permission is refused, you cancel the event and refund vendors.</p>
     <h2>Payments and refunds</h2>

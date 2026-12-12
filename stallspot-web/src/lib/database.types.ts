@@ -886,6 +886,9 @@ export type Database = {
           geo_state_id: number | null
           id: string
           is_original: boolean
+          listing_only: boolean
+          external_url: string | null
+          listed_from: string | null
           operating_mode: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
           pricing_display: string | null
@@ -927,6 +930,9 @@ export type Database = {
           geo_state_id?: number | null
           id?: string
           is_original?: boolean
+          listing_only?: boolean
+          external_url?: string | null
+          listed_from?: string | null
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
           pricing_display?: string | null
@@ -967,6 +973,9 @@ export type Database = {
           geo_state_id?: number | null
           id?: string
           is_original?: boolean
+          listing_only?: boolean
+          external_url?: string | null
+          listed_from?: string | null
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id?: string
           pricing_display?: string | null
@@ -2290,6 +2299,21 @@ export type Database = {
         Returns: undefined
       }
       delete_my_account: { Args: { p_confirm: string }; Returns: undefined }
+      admin_create_claim_invite: { Args: { p_event: string; p_contact_email?: string; p_contact_name?: string; p_channel?: string; p_note?: string }; Returns: string }
+      admin_outreach_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: { event_id: string; slug: string; title: string; city: string; starts_at: string; listing_only: boolean; external_url: string; interested: number; invite_id: string; invite_status: string; contact_name: string; contact_email: string; channel: string; invite_created_at: string; invites: number }[]
+      }
+      admin_set_invite_status: { Args: { p_invite: string; p_status: string }; Returns: undefined }
+      admin_unlist_market: { Args: { p_event: string }; Returns: undefined }
+      admin_upsert_listed_market: { Args: { p: Json }; Returns: string }
+      claim_event: { Args: { p_token: string }; Returns: string }
+      claim_invite_opt_out: { Args: { p_token: string }; Returns: undefined }
+      get_claim_invite: { Args: { p_token: string }; Returns: Json }
+      listing_contact_request: { Args: { p_event: string; p_kind: string; p_contact: string; p_note?: string }; Returns: undefined }
+      listing_status: { Args: { p_event: string }; Returns: Json }
+      want_stall: { Args: { p_event: string; p_note?: string }; Returns: string }
+      withdraw_stall_interest: { Args: { p_event: string }; Returns: undefined }
       discover_events: {
         Args: {
           p_category?: string
@@ -2312,6 +2336,7 @@ export type Database = {
           id: string
           is_original: boolean
           is_saved: boolean
+          listing_only: boolean
           min_price: number
           operating_mode: Database["public"]["Enums"]["event_mode"]
           organizer_name: string
@@ -2563,7 +2588,7 @@ export type Database = {
         | "converted"
         | "not_proceeding"
         | "closed"
-      lead_type: "enquiry" | "callback" | "rsvp"
+      lead_type: "enquiry" | "callback" | "rsvp" | "interest"
       membership_role: "vendor" | "organizer" | "admin"
       membership_status:
         | "pending"
@@ -2768,7 +2793,7 @@ export const Constants = {
         "not_proceeding",
         "closed",
       ],
-      lead_type: ["enquiry", "callback", "rsvp"],
+      lead_type: ["enquiry", "callback", "rsvp", "interest"],
       membership_role: ["vendor", "organizer", "admin"],
       membership_status: [
         "pending",

@@ -6,7 +6,7 @@ import { supabase, type Tables } from '../lib/supabase'
 import { must, rpc } from '../lib/api'
 import { AdminCoupons } from './Plans'
 import { EVENT, ORG, SUB, ago, label, money, when } from '../lib/labels'
-import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, StatusBadge, useAction, useAsync } from '../ui'
+import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
 
 export function AdminOverview() {
   const { data, error, loading, reload } = useAsync(async () => {
@@ -253,6 +253,104 @@ export function AdminFamily() {
               <Button busy={a.busy === x.id} onClick={() => a.run(x.id, () => rpc('admin_save_community_group', { p: { id: x.id, is_active: !x.is_active } }), x.is_active ? 'Group retired' : 'Group restored').then(groups.reload)}>{x.is_active ? 'Retire' : 'Restore'}</Button></div>
           </div>))}
       </Card>
+    </div>
+  )
+}
+
+/* ---------------- outreach: listed markets & organizer invites ---------------- */
+type OutreachRow = { event_id: string; slug: string; title: string; city: string | null; starts_at: string | null; listing_only: boolean; external_url: string | null; interested: number
+  invite_id: string | null; invite_status: string | null; contact_name: string | null; contact_email: string | null; channel: string | null; invite_created_at: string | null; invites: number }
+const INVITE: Record<string, [string, 'neutral' | 'info' | 'warn' | 'good' | 'bad' | 'brand']> = {
+  draft: ['Link made, not sent', 'warn'], sent: ['Sent', 'info'], opened: ['Opened', 'brand'], claimed: ['Claimed', 'good'], opted_out: ['Opted out', 'bad'], expired: ['Expired', 'neutral'],
+}
+
+/** Markets StallSpot listed from organizers' public pages, the vendors who want stalls there, and invites to claim them. */
+export function AdminOutreach() {
+  const rows = useAsync(async () => ((await rpc('admin_outreach_overview', {})) ?? []) as unknown as OutreachRow[], [])
+  const asks = useAsync(async () => must(await supabase.from('audit_logs').select('id,action,event_id,reason,created_at').in('action', ['listing.claim_requested', 'listing.remove_requested']).order('created_at', { ascending: false }).limit(20)), [])
+  const a = useAction()
+  const [show, setShow] = useState<'listed' | 'claimed'>('listed')
+  const empty = { title: '', city: '', venue_name: '', starts_at: '', ends_at: '', external_url: '' }
+  const [m, setM] = useState(empty)
+  const add = (e: FormEvent) => { e.preventDefault(); a.run('add', () => rpc('admin_upsert_listed_market', { p: { ...m, starts_at: new Date(m.starts_at).toISOString(), ends_at: m.ends_at ? new Date(m.ends_at).toISOString() : null } }), 'Market listed').then(ok => { if (ok) { setM(empty); rows.reload() } }) }
+  const list = (rows.data ?? []).filter(r => (show === 'listed') === r.listing_only)
+  const want = (rows.data ?? []).filter(r => r.listing_only).reduce((n, r) => n + Number(r.interested), 0)
+  const title = (id: string | null) => rows.data?.find(r => r.event_id === id)?.title ?? 'A listing'
+  return (
+    <div className="page">
+      <h1>Outreach</h1>
+      <p className="small muted">Markets listed from organizers’ public pages (“Listed by StallSpot”). Vendors tap “I want a stall here”; invite the organizer with a private claim link to bring the market onto StallSpot. Invites are sent by a founder, never automatically. <Link to="/help#listed">How listing works</Link></p>
+      {rows.data && <div className="row"><Badge tone="info">{rows.data.filter(r => r.listing_only).length} listed</Badge><Badge tone="good">{rows.data.filter(r => !r.listing_only).length} claimed</Badge><Badge tone="brand">{want} vendor taps</Badge></div>}
+      {asks.data && asks.data.length > 0 && <Card>
+        <h2>Requests from organizers</h2>
+        {asks.data.map(x => <div key={x.id} className="list-item"><div className="stack" style={{ gap: 2 }}><strong>{x.action === 'listing.claim_requested' ? 'Wants to claim' : 'Wants it taken down'} · {title(x.event_id)}</strong><span className="small muted">{x.reason} · {ago(x.created_at)}</span></div></div>)}
+        <p className="small muted">Check it’s really the organizer (reply from their published email or phone), then make a claim link below or remove the listing.</p>
+      </Card>}
+      <Card>
+        <div className="row between"><h2>Markets</h2><Pills label="Show" value={show} onChange={setShow} options={[['listed', 'Listed'], ['claimed', 'Claimed']]} /></div>
+        <ErrorNote error={rows.error ?? a.error} onRetry={rows.reload} />
+        {rows.loading && !rows.data && <Loading />}
+        {rows.data && list.length === 0 && <Empty title={show === 'listed' ? 'No listed markets yet.' : 'No claimed markets yet.'} />}
+        {list.map(r => <OutreachItem key={r.event_id} r={r} onDone={rows.reload} />)}
+      </Card>
+      <Card>
+        <h2>List a market</h2>
+        <p className="small muted">Public facts only: name, dates, place and the organizer’s own https page. No photos or text copied from their page.</p>
+        <form className="stack" onSubmit={add}>
+          <div className="grid">
+            <Field label="Market name"><input required minLength={3} maxLength={120} value={m.title} onChange={e => setM({ ...m, title: e.target.value })} /></Field>
+            <Field label="City"><input required maxLength={60} value={m.city} onChange={e => setM({ ...m, city: e.target.value })} /></Field>
+            <Field label="Venue"><input maxLength={120} value={m.venue_name} onChange={e => setM({ ...m, venue_name: e.target.value })} /></Field>
+            <Field label="Organizer’s page" hint="Their website, Instagram or ticket page (https)"><input required type="url" pattern="https://.*" maxLength={300} value={m.external_url} onChange={e => setM({ ...m, external_url: e.target.value })} /></Field>
+            <Field label="Starts"><input required type="datetime-local" value={m.starts_at} onChange={e => setM({ ...m, starts_at: e.target.value })} /></Field>
+            <Field label="Ends (optional)"><input type="datetime-local" value={m.ends_at} onChange={e => setM({ ...m, ends_at: e.target.value })} /></Field>
+          </div>
+          <Button variant="primary" busy={a.busy === 'add'} style={{ alignSelf: 'flex-start' }}>List market</Button>
+        </form>
+      </Card>
+    </div>
+  )
+}
+
+function OutreachItem({ r, onDone }: { r: OutreachRow; onDone: () => void }) {
+  const [open, setOpen] = useState(false)
+  const [c, setC] = useState({ name: '', email: '', channel: 'email' })
+  const [link, setLink] = useState('')
+  const a = useAction()
+  const st = r.invite_status ? INVITE[r.invite_status] ?? [r.invite_status, 'neutral'] : null
+  const make = (e: FormEvent) => { e.preventDefault(); a.run('make', async () => {
+    const tok = await rpc('admin_create_claim_invite', { p_event: r.event_id, p_contact_email: c.email || undefined, p_contact_name: c.name || undefined, p_channel: c.channel })
+    setLink(`${location.origin}/claim/${tok}`); onDone()
+  }, 'Claim link made: copy it now, it isn’t shown again') }
+  const n = Number(r.interested)
+  const draft = link && `Hi${c.name ? ` ${c.name}` : ''},\n\nI’m Adhi from StallSpot (stallspot.in), a free way for vendors in India to find markets and request stalls. We listed ${r.title} so vendors can find it${n > 0 ? `, and ${n} vendor${n === 1 ? '' : 's'} already asked for a stall there` : ''}.\n\nYou can claim it here and take stall requests and UPI payments directly, with no commission. Your first event is free:\n${link}\n\nNot interested? The same page has a “don’t contact me again” button, or just reply and I’ll remove the listing.\n\nAdhi, StallSpot`
+  const copy = (t: string) => void navigator.clipboard?.writeText(t)
+  return (
+    <div className="list-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+      <div className="row between">
+        <div className="stack" style={{ gap: 2 }}><Link to={`/e/${r.slug}`}><strong>{r.title}</strong></Link>
+          <span className="small muted">{[r.city, r.starts_at ? when(r.starts_at, null, 'Asia/Kolkata') : null].filter(Boolean).join(' · ')} · {n} want a stall{r.invites > 0 ? ` · ${r.invites} invite${Number(r.invites) === 1 ? '' : 's'}` : ''}</span>
+          {r.contact_name || r.contact_email ? <span className="small">{[r.contact_name, r.contact_email, r.channel].filter(Boolean).join(' · ')}</span> : null}</div>
+        {st && <StatusBadge value={st} />}
+      </div>
+      {r.listing_only && <div className="row">
+        {r.invite_id && r.invite_status === 'draft' && <Button busy={a.busy === 'sent'} onClick={() => a.run('sent', () => rpc('admin_set_invite_status', { p_invite: r.invite_id!, p_status: 'sent' }), 'Marked as sent').then(onDone)}>Mark sent</Button>}
+        {!open && !link && <Button variant="dark" onClick={() => setOpen(true)}>{r.invite_id ? 'New claim link' : 'Invite organizer'}</Button>}
+        {r.external_url && <a className="btn btn-ghost" href={r.external_url} target="_blank" rel="noopener noreferrer nofollow">Their page</a>}
+        <ConfirmButton label="Remove listing" busy={a.busy === 'unlist'} confirm="Take it down? It leaves Explore and open claim links stop working." onConfirm={() => void a.run('unlist', () => rpc('admin_unlist_market', { p_event: r.event_id }), 'Listing removed').then(onDone)} />
+      </div>}
+      {open && !link && <form className="stack" onSubmit={make}>
+        <div className="grid">
+          <Field label="Contact name (optional)"><input maxLength={120} value={c.name} onChange={e => setC({ ...c, name: e.target.value })} /></Field>
+          <Field label="Business email (optional)" hint="Only a published business address"><input type="email" maxLength={160} value={c.email} onChange={e => setC({ ...c, email: e.target.value })} /></Field>
+          <Field label="Sent by"><select value={c.channel} onChange={e => setC({ ...c, channel: e.target.value })}><option value="email">Email</option><option value="instagram">Instagram DM</option><option value="whatsapp">WhatsApp</option><option value="in_person">In person</option><option value="other">Other</option></select></Field>
+        </div>
+        <div className="row"><Button variant="primary" busy={a.busy === 'make'}>Make claim link</Button><Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button></div>
+      </form>}
+      {link && <Note tone="good"><strong>Claim link (shown once).</strong> Send it from your own email or DM, then tap Mark sent.
+        <div className="row" style={{ marginTop: 8 }}><Button onClick={() => copy(link)}>Copy link</Button><Button onClick={() => copy(draft)}>Copy message</Button>
+          {c.email && <a className="btn" href={`mailto:${c.email}?subject=${encodeURIComponent(`${r.title} on StallSpot`)}&body=${encodeURIComponent(draft)}`}>Open in email</a>}</div></Note>}
+      <ErrorNote error={a.error} />
     </div>
   )
 }
