@@ -5,6 +5,7 @@ For each page and width it saves a screenshot and flags:
   overlap   - two pieces of text drawn on top of each other
   contrast  - text below WCAG AA against its (blended, glass) background
   tap       - buttons / links / fields shorter than 40 px on phones
+  image     - a picture that fails to load (missing file or wrong path), e.g. the StallSpot logo
 Usage:  python e2e/visual_audit.py http://localhost:5173 [out_dir]
 Exit code 1 if anything is flagged. Never point it at production.
 """
@@ -82,6 +83,8 @@ PROBE = r"""(isPhone) => {
     const L1 = lum(fg), L2 = lum(bg), cr = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     const px = parseFloat(s.fontSize), big = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700);
     if (cr < (big ? 3 : 4.5) && !el.closest('button:disabled,[disabled]')) out.push(['contrast', `${cr.toFixed(2)}:1 ${name(el)}${img ? ' (on gradient)' : ''}`]); }
+  // broken pictures: an <img> that finished loading with no pixels (missing file, wrong path)
+  for (const im of document.querySelectorAll('img')) if (im.complete && im.naturalWidth === 0 && !hidden(im)) out.push(['image', `broken ${(im.getAttribute('src') || '').slice(0, 80)} ${name(im)}`]);
   if (isPhone) for (const el of all.filter(e => e.matches('button, input:not([type=checkbox]):not([type=radio]), select, textarea, a.btn, [role=button], nav a, .tab, a[class*=btn]')).filter(e => !hidden(e))) {
     const r = el.getBoundingClientRect(); if (r.height < 40 || r.width < 40) out.push(['tap', `${Math.round(r.width)}×${Math.round(r.height)} ${name(el)}`]); }
   // button hierarchy: at most one yellow (primary) button on any phone screen (see BUTTONS in styles.css)

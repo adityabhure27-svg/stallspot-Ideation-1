@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 
 /** The official StallSpot logo (owner-supplied master, Dec 2026). Never typed text.
- *  light = black/red/yellow for white & cream · dark = white/red/yellow for navy · original = black/red/white rays for yellow. */
+ *  light = black/red/yellow for white & cream · dark = white/red/yellow for navy · original = black/red/white rays for yellow.
+ *  IN USE (the path is built from `variant`, so search tools miss it; never delete): public/brand/stallspot-logo-light.png,
+ *  public/brand/stallspot-logo-dark.png, public/brand/stallspot-logo-original.png */
 const LOGO_RATIO = 331 / 120
 export function BrandLogo({ variant = 'light', height = 34, className = '' }: { variant?: 'light' | 'dark' | 'original'; height?: number; className?: string }) {
   const width = Math.round(height * LOGO_RATIO)
