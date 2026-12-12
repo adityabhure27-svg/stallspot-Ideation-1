@@ -2098,9 +2098,21 @@ export type Database = {
         ]
       }
       brand_prospects: {
-        Row: { id: string; buzz_id: string | null; name: string; city: string | null; category: string | null; instagram: string | null; website: string | null; email: string | null; phone: string | null; seen_at: string | null; contact_source: string | null; status: string; invite_subject: string | null; invite_body: string | null; joined_user: string | null; first_seen: string; last_checked: string | null; stage: string; created_at: string; updated_at: string }
+        Row: { id: string; buzz_id: string | null; name: string; city: string | null; category: string | null; instagram: string | null; website: string | null; email: string | null; phone: string | null; seen_at: string | null; contact_source: string | null; status: string; invite_subject: string | null; invite_body: string | null; invite_edited_at: string | null; joined_user: string | null; first_seen: string; last_checked: string | null; stage: string; created_at: string; updated_at: string }
         Insert: { id?: string; buzz_id?: string | null; name: string; city?: string | null; category?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; seen_at?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; joined_user?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
         Update: { id?: string; buzz_id?: string | null; name?: string; city?: string | null; category?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; seen_at?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; joined_user?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      census_sources: {
+        Row: { url: string; topic: string; city: string | null; found: number; first_read: string; last_read: string }
+        Insert: { url: string; topic: string; city?: string | null; found?: number; first_read?: string; last_read?: string }
+        Update: { url?: string; topic?: string; city?: string | null; found?: number; first_read?: string; last_read?: string }
+        Relationships: []
+      }
+      partner_prospects: {
+        Row: { id: string; buzz_ref: string | null; kind: string; name: string; city: string | null; what: string | null; instagram: string | null; website: string | null; email: string | null; phone: string | null; contact_source: string | null; status: string; invite_subject: string | null; invite_body: string | null; invite_edited_at: string | null; joined_org: string | null; first_seen: string; last_checked: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; buzz_ref?: string | null; kind: string; name: string; city?: string | null; what?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; invite_edited_at?: string | null; joined_org?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; buzz_ref?: string | null; kind?: string; name?: string; city?: string | null; what?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; invite_edited_at?: string | null; joined_org?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
         Relationships: []
       }
       event_vendor_invites: {
@@ -2377,6 +2389,9 @@ export type Database = {
       brand_pool: { Args: { p_city?: string }; Returns: Json }
       admin_brand_census: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_brand_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
+      admin_set_partner_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
+      admin_edit_invite: { Args: { p_kind: string; p_id: string; p_subject?: string; p_body: string }; Returns: undefined }
+      admin_partner_census: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_listing_vendors: { Args: { p_event: string }; Returns: { lead_id: string; business_name: string; category: string; city: string; phone: string; handle: string; wants_help: boolean; status: string; note: string; created_at: string }[] }
       brand_profile: { Args: { p_handle: string }; Returns: Json }
       find_vendors: { Args: { p_event?: string; p_q?: string; p_category?: string; p_city?: string; p_limit?: number; p_offset?: number }; Returns: Json }

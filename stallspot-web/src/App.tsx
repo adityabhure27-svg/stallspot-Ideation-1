@@ -40,7 +40,8 @@ const StaffHome = lazyNamed(() => import('./pages/Staff'), 'StaffHome')
 const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = lazyNamed(adminPages, 'AdminOrganizers'), AdminPlans = lazyNamed(adminPages, 'AdminPlans'),
   AdminAudit = lazyNamed(adminPages, 'AdminAudit'), AdminSettings = lazyNamed(adminPages, 'AdminSettings'), AdminFamily = lazyNamed(adminPages, 'AdminFamily'),
   AdminOutreach = lazyNamed(adminPages, 'AdminOutreach'),
-  AdminBrands = lazyNamed(adminPages, 'AdminBrands')
+  AdminBrands = lazyNamed(adminPages, 'AdminBrands'),
+  AdminPartners = lazyNamed(adminPages, 'AdminPartners')
 
 type Item = [to: string, label: string, icon: string]
 const NAV: Record<Workspace, Item[]> = {
@@ -49,7 +50,7 @@ const NAV: Record<Workspace, Item[]> = {
   organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/vendors', 'Find vendors', 'search'], ['/organizer/bookings', 'Bookings', 'ticket'],
     ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
   staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
-  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'], ['/admin/audit', 'Audit log', 'list'], ['/admin/family', 'StallSpot family', 'sparkle'], ['/admin/outreach', 'Outreach', 'inbox'], ['/admin/brands', 'Brands', 'store'], ['/admin/settings', 'Settings', 'settings']],
+  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'], ['/admin/audit', 'Audit log', 'list'], ['/admin/family', 'StallSpot family', 'sparkle'], ['/admin/outreach', 'Outreach', 'inbox'], ['/admin/brands', 'Brands', 'store'], ['/admin/partners', 'Organizers & venues', 'ticket'], ['/admin/settings', 'Settings', 'settings']],
 }
 const HOME: Record<Workspace, string> = { vendor: '/vendor', organizer: '/organizer', staff: '/staff', admin: '/admin' }
 const WS_LABEL: Record<Workspace, string> = { vendor: 'Vendor', organizer: 'Organizer', staff: 'Staff', admin: 'Admin' }
@@ -318,6 +319,7 @@ export default function App() {
             <Route path="/admin/family" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminFamily /></WorkspaceShell></Need>} />
             <Route path="/admin/outreach" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOutreach /></WorkspaceShell></Need>} />
             <Route path="/admin/brands" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminBrands /></WorkspaceShell></Need>} />
+            <Route path="/admin/partners" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminPartners /></WorkspaceShell></Need>} />
             <Route path="/admin/settings" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSettings /></WorkspaceShell></Need>} />
             <Route path="*" element={<PublicShell><NotFound /></PublicShell>} />
           </Routes>

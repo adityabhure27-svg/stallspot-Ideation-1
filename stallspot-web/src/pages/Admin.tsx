@@ -396,11 +396,10 @@ export function AdminBrands() {
   const a = useAction()
   const c = census.data
   const setStatus = (id: string, s: string) => a.run(id + s, () => rpc('admin_set_brand_status', { p_id: id, p_status: s }), 'Updated').then(() => { rows.reload(); census.reload() })
-  const copy = (t: string) => void navigator.clipboard?.writeText(t)
   return (
     <div className="page">
       <h1>Brands</h1>
-      <p className="small muted">Small brands found every 5 hours from public pages: brands that sell at flea markets and emerging brands not at markets yet, (market vendor lists, articles, brand sites, public Instagram profiles that come up in search). Each has an invite ready to join StallSpot as a vendor or host their own pop-up; you send it from your own email or Instagram. Also in the Buzz tracker (Brands tab).</p>
+      <p className="small muted">Small brands found twice a day from public pages: brands that sell at flea markets and emerging brands not at markets yet (market vendor lists, articles, brand sites, public Instagram profiles that come up in search). Each has an invite ready to join StallSpot as a vendor or host their own pop-up. Check and edit it here, then send it yourself from your email or Instagram. Also in the Buzz tracker (Brands tab).</p>
       <ErrorNote error={census.error} onRetry={census.reload} />
       {c && <div className="stat-row">
         {[['Brands found', c.total], ['Sell at markets', c.market], ['Emerging', c.emerging], ['New this week', c.this_week], ['Invites ready', c.invites_ready], ['Invited', (c.by_status.sent ?? 0) + (c.by_status.replied ?? 0)], ['Joined StallSpot', c.joined]].map(([l, n]) => (
@@ -433,12 +432,104 @@ export function AdminBrands() {
                   {b.website && <a className="btn btn-ghost" href={b.website} target="_blank" rel="noopener noreferrer nofollow">Website</a>}
                   {b.contact_source && <a className="btn btn-ghost" href={b.contact_source} target="_blank" rel="noopener noreferrer nofollow">Where we found them</a>}
                 </div>
-                {b.invite_body && <><p className="field-label">{b.email ? 'Invite email (also in your Gmail drafts)' : 'Invite message to paste in a DM'}{b.invite_subject ? `: ${b.invite_subject}` : ''}</p>
-                  <p className="small" style={{ whiteSpace: 'pre-line', margin: 0 }}>{b.invite_body}</p>
-                  <div className="row"><Button onClick={() => copy(b.invite_body!)}>Copy message</Button>
-                    {b.email && <a className="btn" href={`mailto:${b.email}?subject=${encodeURIComponent(b.invite_subject ?? 'Your brand on StallSpot')}&body=${encodeURIComponent(b.invite_body)}`}>Open in email</a>}</div></>}
+                {b.invite_body && b.status !== 'opted_out' && <InviteEditor list="brand" id={b.id} email={b.email} subject={b.invite_subject} body={b.invite_body} edited={b.invite_edited_at} fallbackSubject="Your brand on StallSpot" onSaved={rows.reload} />}
                 <div className="row" style={{ flexWrap: 'wrap' }}>
                   {['sent', 'replied', 'joined', 'skip', 'opted_out'].filter(k => k !== b.status).map(k => <Button key={k} variant="ghost" busy={a.busy === b.id + k} onClick={() => void setStatus(b.id, k)}>Mark {BRAND[k][0].toLowerCase()}</Button>)}
+                </div>
+              </div>
+            </details>)
+        })}
+      </Card>
+    </div>
+  )
+}
+
+/** Review and edit an invite before a founder sends it (email or DM). Edits must keep the opt-out line. */
+function InviteEditor({ list, id, email, subject, body, edited, fallbackSubject, onSaved }: { list: 'brand' | 'partner'; id: string; email: string | null; subject: string | null; body: string; edited: string | null; fallbackSubject: string; onSaved: () => void }) {
+  const [editing, setEditing] = useState(false)
+  const [d, setD] = useState({ subject: subject ?? '', body })
+  const a = useAction()
+  const copy = (t: string) => void navigator.clipboard?.writeText(t)
+  const save = (e: FormEvent) => { e.preventDefault(); a.run('save', () => rpc('admin_edit_invite', { p_kind: list, p_id: id, p_subject: d.subject || undefined, p_body: d.body }), 'Invite saved').then(ok => { if (ok) { setEditing(false); onSaved() } }) }
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      <p className="field-label">{email ? 'Invite email' : 'Invite message to paste in a DM'}{subject && !editing ? `: ${subject}` : ''}{edited ? ` · edited ${ago(edited)}` : ''}</p>
+      {!editing && <p className="small" style={{ whiteSpace: 'pre-line', margin: 0 }}>{body}</p>}
+      {editing && <form className="stack" onSubmit={save}>
+        {email && <Field label="Subject"><input maxLength={200} value={d.subject} onChange={e => setD({ ...d, subject: e.target.value })} /></Field>}
+        <Field label="Message" hint="Keep it true to the app, and keep the opt-out line at the end"><textarea rows={10} minLength={20} maxLength={2000} required value={d.body} onChange={e => setD({ ...d, body: e.target.value })} /></Field>
+        <div className="row"><Button variant="primary" busy={a.busy === 'save'}>Save invite</Button><Button type="button" variant="ghost" onClick={() => { setD({ subject: subject ?? '', body }); setEditing(false) }}>Cancel</Button></div>
+      </form>}
+      {!editing && <div className="row" style={{ flexWrap: 'wrap' }}>
+        <Button variant="ghost" onClick={() => setEditing(true)}>Edit</Button>
+        <Button onClick={() => copy(body)}>Copy message</Button>
+        {email && <a className="btn" href={`mailto:${email}?subject=${encodeURIComponent(subject ?? fallbackSubject)}&body=${encodeURIComponent(body)}`}>Open in email</a>}
+      </div>}
+      {email && !editing && <p className="caption">Open in email uses this text. A Gmail draft made earlier keeps the old text if you edit here.</p>}
+      <ErrorNote error={a.error} />
+    </div>
+  )
+}
+
+/* ---------------- organizers, venues and brands that host stall events ---------------- */
+type PartnerCensus = { total: number; organizer: number; venue: number; brand_host: number; this_week: number; invites_ready: number; with_email: number; joined: number; by_status: Record<string, number>; by_city: { city: string; n: number }[] }
+const KIND: Record<string, string> = { organizer: 'Organizer', venue: 'Venue', brand_host: 'Brand that hosts' }
+/** Market organizers, venues and brands that host stall events (found from public pages), each with an invite to review. */
+export function AdminPartners() {
+  const census = useAsync(async () => (await rpc('admin_partner_census', {})) as unknown as PartnerCensus, [])
+  const [st, setSt] = useState('')
+  const [kind, setKind] = useState('')
+  const [city, setCity] = useState('')
+  const [q, setQ] = useState('')
+  const rows = useAsync(async () => {
+    let r = supabase.from('partner_prospects').select('*').order('first_seen', { ascending: false }).order('name').limit(200)
+    if (st) r = r.eq('status', st)
+    if (kind) r = r.eq('kind', kind)
+    if (city) r = r.eq('city', city)
+    if (q.trim()) r = r.or(`name.ilike.%${q.trim().replace(/[%,()]/g, '')}%,what.ilike.%${q.trim().replace(/[%,()]/g, '')}%`)
+    return must(await r)
+  }, [st, kind, city, q])
+  const a = useAction()
+  const c = census.data
+  const setStatus = (id: string, s: string) => a.run(id + s, () => rpc('admin_set_partner_status', { p_id: id, p_status: s }), 'Updated').then(() => { rows.reload(); census.reload() })
+  return (
+    <div className="page">
+      <h1>Organizers &amp; venues</h1>
+      <p className="small muted">Market organizers, venues that host stall markets, and brands that run their own stall events, found once a day from public pages. Each has an invite to list their markets on StallSpot. Check and edit it here, then send it yourself; nothing is sent automatically. Markets they run are in Outreach and the Buzz tracker.</p>
+      <ErrorNote error={census.error} onRetry={census.reload} />
+      {c && <div className="stat-row">
+        {[['Found', c.total], ['Organizers', c.organizer], ['Venues', c.venue], ['Brands that host', c.brand_host], ['Invites ready', c.invites_ready], ['Invited', (c.by_status.sent ?? 0) + (c.by_status.replied ?? 0)], ['Joined StallSpot', c.joined]].map(([l, n]) => (
+          <Card key={String(l)}><span className="small muted">{l}</span><strong style={{ fontSize: 28 }}>{n}</strong></Card>))}
+      </div>}
+      {c && c.by_city.length > 0 && <Card><h2>Where they are</h2><div className="row" style={{ flexWrap: 'wrap' }}>
+        {c.by_city.map(x => <button key={x.city} type="button" className={`pill ${city === x.city ? 'on' : ''}`} aria-pressed={city === x.city} onClick={() => setCity(city === x.city ? '' : x.city)}>{x.city} · {x.n}</button>)}</div></Card>}
+      <Card>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <input type="search" aria-label="Search organizers and venues" placeholder="Search name or market" value={q} onChange={e => setQ(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
+          <select aria-label="Type" value={kind} onChange={e => setKind(e.target.value)}><option value="">All types</option>{Object.entries(KIND).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          <select aria-label="Status" value={st} onChange={e => setSt(e.target.value)}><option value="">All statuses</option>{Object.entries(BRAND).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
+        </div>
+        <ErrorNote error={rows.error ?? a.error} onRetry={rows.reload} />
+        {rows.loading && !rows.data && <Loading />}
+        {rows.data && rows.data.length === 0 && <Empty title="No organizers or venues yet.">The daily census adds them.</Empty>}
+        {rows.data?.map(p => {
+          const s = BRAND[p.status] ?? [p.status, 'neutral' as const]
+          return (
+            <details key={p.id} className="list-item" style={{ display: 'block' }}>
+              <summary className="row between" style={{ cursor: 'pointer', minHeight: 44 }}>
+                <span className="stack" style={{ gap: 2 }}><strong>{p.name}</strong><span className="small muted">{[KIND[p.kind] ?? p.kind, p.city, p.what].filter(Boolean).join(' · ')}</span></span>
+                <StatusBadge value={s} />
+              </summary>
+              <div className="stack" style={{ gap: 8, marginTop: 8 }}>
+                <span className="small">{[p.instagram ? `@${p.instagram}` : null, p.email, p.phone].filter(Boolean).join(' · ') || 'No contact published'}</span>
+                <div className="row" style={{ flexWrap: 'wrap' }}>
+                  {p.instagram && <a className="btn btn-ghost" href={`https://www.instagram.com/${p.instagram}/`} target="_blank" rel="noopener noreferrer nofollow">Instagram</a>}
+                  {p.website && <a className="btn btn-ghost" href={p.website} target="_blank" rel="noopener noreferrer nofollow">Website</a>}
+                  {p.contact_source && <a className="btn btn-ghost" href={p.contact_source} target="_blank" rel="noopener noreferrer nofollow">Where we found them</a>}
+                </div>
+                {p.invite_body && p.status !== 'opted_out' && <InviteEditor list="partner" id={p.id} email={p.email} subject={p.invite_subject} body={p.invite_body} edited={p.invite_edited_at} fallbackSubject="Your markets on StallSpot" onSaved={rows.reload} />}
+                <div className="row" style={{ flexWrap: 'wrap' }}>
+                  {['sent', 'replied', 'joined', 'skip', 'opted_out'].filter(k => k !== p.status).map(k => <Button key={k} variant="ghost" busy={a.busy === p.id + k} onClick={() => void setStatus(p.id, k)}>Mark {BRAND[k][0].toLowerCase()}</Button>)}
                 </div>
               </div>
             </details>)
