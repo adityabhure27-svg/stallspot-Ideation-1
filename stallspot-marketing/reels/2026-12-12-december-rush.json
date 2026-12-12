@@ -1,11 +1,85 @@
 {
-  "caption": "December is India's busiest market month. 37 markets in 8 cities over the next 3 weeks, and stall fees from ₹2,000 a table to ₹12,000 per sq m. Plan your Christmas stall calendar now 👇\n\nFind markets and book stalls on stallspot.in\n\nDates as published by each organiser; check their page before you book.\n\n#flea #fleamarket #popupmarket #christmasmarket #smallbusinessindia #homegrownbrands #vendorlife #stallspot",
+  "caption": "December is India's busiest market month: 37 markets across 8 big cities in the next 3 weeks, with stall fees from ₹2,000 a table to ₹12,000 per sq m. Plan your Christmas stall calendar now.\n\nStallSpot launches 23 Dec. Follow for India's market calendar.\n\nDates as published by each organiser; check their page before you book.\n\n#fleamarket #popupmarket #christmasmarket #smallbusinessindia #homegrownbrands #vendorlife #stallspot",
   "scenes": [
-    {"type": "hook", "seconds": 3.2, "kicker": "Vendors, this one's for you", "title": "December is India's busiest market month"},
-    {"type": "stat", "seconds": 3.6, "items": [["37", "markets in the next 3 weeks"], ["8", "cities, from Delhi to Chennai"]], "note": "From StallSpot's market tracker, 12 Dec 2026"},
-    {"type": "list", "seconds": 4.4, "heading": "Coming up in Pune & Mumbai", "rows": [["Bhimthadi Jatra, Pune", "From 16 Dec · 20th edition"], ["Christmas@The Lane, Mumbai", "From 18 Dec"], ["Korean Christmas Flea, Pune", "25 Dec"], ["Grand Winter Carnival, Mumbai", "From 23 Dec"]]},
-    {"type": "list", "seconds": 4.4, "heading": "And across India", "rows": [["Dastkar Winter Mela, Delhi", "From 17 Dec"], ["Madras Mela, Chennai", "20 Dec · stall from ₹2,000 a table"], ["Founders' Flea 4.0, Ahmedabad", "From 17 Dec"], ["Numaish 2027, Hyderabad", "From 1 Jan"]]},
-    {"type": "tip", "seconds": 4.0, "heading": "Before you book a stall", "body": "Ask for the stall size, what's included (table, power, lights) and the refund terms in writing.", "source": "Stall fees we've seen: ₹2,000 a table (Chennai) to ₹12,000 per sq m (Jaipur)"},
-    {"type": "cta", "seconds": 3.4, "line": "Find markets and book stalls in one place", "url": "stallspot.in"}
+    {
+      "type": "hook",
+      "seconds": 3.2,
+      "kicker": "Vendors, this one's for you",
+      "title": "December is India's busiest market month"
+    },
+    {
+      "type": "stat",
+      "seconds": 3.6,
+      "items": [
+        [
+          "37",
+          "markets in the next 3 weeks"
+        ],
+        [
+          "8",
+          "cities, from Delhi to Chennai"
+        ]
+      ],
+      "note": "From StallSpot's market tracker, 12 Dec 2026"
+    },
+    {
+      "type": "list",
+      "seconds": 4.4,
+      "heading": "Coming up in Pune & Mumbai",
+      "rows": [
+        [
+          "Bhimthadi Jatra, Pune",
+          "From 16 Dec · 20th edition"
+        ],
+        [
+          "Christmas@The Lane, Mumbai",
+          "From 18 Dec"
+        ],
+        [
+          "Korean Christmas Flea, Pune",
+          "25 Dec"
+        ],
+        [
+          "Grand Winter Carnival, Mumbai",
+          "From 23 Dec"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "seconds": 4.4,
+      "heading": "And across India",
+      "rows": [
+        [
+          "Dastkar Winter Mela, Delhi",
+          "From 17 Dec"
+        ],
+        [
+          "Madras Mela, Chennai",
+          "20 Dec · stall from ₹2,000 a table"
+        ],
+        [
+          "Founders' Flea 4.0, Ahmedabad",
+          "From 17 Dec"
+        ],
+        [
+          "Numaish 2027, Hyderabad",
+          "From 1 Jan"
+        ]
+      ]
+    },
+    {
+      "type": "tip",
+      "seconds": 4.0,
+      "heading": "Before you book a stall",
+      "body": "Ask for the stall size, what's included (table, power, lights) and the refund terms in writing.",
+      "source": "Stall fees we've seen: ₹2,000 a table (Chennai) to ₹12,000 per sq m (Jaipur)"
+    },
+    {
+      "type": "cta",
+      "seconds": 3.4,
+      "line": "Launching 23 Dec. Follow for India's market calendar",
+      "url": "stallspot.in"
+    }
   ]
 }
