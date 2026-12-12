@@ -74,6 +74,7 @@ const UPLOADS = {
   'event-layouts': { mb: 10, pdf: true },
   'payment-evidence': { mb: 5, pdf: true },
   'assistance-attachments': { mb: 5, pdf: false },
+  'vendor-media': { mb: 5, pdf: false },
   'plan-payments': { mb: 5, pdf: true },
 } as const
 type Bucket = keyof typeof UPLOADS

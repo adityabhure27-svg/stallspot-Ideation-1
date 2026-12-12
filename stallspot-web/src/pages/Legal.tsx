@@ -45,6 +45,9 @@ const DOCS: Record<string, (i: LegalInfo) => ReactNode> = {
       <tr><td>Meetup RSVPs: which meetups you RSVP to, waitlist place, attendance</td><td>Holding your spot, reminders, and showing the host who’s coming (your name, business and phone, as for an enquiry)</td></tr>
       <tr><td>Markets we list from organizers’ public pages, and “I want a stall here” taps</td><td>Helping vendors find markets and showing organizers the demand; if the organizer claims the market, they see who tapped (as for an enquiry)</td></tr>
       <tr><td>Organizer invites: the published business name and email we contacted, and whether the link was opened or claimed</td><td>Inviting organizers to StallSpot. If you opt out, we delete the address and keep only a one-way code of it so we never contact it again. Requests to claim or remove a listing keep the contact you give us, to confirm it’s you</td></tr>
+      <tr><td>Brand page: brand link, tagline, logo, cover and product photos, price range, stall needs, and your choices about invites and a public page</td><td>Showing your brand to organizers (and to anyone, if you keep the page public) so they can invite you. Never your phone, email or FSSAI number</td></tr>
+      <tr><td>Invites from organizers and your answers; organizers you muted</td><td>Delivering invites, sending a stall request when you accept, and showing organizers how often you answer</td></tr>
+      <tr><td>“Get me a stall here” requests</td><td>StallSpot contacts that market’s organizer for you and shares your business name, category and phone with them, as the button says</td></tr>
       <tr><td>Payment references and screenshots</td><td>So the organizer (for stalls) or StallSpot (for plans) can verify a payment. We never see card or bank logins</td></tr>
       <tr><td>Saved events, stall alerts, walkthrough progress</td><td>Features you switch on</td></tr>
       <tr><td>Reports and complaints</td><td>Handling grievances</td></tr>
@@ -73,6 +76,7 @@ const DOCS: Record<string, (i: LegalInfo) => ReactNode> = {
     <h2>Your listings</h2>
     <ul><li>Event details, layout pictures, stall sizes, prices and inclusions must be accurate and kept up to date. Show the total price a vendor pays, with every charge included.</li>
       <li>Your business name, city and contact details are shown to vendors on your events, as the law requires.</li>
+      <li>Invites to vendors: invite only for real events you run, up to 50 vendors at a time and 200 a day. Don’t use vendor brand pages for anything else (no marketing lists, no contacting vendors outside StallSpot unless they agree).</li>
       <li>Ranking: events appear by date and filters; StallSpot does not sell placement. Events that take bookings on StallSpot are shown before markets StallSpot only lists.</li>
       <li>Claimed markets: if you claim a market StallSpot listed, it becomes your draft event and these terms apply to it from then on. The vendors who asked for a stall there move to your leads.</li></ul>
     <h2>Permissions</h2>

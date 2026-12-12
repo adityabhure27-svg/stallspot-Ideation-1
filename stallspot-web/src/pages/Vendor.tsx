@@ -6,6 +6,7 @@ import { useSession } from '../lib/session'
 import { AccountData } from './Legal'
 import { CATEGORIES, Icon } from '../components/Brand'
 import { NewPasswordForm } from '../components/Password'
+import { VendorInvites } from './Brands'
 import { ALLOCATION, ASSIST, ASSIST_CATS, BOOKING, LEAD, PAYMENT, REQUEST, ago, rsvpLabel, assistCat, label, money, when } from '../lib/labels'
 import { Badge, Button, Card, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
 
@@ -163,6 +164,7 @@ export function VendorActivity({ section = 'overview' }: { section?: VendorSecti
   }
   if (section === 'requests') return (
     <div className="page">{head}<ErrorNote error={a.error} />
+      <VendorInvites />
       {openReqs.length === 0 && data.L.length === 0 && <Empty title="No requests yet.">Open an event to request a stall or ask the organizer a question.</Empty>}
       {openReqs.map(reqCard)}
       {data.L.length > 0 && <Card><h2>Enquiries, callbacks &amp; meetups</h2>{data.L.map(l => (
@@ -342,7 +344,8 @@ export function VendorProfile() {
   return (
     <div className="page" style={{ maxWidth: 720 }}>
       <h1>Vendor profile</h1>
-      <p className="muted small">Organizers see these details only for events you’ve enquired about, requested or booked.</p>
+      <p className="muted small">Organizers see your phone and these private details only for events you’ve enquired about, requested or booked.</p>
+      <Note tone="info">Want organizers to find and invite you? Build your <Link to="/vendor/brand">brand page</Link>: logo, product photos and what you need at a stall.</Note>
       <Card strong><form className="stack" onSubmit={save}>
         <Field label="Your name"><input maxLength={120} value={f.full_name} onChange={set('full_name')} /></Field>
         <Field label="Business name"><input required minLength={2} maxLength={120} value={f.business_name} onChange={set('business_name')} /></Field>

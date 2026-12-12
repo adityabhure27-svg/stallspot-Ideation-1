@@ -10,7 +10,7 @@ import { useSession } from '../lib/session'
  * account (user metadata), so they don't repeat on another device. Steps whose element isn't on the page are skipped.
  */
 type Step = { target: string; title: string; body: string; optional?: boolean }
-type TourKey = 'home' | 'event' | 'listed' | 'claim' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help' | 'family' | 'gifting'
+type TourKey = 'home' | 'event' | 'listed' | 'claim' | 'brand-edit' | 'find-vendors' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help' | 'family' | 'gifting'
 
 const TOURS: Record<TourKey, Step[]> = {
   home: [
@@ -34,8 +34,16 @@ const TOURS: Record<TourKey, Step[]> = {
   // an event page for a market StallSpot listed from its organizer's page (shown instead of the event tour there)
   listed: [
     { target: 'event-head', title: 'Listed by StallSpot', body: 'This organizer doesn’t take bookings on StallSpot yet. We listed their market so you can find it; book with them on their own page.' },
-    { target: 'want-stall', title: 'Want a stall here?', body: 'Tap “I want a stall here”. It’s free and isn’t a booking: we show the organizer the demand and tell you if booking opens on StallSpot.' },
+    { target: 'want-stall', title: 'Want a stall here?', body: 'Tap “Get me a stall here” and StallSpot asks the organizer for you. It’s free and isn’t a booking.' },
     { target: 'organizer-ask', title: 'Run this market?', body: 'Organizers can claim the listing to take stall requests here, or ask us to take it down.', optional: true },
+  ],
+  'brand-edit': [
+    { target: 'brand-progress', title: 'Your brand page', body: 'Organizers browse brand pages to invite vendors. A logo, 3+ product photos and a price range make a big difference.' },
+    { target: 'brand-switches', title: 'You stay in control', body: 'Choose your page link, whether organizers can invite you, and whether anyone with the link can see the page. Your phone is never shown.' },
+  ],
+  'find-vendors': [
+    { target: 'find-filters', title: 'Find brands for your event', body: 'Pick the event, then search by product, category or city.' },
+    { target: 'vendor-grid-first', title: 'Invite one or many', body: 'Tap Invite for one brand, or Select several and invite them together. Accepting only sends you a stall request; nothing is booked.', optional: true },
   ],
   claim: [
     { target: 'claim-event', title: 'Your market, already listed', body: 'Vendors can find it on StallSpot. Claim it and it becomes your draft event, with the vendors who asked for a stall.' },
@@ -46,12 +54,14 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'nav-/vendor/bookings', title: 'Your bookings', body: 'Stalls you’ve accepted. Pay the organizer directly and add your payment proof; the booking is confirmed once they check it.' },
     { target: 'nav-/vendor/payments|nav-more', title: 'Payment checks', body: 'Your booking is confirmed only after the organizer verifies your payment. Track that here.' },
     { target: 'nav-/vendor/help|nav-more', title: 'Help during the event', body: 'Power out or need water? Send the organizer a help request from your stall.' },
+    { target: 'nav-/vendor/brand|nav-more', title: 'Your brand page', body: 'Build a page with your logo and product photos so organizers can find you and invite you to events.', optional: true },
     { target: 'nav-/vendor/profile|nav-more', title: 'Stall alerts', body: 'In your profile, choose cities and event types. We’ll tell you when stalls open, including office and cafeteria brand days.' },
     { target: 'tour-help', title: 'Replay any time', body: 'Tap ? to see this walkthrough again.' },
   ],
   organizer: [
     { target: 'nav-/organizer/events', title: 'Create your event', body: 'Add details, upload your layout picture, add stalls row by row, set payment details and publish.' },
     { target: 'nav-/organizer/leads', title: 'Enquiries and callbacks', body: 'Vendors’ questions and callback requests, including ones about a specific stall.' },
+    { target: 'nav-/organizer/vendors|nav-more', title: 'Find vendors', body: 'Browse vendors’ brand pages and invite them to your event, one at a time or in bulk.', optional: true },
     { target: 'nav-/organizer/bookings', title: 'Stall requests', body: 'Review requests, offer a stall, and see who accepted.' },
     { target: 'nav-/organizer/payments|nav-more', title: 'Verify payments', body: 'Vendors pay you directly and upload proof. Verifying it confirms the booking.' },
     { target: 'nav-/organizer/plans|nav-more', title: 'Plans & billing', body: 'Buy events to publish, from ₹199. Your first event can be free with FIRSTEVENT.' },
@@ -87,6 +97,8 @@ function tourFor(path: string): TourKey | null {
   if (path === '/') return 'home'
   if (path.startsWith('/e/')) return 'event'
   if (path.startsWith('/claim/')) return 'claim'
+  if (path === '/vendor/brand') return 'brand-edit'
+  if (path === '/organizer/vendors') return 'find-vendors'
   if (/^\/organizer\/events\/[^/]+$/.test(path)) return 'org-event'
   if (path === '/organizer') return 'organizer'
   if (path === '/vendor') return 'vendor'

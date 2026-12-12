@@ -211,7 +211,7 @@ export function EventPage() {
  * no stall booking. Vendors tap "I want a stall here" (that demand is what we show the organizer when we invite them);
  * the organizer can ask to claim the listing or take it down.
  */
-type ListedEv = { cover_image_path: string | null; cover_credit: string | null; id: string; slug: string; title: string; city: string | null; venue_name: string | null; venue_address: string | null; category: string; starts_at: string | null; ends_at: string | null; timezone: string; description: string | null; external_url: string | null }
+type ListedEv = { booking_info: string | null; pricing_display: string | null; cover_image_path: string | null; cover_credit: string | null; id: string; slug: string; title: string; city: string | null; venue_name: string | null; venue_address: string | null; category: string; starts_at: string | null; ends_at: string | null; timezone: string; description: string | null; external_url: string | null }
 function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
   const cat = catOf(ev.category)
   const place = [ev.venue_name, ev.city].filter(Boolean).join(', ')
@@ -240,6 +240,10 @@ function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
           {ev.description && <Card><h2>About this market</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.description}</p></Card>}
           <Card>
             <h2>Book a stall with the organizer</h2>
+            {(ev.pricing_display || ev.booking_info) && <dl className="kv">
+              {ev.pricing_display && <><dt>Stall price</dt><dd>{ev.pricing_display}</dd></>}
+              {ev.booking_info && <><dt>How to get a stall</dt><dd style={{ whiteSpace: 'pre-line' }}>{ev.booking_info}</dd></>}
+            </dl>}
             <p className="small">Stalls, prices and payment are handled by the organizer, not StallSpot. This link is where we found the market; check the organizer’s own terms before you pay anyone.</p>
             {ev.external_url && <a className="btn btn-dark" href={ev.external_url} target="_blank" rel="noopener noreferrer nofollow" style={{ alignSelf: 'flex-start' }}>Where to find details <Icon name="arrow" size={18} /></a>}
           </Card>
@@ -263,18 +267,18 @@ function WantStall({ ev }: { ev: { id: string; slug: string; city: string | null
   const a = useAction()
   const [join, setJoin] = useState(false)
   const n = q.data?.interested ?? 0
-  const want = () => a.run('want', () => rpc('want_stall', { p_event: ev.id }), 'Noted: we’ll tell the organizer').then(() => q.reload())
+  const want = () => a.run('want', () => rpc('want_stall', { p_event: ev.id, p_help: true }), 'Done: we’ll ask the organizer for you').then(() => q.reload())
   const undo = () => a.run('undo', () => rpc('withdraw_stall_interest', { p_event: ev.id }), 'Removed').then(() => q.reload())
   return (
     <div className="stack" style={{ gap: 8 }}>
       {n > 0 && <span className="small"><strong>{n} vendor{n === 1 ? '' : 's'}</strong> want{n === 1 ? 's' : ''} a stall here</span>}
       {q.data?.mine ? <>
-        <Note tone="good">You’re on the list. We’ll show the organizer that vendors want stalls here, and tell you if stall booking opens on StallSpot.</Note>
+        <Note tone="good">We’re on it. StallSpot will contact the organizer for you with your business name, category and phone, and tell you when you hear back or booking opens here.</Note>
         <Button variant="ghost" busy={a.busy === 'undo'} onClick={undo} style={{ alignSelf: 'flex-start' }}>Take me off the list</Button>
       </> : <>
-        <p className="small muted">Tap to show the organizer there’s demand. It’s free, and it isn’t a booking.</p>
-        {!join && <Button variant="primary" busy={a.busy === 'want'} onClick={() => (session ? void want() : setJoin(true))} style={{ alignSelf: 'flex-start' }}>I want a stall here</Button>}
-        {join && !session && <QuickJoin city={ev.city} next={`/e/${ev.slug}`} verb="add me" onReady={() => void want()} onPending={() => savePending({ slug: ev.slug, fn: 'want_stall', args: { p_event: ev.id } })} />}
+        <p className="small muted">Don’t wait for the organizer to join. Tap and StallSpot asks them for a stall for you, sharing your business name, category and phone. It’s free, and it isn’t a booking.</p>
+        {!join && <Button variant="primary" busy={a.busy === 'want'} onClick={() => (session ? void want() : setJoin(true))} style={{ alignSelf: 'flex-start' }}>Get me a stall here</Button>}
+        {join && !session && <QuickJoin city={ev.city} next={`/e/${ev.slug}`} verb="add me" onReady={() => void want()} onPending={() => savePending({ slug: ev.slug, fn: 'want_stall', args: { p_event: ev.id, p_help: true } })} />}
       </>}
       <ErrorNote error={a.error ?? q.error} />
     </div>

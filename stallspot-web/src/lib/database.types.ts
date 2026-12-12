@@ -889,6 +889,7 @@ export type Database = {
           listing_only: boolean
           external_url: string | null
           cover_credit: string | null
+          booking_info: string | null
           listed_from: string | null
           operating_mode: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
@@ -934,6 +935,7 @@ export type Database = {
           listing_only?: boolean
           external_url?: string | null
           cover_credit?: string | null
+          booking_info?: string | null
           listed_from?: string | null
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
@@ -978,6 +980,7 @@ export type Database = {
           listing_only?: boolean
           external_url?: string | null
           cover_credit?: string | null
+          booking_info?: string | null
           listed_from?: string | null
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id?: string
@@ -2020,6 +2023,7 @@ export type Database = {
       vendor_leads: {
         Row: {
           callback_window: string | null
+          wants_help: boolean
           created_at: string
           event_id: string
           id: string
@@ -2037,6 +2041,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           callback_window?: string | null
+          wants_help?: boolean
           created_at?: string
           event_id: string
           id?: string
@@ -2053,6 +2058,7 @@ export type Database = {
         }
         Update: {
           callback_window?: string | null
+          wants_help?: boolean
           created_at?: string
           event_id?: string
           id?: string
@@ -2091,6 +2097,18 @@ export type Database = {
           },
         ]
       }
+      event_vendor_invites: {
+        Row: { id: string; event_id: string; organizer_id: string; vendor_user_id: string; stall_id: string | null; message: string | null; status: string; request_id: string | null; expires_at: string; created_by: string | null; responded_at: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; event_id: string; organizer_id: string; vendor_user_id: string; stall_id?: string | null; message?: string | null; status?: string; request_id?: string | null; expires_at?: string; created_by?: string | null; responded_at?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; event_id?: string; organizer_id?: string; vendor_user_id?: string; stall_id?: string | null; message?: string | null; status?: string; request_id?: string | null; expires_at?: string; created_by?: string | null; responded_at?: string | null; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      vendor_muted_organizers: {
+        Row: { vendor_user_id: string; organizer_id: string; created_at: string }
+        Insert: { vendor_user_id: string; organizer_id: string; created_at?: string }
+        Update: { vendor_user_id?: string; organizer_id?: string; created_at?: string }
+        Relationships: []
+      }
       vendor_profiles: {
         Row: {
           business_name: string
@@ -2105,6 +2123,17 @@ export type Database = {
           updated_at: string
           user_id: string
           website: string | null
+          handle: string | null
+          tagline: string | null
+          logo_path: string | null
+          cover_path: string | null
+          gallery: string[]
+          price_range: string | null
+          stall_size: string | null
+          needs_power: boolean
+          needs_table: boolean
+          open_to_invites: boolean
+          is_public: boolean
         }
         ComputedFields: never
         Insert: {
@@ -2120,6 +2149,17 @@ export type Database = {
           updated_at?: string
           user_id: string
           website?: string | null
+          handle?: string | null
+          tagline?: string | null
+          logo_path?: string | null
+          cover_path?: string | null
+          gallery?: string[]
+          price_range?: string | null
+          stall_size?: string | null
+          needs_power?: boolean
+          needs_table?: boolean
+          open_to_invites?: boolean
+          is_public?: boolean
         }
         Update: {
           business_name?: string
@@ -2134,6 +2174,17 @@ export type Database = {
           updated_at?: string
           user_id?: string
           website?: string | null
+          handle?: string | null
+          tagline?: string | null
+          logo_path?: string | null
+          cover_path?: string | null
+          gallery?: string[]
+          price_range?: string | null
+          stall_size?: string | null
+          needs_power?: boolean
+          needs_table?: boolean
+          open_to_invites?: boolean
+          is_public?: boolean
         }
         Relationships: [
           {
@@ -2305,7 +2356,7 @@ export type Database = {
       admin_create_claim_invite: { Args: { p_event: string; p_contact_email?: string; p_contact_name?: string; p_channel?: string; p_note?: string }; Returns: string }
       admin_outreach_overview: {
         Args: Record<PropertyKey, never>
-        Returns: { event_id: string; slug: string; title: string; city: string; starts_at: string; listing_only: boolean; external_url: string; interested: number; invite_id: string; invite_status: string; contact_name: string; contact_email: string; channel: string; invite_created_at: string; invites: number }[]
+        Returns: { event_id: string; slug: string; title: string; city: string; starts_at: string; listing_only: boolean; external_url: string; interested: number; wants_help: number; invite_id: string; invite_status: string; contact_name: string; contact_email: string; channel: string; invite_created_at: string; invites: number }[]
       }
       admin_set_invite_status: { Args: { p_invite: string; p_status: string }; Returns: undefined }
       admin_unlist_market: { Args: { p_event: string }; Returns: undefined }
@@ -2315,8 +2366,16 @@ export type Database = {
       get_claim_invite: { Args: { p_token: string }; Returns: Json }
       listing_contact_request: { Args: { p_event: string; p_kind: string; p_contact: string; p_note?: string }; Returns: undefined }
       listing_status: { Args: { p_event: string }; Returns: Json }
-      want_stall: { Args: { p_event: string; p_note?: string }; Returns: string }
+      want_stall: { Args: { p_event: string; p_note?: string; p_help?: boolean }; Returns: string }
       withdraw_stall_interest: { Args: { p_event: string }; Returns: undefined }
+      admin_listing_vendors: { Args: { p_event: string }; Returns: { lead_id: string; business_name: string; category: string; city: string; phone: string; handle: string; wants_help: boolean; status: string; note: string; created_at: string }[] }
+      brand_profile: { Args: { p_handle: string }; Returns: Json }
+      find_vendors: { Args: { p_event?: string; p_q?: string; p_category?: string; p_city?: string; p_limit?: number; p_offset?: number }; Returns: Json }
+      invite_vendors: { Args: { p_event: string; p_vendors: string[]; p_message?: string; p_stall?: string }; Returns: Json }
+      mute_organizer: { Args: { p_organizer: string; p_mute: boolean }; Returns: undefined }
+      respond_vendor_invite: { Args: { p_invite: string; p_accept: boolean; p_notes?: string }; Returns: string }
+      save_brand_profile: { Args: { p: Json }; Returns: string }
+      withdraw_vendor_invite: { Args: { p_invite: string }; Returns: undefined }
       discover_events: {
         Args: {
           p_category?: string

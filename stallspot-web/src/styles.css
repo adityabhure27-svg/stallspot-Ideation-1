@@ -462,3 +462,38 @@ html.touring body { padding-bottom: 60vh }
 .ev-anchor { scroll-margin-top: 130px }
 .ev-crumbs { flex-wrap: nowrap }
 .ev-head-compact .fact { font-size: 13.5px }
+
+/* Brand pages (vendors) and Find vendors (organizers) */
+.brand-hero { border-radius: 28px; overflow: hidden; padding: 0 0 18px }
+.brand-cover { position: relative; aspect-ratio: 3 / 1; min-height: 140px; background: var(--brand-navy) }
+.brand-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.brand-cover-art { position: absolute; inset: 0; background: radial-gradient(420px 200px at 15% 20%, rgba(254, 207, 3, .55), transparent 60%), radial-gradient(380px 220px at 90% 80%, rgba(255, 138, 101, .5), transparent 60%), var(--brand-navy) }
+.brand-id { display: flex; align-items: flex-end; gap: 14px; padding: 0 18px; margin-top: -44px; position: relative }
+.brand-id h1 { font-size: clamp(26px, 4vw, 36px) }
+.brand-tagline { margin: 0; font-size: 16px; font-weight: 600 }
+.brand-logo { flex: none; width: 96px; height: 96px; border-radius: 24px; overflow: hidden; background: var(--brand-yellow); border: 4px solid #fff; box-shadow: var(--shadow-1); display: grid; place-items: center }
+.brand-logo img { width: 100%; height: 100%; object-fit: cover }
+.brand-logo span { font: 800 30px var(--font-head); color: var(--brand-navy) }
+.brand-logo.sm { width: 56px; height: 56px; border-radius: 16px; border-width: 3px; position: absolute; left: 12px; bottom: -22px }
+.brand-logo.sm span { font-size: 18px }
+.brand-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px 0 }
+.brand-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 150px), 1fr)); gap: 10px }
+.brand-shot { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--surface-muted); border: 0; padding: 0; cursor: zoom-in }
+.brand-shot img { width: 100%; height: 100%; object-fit: cover; display: block }
+.brand-add { display: grid; place-items: center; border: 2px dashed var(--border-subtle); background: var(--surface-secondary); font-weight: 700; color: var(--text-secondary); cursor: pointer }
+.brand-shot-x { position: absolute; top: 6px; right: 6px; background: #fff; min-width: 40px; min-height: 40px; border-radius: 999px; font-size: 20px }
+.brand-edit-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
+.meter { height: 10px; border-radius: 999px; background: var(--surface-muted); overflow: hidden }
+.meter span { display: block; height: 100%; background: linear-gradient(90deg, var(--brand-yellow), var(--brand-coral)); border-radius: 999px }
+.check { gap: 10px; min-height: 44px; align-items: center }
+.check input { width: 22px; height: 22px; flex: none }
+.lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(16, 23, 42, .88); display: grid; place-items: center; gap: 12px; padding: 20px }
+.lightbox img { max-width: 100%; max-height: 80vh; border-radius: 16px }
+.vendor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px }
+.vendor-card { padding: 0; overflow: hidden }
+.vendor-card.on { outline: 3px solid var(--brand-yellow-deep) }
+.vendor-card-cover { position: relative; aspect-ratio: 16 / 9; background: var(--brand-navy); margin-bottom: 18px }
+.vendor-card-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.invite-bar { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px rgba(16, 23, 42, .22) }
+@media (max-width: 860px) { .invite-bar { bottom: calc(86px + env(safe-area-inset-bottom)) } .brand-logo { width: 80px; height: 80px } }
+.invite-one { min-width: min(100%, 320px) }

@@ -27,6 +27,8 @@ const VendorActivity = lazyNamed(vendorPages, 'VendorActivity'), VendorHelp = la
 const OrgOverview = lazyNamed(orgPages, 'OrgOverview'), OrgEvents = lazyNamed(orgPages, 'OrgEvents'), OrgEventEditor = lazyNamed(orgPages, 'OrgEventEditor'), OrgLeads = lazyNamed(orgPages, 'OrgLeads'),
   OrgBookings = lazyNamed(orgPages, 'OrgBookings'), OrgPayments = lazyNamed(orgPages, 'OrgPayments'), OrgAnalytics = lazyNamed(orgPages, 'OrgAnalytics'), OrgHelp = lazyNamed(orgPages, 'OrgHelp'),
   OrgStaff = lazyNamed(orgPages, 'OrgStaff'), OrgSettings = lazyNamed(orgPages, 'OrgSettings')
+const brandPages = () => import('./pages/Brands')
+const BrandPage = lazyNamed(brandPages, 'BrandPage'), BrandEditor = lazyNamed(brandPages, 'BrandEditor'), FindVendors = lazyNamed(brandPages, 'FindVendors')
 const legalPages = () => import('./pages/Legal')
 const HelpPage = lazyNamed(() => import('./pages/Help'), 'HelpPage')
 const familyPages = () => import('./pages/Family')
@@ -42,8 +44,8 @@ const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = 
 type Item = [to: string, label: string, icon: string]
 const NAV: Record<Workspace, Item[]> = {
   vendor: [['/vendor', 'Overview', 'home'], ['/explore', 'Discover', 'search'], ['/vendor/requests', 'My stall requests', 'inbox'], ['/vendor/bookings', 'My bookings', 'ticket'],
-    ['/vendor/payments', 'Payments', 'wallet'], ['/vendor/help', 'Event assistance', 'help'], ['/vendor/profile', 'Profile', 'user'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
-  organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/bookings', 'Bookings', 'ticket'],
+    ['/vendor/payments', 'Payments', 'wallet'], ['/vendor/help', 'Event assistance', 'help'], ['/vendor/brand', 'My brand page', 'store'], ['/vendor/profile', 'Profile', 'user'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
+  organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/vendors', 'Find vendors', 'search'], ['/organizer/bookings', 'Bookings', 'ticket'],
     ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
   staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
   admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'], ['/admin/audit', 'Audit log', 'list'], ['/admin/family', 'StallSpot family', 'sparkle'], ['/admin/outreach', 'Outreach', 'inbox'], ['/admin/settings', 'Settings', 'settings']],
@@ -276,6 +278,7 @@ export default function App() {
             <Route path="/signin" element={<PublicShell><AuthPage mode="signin" /></PublicShell>} />
             <Route path="/signup" element={<PublicShell><AuthPage mode="signup" /></PublicShell>} />
             <Route path="/reset-password" element={<PublicShell><ResetPassword /></PublicShell>} />
+            <Route path="/v/:handle" element={<PublicShell><BrandPage /></PublicShell>} />
             <Route path="/claim/:token" element={<PublicShell><ClaimPage /></PublicShell>} />
             <Route path="/start" element={<PublicShell><Start /></PublicShell>} />
             <Route path="/legal" element={<PublicShell><LegalIndex /></PublicShell>} />
@@ -290,10 +293,12 @@ export default function App() {
             <Route path="/vendor/payments" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="payments" /></WorkspaceShell></Need>} />
             <Route path="/vendor/help" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorActivity section="help" /></WorkspaceShell></Need>} />
             <Route path="/vendor/help/:eventId" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorHelp /></WorkspaceShell></Need>} />
+            <Route path="/vendor/brand" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><BrandEditor /></WorkspaceShell></Need>} />
             <Route path="/vendor/profile" element={<Need ws="vendor"><WorkspaceShell ws="vendor"><VendorProfile /></WorkspaceShell></Need>} />
             <Route path="/organizer" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgOverview /></WorkspaceShell></Need>} />
             <Route path="/organizer/events" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgEvents /></WorkspaceShell></Need>} />
             <Route path="/organizer/events/:id" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgEventEditor /></WorkspaceShell></Need>} />
+            <Route path="/organizer/vendors" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><FindVendors /></WorkspaceShell></Need>} />
             <Route path="/organizer/leads" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgLeads /></WorkspaceShell></Need>} />
             <Route path="/organizer/bookings" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgBookings /></WorkspaceShell></Need>} />
             <Route path="/organizer/payments" element={<Need ws="organizer"><WorkspaceShell ws="organizer"><OrgPayments /></WorkspaceShell></Need>} />

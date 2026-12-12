@@ -183,6 +183,7 @@ function StatusPanel({ ev, onDone }: { ev: Tables<'events'>; onDone: () => void 
   return (
     <Card strong tour="org-publish">
       <div className="row between"><h2>Status</h2>{ev.status === 'published' && <Link to={`/e/${ev.slug}`} className="small">View public page →</Link>}</div>
+      {ev.status === 'published' && booking && <Link className="btn btn-dark" to={`/organizer/vendors?event=${ev.id}`} style={{ alignSelf: 'flex-start' }}>Invite vendors</Link>}
       {ev.status === 'draft' && <><p className="small">Publishing checks: approved organizer, {(ev as { category?: string }).category === 'meetup' ? '' : 'active plan, '}venue and dates{booking ? ', at least one stall, payment instructions and your cancellation & refund terms' : ''}.</p>
         {booking && !ev.cancellation_policy && <Note tone="warn">Add your cancellation & refund terms below before publishing. Vendors see them before they request a stall.</Note>}
         <label className="consent small" data-tour="org-declare">
