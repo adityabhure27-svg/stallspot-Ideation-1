@@ -55,7 +55,7 @@ export function BrandPage() {
       <section className="brand-hero glass-strong" data-tour="brand-head">
         <div className="brand-cover">{cover ? <img src={cover} alt="" /> : <div className="brand-cover-art" aria-hidden="true" />}</div>
         <div className="brand-id">
-          <div className="brand-logo">{logo ? <img src={logo} alt={`${b.business_name} logo`} /> : <span>{initials(b.business_name)}</span>}</div>
+          <div className="vlogo">{logo ? <img src={logo} alt={`${b.business_name} logo`} /> : <span>{initials(b.business_name)}</span>}</div>
           <div className="stack" style={{ gap: 4, minWidth: 0 }}>
             <h1>{b.business_name}</h1>
             {b.tagline && <p className="brand-tagline">{b.tagline}</p>}
@@ -142,7 +142,7 @@ export function BrandEditor() {
         <Card strong>
           <h2>Look</h2>
           <div className="brand-edit-head">
-            <div className="brand-logo">{media(cur.logo_path) ? <img src={media(cur.logo_path)!} alt="" /> : <span>{initials(v.business_name)}</span>}</div>
+            <div className="vlogo">{media(cur.logo_path) ? <img src={media(cur.logo_path)!} alt="" /> : <span>{initials(v.business_name)}</span>}</div>
             <div className="stack" style={{ gap: 8 }}>{pick(x => upload(x, p => set('logo_path', p)), cur.logo_path ? 'Change logo' : 'Add logo')}
               {pick(x => upload(x, p => set('cover_path', p)), cur.cover_path ? 'Change cover photo' : 'Add cover photo')}</div>
           </div>
@@ -245,7 +245,7 @@ export function FindVendors() {
         {rows.map((r, i) => (
           <article key={r.user_id} className={`card vendor-card ${picked.includes(r.user_id) ? 'on' : ''}`} data-tour={i === 0 ? 'vendor-grid-first' : undefined}>
             <div className="vendor-card-cover">{media(r.gallery[0] ?? r.cover_path) ? <img src={media(r.gallery[0] ?? r.cover_path)!} alt="" loading="lazy" /> : <div className="brand-cover-art" aria-hidden="true" />}
-              <div className="brand-logo sm">{media(r.logo_path) ? <img src={media(r.logo_path)!} alt="" /> : <span>{initials(r.business_name)}</span>}</div></div>
+              <div className="vlogo sm">{media(r.logo_path) ? <img src={media(r.logo_path)!} alt="" /> : <span>{initials(r.business_name)}</span>}</div></div>
             <div className="stack" style={{ gap: 6, padding: 14 }}>
               <h3 style={{ margin: 0 }}><Link to={`/v/${r.handle}`}>{r.business_name}</Link></h3>
               {r.tagline && <p className="small" style={{ margin: 0 }}>{r.tagline}</p>}
