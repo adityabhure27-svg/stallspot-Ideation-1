@@ -3,7 +3,7 @@
 Database, security rules and server-side workflows for the StallSpot MVP, built from the *StallSpot Complete Autonomous Build Package* (2026-12-01).
 
 **Live dev project:** `StallSpot Dev` · ref `fyqdyvkrxywhzerdcunx` · Mumbai (ap-south-1) · API URL `https://fyqdyvkrxywhzerdcunx.supabase.co`
-**Status (12 Dec 2026):** 20 migrations applied to StallSpot Dev; 2 more written and tested locally, waiting for the owner's approval: 2200 (lead type `interest`) and 2300 (listed markets, claim invites, opt-outs). 298 database checks + 85 flow/security checks pass.
+**Status (12 Dec 2026):** 23 migrations applied to StallSpot Dev (2200 lead type `interest`, 2300 listed markets & claim links, 2400 cover photo credit, applied 12 Dec at the owner's request). 57 upcoming Indian markets from the Buzz tracker are listed. 298 database checks + 85 flow/security checks pass.
 **Not touched:** the live `StallSpot` project (`xsqpxdpcwfpjjxjlmdzi`). It gets built from these migrations at launch; see `docs/go-live-data.md`. Open owner actions live in the Daily EOD Log (*Needed from you*).
 
 ## What's inside

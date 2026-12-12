@@ -888,6 +888,7 @@ export type Database = {
           is_original: boolean
           listing_only: boolean
           external_url: string | null
+          cover_credit: string | null
           listed_from: string | null
           operating_mode: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
@@ -932,6 +933,7 @@ export type Database = {
           is_original?: boolean
           listing_only?: boolean
           external_url?: string | null
+          cover_credit?: string | null
           listed_from?: string | null
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id: string
@@ -975,6 +977,7 @@ export type Database = {
           is_original?: boolean
           listing_only?: boolean
           external_url?: string | null
+          cover_credit?: string | null
           listed_from?: string | null
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id?: string

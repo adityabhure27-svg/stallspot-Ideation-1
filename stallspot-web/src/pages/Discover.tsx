@@ -24,7 +24,8 @@ export async function discover(p: Query): Promise<DiscoverRow[]> {
 }
 async function cities() { return must(await supabase.rpc('public_event_cities')) as { city: string; event_count: number }[] }
 
-const coverUrl = (path?: string | null) => (path ? supabase.storage.from('event-media').getPublicUrl(path).data.publicUrl : null)
+/** Organizer uploads live in storage; listed markets may use a licensed Unsplash photo, loaded from Unsplash as its terms require. */
+const coverUrl = (path?: string | null) => (!path ? null : path.startsWith('https://images.unsplash.com/') ? path : /^https?:/.test(path) ? null : supabase.storage.from('event-media').getPublicUrl(path).data.publicUrl)
 
 /** Date windows in the visitor's local time. */
 function dateWindow(kind: string, now = new Date()): { from?: string; to?: string } {

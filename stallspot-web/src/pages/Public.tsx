@@ -211,7 +211,7 @@ export function EventPage() {
  * no stall booking. Vendors tap "I want a stall here" (that demand is what we show the organizer when we invite them);
  * the organizer can ask to claim the listing or take it down.
  */
-type ListedEv = { id: string; slug: string; title: string; city: string | null; venue_name: string | null; venue_address: string | null; category: string; starts_at: string | null; ends_at: string | null; timezone: string; description: string | null; external_url: string | null }
+type ListedEv = { cover_image_path: string | null; cover_credit: string | null; id: string; slug: string; title: string; city: string | null; venue_name: string | null; venue_address: string | null; category: string; starts_at: string | null; ends_at: string | null; timezone: string; description: string | null; external_url: string | null }
 function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
   const cat = catOf(ev.category)
   const place = [ev.venue_name, ev.city].filter(Boolean).join(', ')
@@ -223,7 +223,7 @@ function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
         <SaveButton row={{ id: ev.id, slug: ev.slug, title: ev.title, is_saved: isSaved }} className="icon-btn save" />
       </div>
       <section className="glass-strong ev-head" data-tour="event-head">
-        <div className="ev-thumb"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: null }} /></div>
+        <div className="ev-thumb"><Cover wide row={{ id: ev.id, category: cat.key, cover_image_path: ev.cover_image_path }} /></div>
         <div className="ev-head-text">
           <div className="row"><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="neutral">Listed by StallSpot</Badge></div>
           <h1>{ev.title}</h1>
@@ -231,6 +231,7 @@ function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
             <div className="fact"><Icon name="calendar" /><span>{when(ev.starts_at, ev.ends_at, ev.timezone)}</span></div>
             <div className="fact"><Icon name="pin" /><span>{place || 'Venue to be announced'}{mapsUrl && <> · <a href={mapsUrl} target="_blank" rel="noreferrer">Directions</a></>}</span></div>
           </div>
+          {ev.cover_credit && <p className="caption">Illustrative photo: {ev.cover_credit} on Unsplash</p>}
           <p className="small">This organizer doesn’t take stall bookings on StallSpot yet. We listed their market so you can find it. <Link to="/help#listed">What “Listed” means</Link></p>
         </div>
       </section>
@@ -239,8 +240,8 @@ function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
           {ev.description && <Card><h2>About this market</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.description}</p></Card>}
           <Card>
             <h2>Book a stall with the organizer</h2>
-            <p className="small">Stalls, prices and payment are handled by the organizer on their own page. Check their terms before you pay anyone.</p>
-            {ev.external_url && <a className="btn btn-dark" href={ev.external_url} target="_blank" rel="noopener noreferrer nofollow" style={{ alignSelf: 'flex-start' }}>Open the organizer’s page <Icon name="arrow" size={18} /></a>}
+            <p className="small">Stalls, prices and payment are handled by the organizer, not StallSpot. This link is where we found the market; check the organizer’s own terms before you pay anyone.</p>
+            {ev.external_url && <a className="btn btn-dark" href={ev.external_url} target="_blank" rel="noopener noreferrer nofollow" style={{ alignSelf: 'flex-start' }}>Where to find details <Icon name="arrow" size={18} /></a>}
           </Card>
           <OrganizerAsk eventId={ev.id} />
         </div>
