@@ -1,0 +1,47 @@
+{
+  "caption": "Sent a stall request? It isn't a booking yet.\nOn StallSpot it goes: request, offer, pay the organizer, confirmed. Only a Confirmed badge means the stall is yours.\n\nStallSpot launches 23 Dec. Follow for India's market calendar.\n\n#stallbooking #vendorlife #popupmarket #fleamarket #smallbusinessindia #homegrownbrands #stallspot",
+  "source": "stallspot-web/src/pages/Help.tsx (how-book, request-vs-booking, colours, pay, cost-vendor), develop, 12 Dec 2026",
+  "scenes": [
+    {
+      "type": "hook",
+      "seconds": 3.2,
+      "kicker": "StallSpot how-to",
+      "title": "Sent a request? Your stall isn't booked yet"
+    },
+    {
+      "type": "list",
+      "seconds": 5.0,
+      "heading": "4 steps to a stall",
+      "rows": [
+        ["1. Request", "Pick a stall. Nothing is reserved yet"],
+        ["2. Offer", "The organizer offers you a stall"],
+        ["3. Accept and pay", "Pay the organizer by UPI or bank"],
+        ["4. Confirmed", "Once the organizer checks your payment"]
+      ]
+    },
+    {
+      "type": "list",
+      "seconds": 4.6,
+      "heading": "Reading the stall map",
+      "rows": [
+        ["Available", "You can request it"],
+        ["On hold", "Offered to another vendor; may free up"],
+        ["Booked", "Taken"],
+        ["Not for sale", "The organizer isn't offering it"]
+      ]
+    },
+    {
+      "type": "tip",
+      "seconds": 4.2,
+      "heading": "Paid? Add the proof",
+      "body": "Add the UTR number or a screenshot under Payments so the organizer can verify it.",
+      "source": "Vendors never pay StallSpot. The stall fee goes to the organizer directly."
+    },
+    {
+      "type": "cta",
+      "seconds": 3.4,
+      "line": "Launching 23 Dec. Follow for India's market calendar",
+      "url": "stallspot.in"
+    }
+  ]
+}
