@@ -208,7 +208,6 @@ textarea { min-height: 90px; resize: vertical }
 .footer-in { max-width: 1200px; margin: 0 auto; padding: 40px 20px 28px; display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 24px }
 @media (max-width: 860px) { .footer-in { grid-template-columns: 1fr 1fr; padding-bottom: 120px } }
 .footer h4, .footer .footer-h { color: #fff; font-size: 14px; margin-bottom: 10px; font-weight: 700 } .footer li { list-style: none; margin: 6px 0; font-size: 14px } .footer ul { padding: 0; margin: 0 }
-.script { font-family: var(--font-head); font-style: italic; font-weight: 700; color: var(--brand-yellow) }
 
 /* event detail */
 .ev-hero { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 21 / 8; min-height: 220px }
@@ -513,7 +512,7 @@ html.touring body { padding-bottom: 60vh }
 .qr-box { width: 112px; height: 112px; flex: none; background: #fff; padding: 6px; border-radius: 10px } .qr-box svg { width: 100%; height: 100% }
 
 /* ---------- assistant ---------- */
-.assist-fab { position: fixed; right: 18px; bottom: 22px; z-index: 40; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--brand-navy); color: #fff; font-weight: 700; box-shadow: var(--shadow-2); cursor: pointer }
+.assist-fab { position: fixed; right: 18px; bottom: 22px; z-index: 40; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .7); background: var(--brand-navy); color: #fff; font-weight: 700; box-shadow: var(--shadow-2); cursor: pointer }
 .assist-fab:hover { filter: brightness(1.1) }
 .assist-panel { position: fixed; right: 18px; bottom: 22px; z-index: 45; width: 400px; height: min(640px, calc(100vh - 44px)); background: var(--glass-bg-strong, #fff); border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: var(--shadow-2); overflow: hidden; display: flex }
 .assist-inline { height: min(70vh, 680px); border: 1px solid var(--glass-border); border-radius: 20px; overflow: hidden; display: flex; background: var(--glass-bg-strong, #fff) }
@@ -542,3 +541,21 @@ html.touring body { padding-bottom: 60vh }
 .views-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px }
 .views-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px }
 .views-col i { display: block; width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; background: var(--brand-navy) }
+
+.footer-tagline { font-family: var(--font-head); font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -.015em; color: #fff; margin: 6px 0 0 }
+.footer-tagline span { color: var(--brand-yellow) }
+.footer-sub { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #AEB6C7; margin: 0 }
+@media (max-width: 860px) { .footer { padding-bottom: 150px } }  /* clear the bottom bar and the Ask StallSpot button */
+@media (max-width: 860px) { .footer-in > .stack:first-child { grid-column: 1 / -1 } .footer-tagline { font-size: 24px } }
+
+/* search suggestions */
+.suggest-wrap { position: relative }
+.suggest-wrap label span { font-size: 11px; font-weight: 700; color: var(--text-secondary) }
+.suggest { position: fixed; z-index: 60; width: min(440px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--border-subtle); border-radius: 16px; box-shadow: var(--shadow-2) }
+.suggest li[role="option"] { display: flex; align-items: center; gap: 10px; padding: 10px; min-height: 44px; border-radius: 10px; cursor: pointer; color: var(--text-primary) }
+.suggest li.on, .suggest li[role="option"]:hover { background: #F2F4F8 }
+.suggest li svg { flex: none; color: var(--text-secondary) }
+.suggest-text { display: flex; flex-direction: column; min-width: 0 }
+.suggest-text strong { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.suggest-text small { font-size: 12px; color: var(--text-secondary) }
+.suggest-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); padding: 6px 10px 2px }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { friendlyError, likeText, must, ok } from '../lib/api'
@@ -137,13 +137,78 @@ function SearchBar({ initial, cityList, compact = false }: { initial?: { q?: str
   }
   return (
     <form className="searchbar" role="search" onSubmit={go} style={compact ? { boxShadow: 'var(--shadow-1)' } : undefined}>
-      <label className="seg"><span>What</span><input type="search" enterKeyHint="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search events" aria-label="Search events by name, city or venue" maxLength={80} /></label>
+      <SearchWhat q={q} setQ={setQ} cityList={cityList} />
       <label className="seg"><span>Where</span>
         <select value={city} onChange={e => setCity(e.target.value)}><option value="">Any city</option>{cityList.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
       <label className="seg"><span>When</span>
         <select value={date} onChange={e => setDate(e.target.value)}><option value="">Any date</option><option value="today">Today</option><option value="weekend">This weekend</option><option value="month">Next 30 days</option></select></label>
       <Button variant="primary"><Icon name="search" size={18} />Search</Button>
     </form>
+  )
+}
+
+type Sugg = { key: string; label: string; hint?: string; icon: string; to: string }
+/** "What" field with a suggestions dropdown: popular choices when empty, then matching events, cities and categories as you type. */
+function SearchWhat({ q, setQ, cityList }: { q: string; setQ: (v: string) => void; cityList: string[] }) {
+  const nav = useNavigate()
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const [events, setEvents] = useState<DiscoverRow[]>([])
+  const box = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
+  const term = q.trim()
+  // The list is positioned on screen (fixed), so the hero's rounded clipping never cuts it off.
+  useEffect(() => {
+    if (!open) return
+    const place = () => { const r = box.current?.getBoundingClientRect(); if (r) setPos({ top: r.bottom + 10, left: Math.max(16, Math.min(r.left, window.innerWidth - Math.min(440, window.innerWidth - 32) - 16)) }) }
+    place(); window.addEventListener('scroll', place, true); window.addEventListener('resize', place)
+    return () => { window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place) }
+  }, [open])
+  useEffect(() => {
+    if (term.length < 2) { setEvents([]); return }
+    let stale = false
+    const t = setTimeout(() => { discover({ q: term, limit: 5 }).then(r => { if (!stale) setEvents(r) }).catch(() => { if (!stale) setEvents([]) }) }, 220)
+    return () => { stale = true; clearTimeout(t) }
+  }, [term])
+  useEffect(() => {
+    const out = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('pointerdown', out); return () => document.removeEventListener('pointerdown', out)
+  }, [])
+  const low = term.toLowerCase()
+  const cats = CATEGORIES.filter(c => c.key !== 'other' && c.key !== 'meetup')
+  const items: Sugg[] = term.length < 2 ? [
+    { key: 'weekend', label: 'This weekend', hint: 'Everything on in the next few days', icon: 'calendar', to: '/explore?date=weekend' },
+    ...cats.slice(0, 4).map(c => ({ key: `c-${c.key}`, label: c.label, icon: c.icon, to: `/explore?category=${c.key}` })),
+    ...cityList.slice(0, 4).map(c => ({ key: `city-${c}`, label: `Markets in ${c}`, icon: 'pin', to: `/explore?city=${encodeURIComponent(c)}` })),
+  ] : [
+    ...events.map(e => ({ key: `e-${e.id}`, label: e.title, hint: [e.city, when(e.starts_at, e.ends_at, e.timezone)].filter(Boolean).join(' · '), icon: catOf(e.category).icon, to: `/e/${e.slug}` })),
+    ...cityList.filter(c => c.toLowerCase().includes(low)).slice(0, 3).map(c => ({ key: `city-${c}`, label: `Markets in ${c}`, icon: 'pin', to: `/explore?city=${encodeURIComponent(c)}` })),
+    ...cats.filter(c => c.label.toLowerCase().includes(low)).slice(0, 2).map(c => ({ key: `c-${c.key}`, label: c.label, icon: c.icon, to: `/explore?category=${c.key}` })),
+    { key: 'all', label: `Search all for “${term}”`, icon: 'search', to: `/explore?q=${encodeURIComponent(term)}` },
+  ]
+  const pick = (it: Sugg) => { setOpen(false); setActive(-1); nav(it.to) }
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive(a => Math.min(items.length - 1, a + 1)) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(-1, a - 1)) }
+    else if (e.key === 'Escape') { setOpen(false); setActive(-1) }
+    else if (e.key === 'Enter' && open && active >= 0 && items[active]) { e.preventDefault(); pick(items[active]) }
+  }
+  return (
+    <div className="seg suggest-wrap" ref={box}>
+      <label htmlFor="search-what"><span>What</span></label>
+      <input id="search-what" type="search" enterKeyHint="search" value={q} maxLength={80} placeholder="Search events" autoComplete="off"
+        role="combobox" aria-expanded={open} aria-controls="search-suggest" aria-autocomplete="list" aria-label="Search events by name, city or venue"
+        aria-activedescendant={open && active >= 0 ? `sugg-${active}` : undefined}
+        onChange={e => { setQ(e.target.value); setOpen(true); setActive(-1) }} onFocus={() => setOpen(true)} onKeyDown={onKey} />
+      {open && items.length > 0 && <ul id="search-suggest" className="suggest" role="listbox" aria-label="Suggestions" style={pos ? { top: pos.top, left: pos.left } : undefined}>
+        {term.length < 2 && <li className="suggest-head" role="presentation">Popular</li>}
+        {items.map((it, i) => (
+          <li key={it.key} id={`sugg-${i}`} role="option" aria-selected={i === active} className={i === active ? 'on' : ''}
+            onPointerDown={e => e.preventDefault()} onClick={() => pick(it)} onPointerEnter={() => setActive(i)}>
+            <Icon name={it.icon} size={18} /><span className="suggest-text"><strong>{it.label}</strong>{it.hint && <small>{it.hint}</small>}</span>
+          </li>))}
+      </ul>}
+    </div>
   )
 }
 
@@ -325,14 +390,14 @@ export function Footer() {
       <div className="footer-in">
         <div className="stack">
           <BrandLogo variant="dark" height={48} />
-          <p className="script" style={{ fontSize: 20 }}>Explore More, Live More.</p>
-          <p className="small" style={{ color: '#C7CEDB' }}>Discover. Book. Grow.</p>
+          <p className="footer-tagline">Explore more.<br />Live <span>more.</span></p>
+          <p className="footer-sub">Discover · Book · Grow</p>
         </div>
         <div><h2 className="footer-h">Discover</h2><ul><li><Link to="/explore">All events</Link></li><li><Link to="/explore?date=weekend">This weekend</Link></li><li><Link to="/explore?sort=newest">Newly announced</Link></li><li><Link to="/saved">Saved events</Link></li></ul></div>
         <div><h2 className="footer-h">Categories</h2><ul>{CATEGORIES.slice(0, 4).map(c => <li key={c.key}><Link to={`/explore?category=${c.key}`}>{c.label}</Link></li>)}</ul></div>
         <div><h2 className="footer-h">Vendors</h2><ul><li><Link to="/signup">Join as a vendor</Link></li><li><Link to="/vendor">Vendor dashboard</Link></li></ul></div>
         <div><h2 className="footer-h">Organizers</h2><ul><li><Link to="/start">List your event</Link></li><li><Link to="/organizer">Organizer workspace</Link></li></ul></div>
-        <div><h2 className="footer-h">Legal</h2><ul><li><Link to="/support">Support (ask the assistant)</Link></li><li><Link to="/help">Help &amp; FAQ</Link></li><li><Link to="/legal/terms">Terms of Use</Link></li><li><Link to="/legal/privacy">Privacy Policy</Link></li><li><Link to="/legal/refunds">Refunds & Cancellation</Link></li><li><Link to="/legal/grievance">Grievances & Contact</Link></li><li><Link to="/legal">All legal pages</Link></li><li><Link to="/delete-account">Delete account</Link></li></ul></div>
+        <div><h2 className="footer-h">Legal</h2><ul><li><Link to="/support">Support</Link></li><li><Link to="/help">Help &amp; FAQ</Link></li><li><Link to="/legal/terms">Terms of Use</Link></li><li><Link to="/legal/privacy">Privacy Policy</Link></li><li><Link to="/legal/refunds">Refunds & Cancellation</Link></li><li><Link to="/legal/grievance">Grievances & Contact</Link></li><li><Link to="/legal">All legal pages</Link></li><li><Link to="/delete-account">Delete account</Link></li></ul></div>
       </div>
       <div style={{ borderTop: '1px solid rgba(255,255,255,.12)' }}><p className="small" style={{ maxWidth: 1200, margin: '0 auto', padding: '14px 20px', color: '#AEB6C7' }}>© {new Date().getFullYear()} StallSpot. Payments are made directly to organizers; StallSpot doesn’t hold or process money.</p></div>
     </footer>
