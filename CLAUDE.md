@@ -4,8 +4,8 @@ This is the existing StallSpot product. Never create a new project, repository, 
 
 ## Infrastructure (use what exists)
 - **GitHub:** `adityabhure27-svg/stallspot-Ideation-1`. `main` = production (protected). Development branch: `develop`. Ordinary changes never go straight to `main`.
-- **Vercel:** project `stallspot-webv2` (team `adhi-designs`), root directory `stallspot-web`. Pushes to `develop` produce preview deployments; `main` produces production. Never replace the project.
-- **Live site:** https://stallspot.in is served by `stallspot-webv2` production (from `main`) since 14 Dec 2026, on the StallSpot Dev database below. Releases: the owner merges a PR `develop` → `main` on GitHub (base: main ← compare: develop). `www.stallspot.in` is still on the old Vercel project until the owner removes it there.
+- **Vercel:** project `stallspot.in` (id `prj_Ka2xcerHGzQ9w7k5uZHgXOCTg7lo`, renamed from `stallspot-webv2` on 14 Dec 2026; team `adhi-designs`), root directory `stallspot-web`. Pushes to `develop` produce preview deployments; `main` produces production. Never replace the project.
+- **Live site:** https://stallspot.in is served by this project's production (from `main`) since 14 Dec 2026, on the StallSpot Dev database below; `www.stallspot.in` redirects to it (308). Releases: the owner merges a PR `develop` → `main` on GitHub (base: main ← compare: develop).
 - **Supabase:** StallSpot Dev (`fyqdyvkrxywhzerdcunx`, Mumbai). Do not touch the live StallSpot project (`xsqpxdpcwfpjjxjlmdzi`) or its data unless the owner explicitly says so.
 - **Secrets:** only `VITE_SUPABASE_URL` and the publishable `VITE_SUPABASE_ANON_KEY` reach the browser, via Vercel env vars / local `.env` (git-ignored). Never commit `.env`. Never put the service-role key in frontend code.
 
