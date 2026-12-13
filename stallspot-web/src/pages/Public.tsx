@@ -19,7 +19,7 @@ async function loadEvent(slug: string, uid?: string) {
   const ev = maybe(await supabase.from('events').select('*').eq('slug', slug).maybeSingle())
   if (!ev) return null
   const [org, cats, saved] = await Promise.all([
-    supabase.from('organizer_profiles').select('display_name,city,host_type').eq('id', ev.organizer_id).maybeSingle(),
+    ev.organizer_id ? supabase.from('organizer_profiles').select('display_name,city,host_type').eq('id', ev.organizer_id).maybeSingle() : Promise.resolve({ data: null }),  // listed markets have no organizer
     supabase.from('event_categories').select('*').eq('event_id', ev.id).order('sort_order'),
     uid ? supabase.from('saved_events').select('event_id').eq('event_id', ev.id).eq('user_id', uid).maybeSingle() : Promise.resolve({ data: null }),
   ])
@@ -214,6 +214,8 @@ export function EventPage() {
 type ListedEv = { booking_info: string | null; pricing_display: string | null; cover_image_path: string | null; cover_credit: string | null; id: string; slug: string; title: string; city: string | null; venue_name: string | null; venue_address: string | null; category: string; starts_at: string | null; ends_at: string | null; timezone: string; description: string | null; external_url: string | null }
 function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
   const cat = catOf(ev.category)
+  // One view per browser session: a daily total only, shown to the organizer on their invite link as insights.
+  useEffect(() => { const k = `stallspot.viewed.${ev.id}`; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1') } catch { /* private mode: still count */ } void rpc('record_listing_view', { p_event: ev.id }) }, [ev.id])
   const place = [ev.venue_name, ev.city].filter(Boolean).join(', ')
   const mapsUrl = place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueLine(ev.venue_name, ev.venue_address, ev.city))}` : null
   return (

@@ -60,7 +60,8 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'staff-ids', title: 'Staff ID cards', body: 'Every staff member gets an ID (ES-…). Print their cards here; anyone can scan the QR to check them.' },
   ],
   claim: [
-    { target: 'claim-event', title: 'Your market, already listed', body: 'Vendors can find it on StallSpot. Claim it and it becomes your draft event, with the vendors who asked for a stall.' },
+    { target: 'claim-event', title: 'Your market, already listed', body: 'We listed it from your public pages so vendors can find it. It belongs to no one until you say yes.' },
+    { target: 'claim-insights', title: 'See the numbers first', body: 'Views, interested vendors and call requests. Choose Yes, watch insights for 3 days, or No to take it down.', optional: true },
   ],
   vendor: [
     { target: 'nav-/explore', title: 'Find events', body: 'Browse markets and open one to pick a stall.' },

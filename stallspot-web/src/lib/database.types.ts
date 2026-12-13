@@ -892,7 +892,7 @@ export type Database = {
           booking_info: string | null
           listed_from: string | null
           operating_mode: Database["public"]["Enums"]["event_mode"]
-          organizer_id: string
+          organizer_id: string | null
           pricing_display: string | null
           proposal_hold_hours: number | null
           published_at: string | null
@@ -938,7 +938,7 @@ export type Database = {
           booking_info?: string | null
           listed_from?: string | null
           operating_mode?: Database["public"]["Enums"]["event_mode"]
-          organizer_id: string
+          organizer_id?: string | null
           pricing_display?: string | null
           proposal_hold_hours?: number | null
           published_at?: string | null
@@ -983,7 +983,7 @@ export type Database = {
           booking_info?: string | null
           listed_from?: string | null
           operating_mode?: Database["public"]["Enums"]["event_mode"]
-          organizer_id?: string
+          organizer_id?: string | null
           pricing_display?: string | null
           proposal_hold_hours?: number | null
           published_at?: string | null
@@ -2033,7 +2033,7 @@ export type Database = {
           idempotency_key: string | null
           lead_type: Database["public"]["Enums"]["lead_type"]
           message: string | null
-          organizer_id: string
+          organizer_id: string | null
           source: string
           status: Database["public"]["Enums"]["lead_status"]
           updated_at: string
@@ -2051,7 +2051,7 @@ export type Database = {
           idempotency_key?: string | null
           lead_type: Database["public"]["Enums"]["lead_type"]
           message?: string | null
-          organizer_id: string
+          organizer_id?: string | null
           source?: string
           status?: Database["public"]["Enums"]["lead_status"]
           updated_at?: string
@@ -2068,7 +2068,7 @@ export type Database = {
           idempotency_key?: string | null
           lead_type?: Database["public"]["Enums"]["lead_type"]
           message?: string | null
-          organizer_id?: string
+          organizer_id?: string | null
           source?: string
           status?: Database["public"]["Enums"]["lead_status"]
           updated_at?: string
@@ -2455,6 +2455,9 @@ export type Database = {
       admin_link_team_login: { Args: { p_id: string; p_email: string; p_admin?: boolean }; Returns: undefined }
       admin_revoke_team_admin: { Args: { p_id: string }; Returns: undefined }
       verify_id: { Args: { p_code: string }; Returns: Json }
+      claim_invite_decline: { Args: { p_token: string }; Returns: undefined }
+      claim_invite_watch: { Args: { p_token: string }; Returns: string }
+      record_listing_view: { Args: { p_event: string }; Returns: undefined }
       admin_brand_census: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_brand_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
       admin_set_partner_status: { Args: { p_id: string; p_status: string }; Returns: undefined }

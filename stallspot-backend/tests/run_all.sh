@@ -18,6 +18,7 @@ $PSQL -f tests/test_listings.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]
 $PSQL -f tests/test_vendor_brands.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 $PSQL -f tests/test_brand_census.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 $PSQL -f tests/test_partner_census.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
+$PSQL -f tests/test_listings_no_org.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 $PSQL -f tests/test_team_ids.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 $PSQL -f tests/test_hardening.sql 2>&1 | grep -E 'NOTICE:  ok|FAIL|ERROR|^ +[0-9]+ \|' | sed 's/^psql:[^:]*:[0-9]*: //'
 ./tests/test_concurrency.sh

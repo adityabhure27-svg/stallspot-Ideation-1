@@ -362,7 +362,7 @@ export function AdminFamily() {
 type OutreachRow = { event_id: string; slug: string; title: string; city: string | null; starts_at: string | null; listing_only: boolean; external_url: string | null; interested: number; wants_help: number
   invite_id: string | null; invite_status: string | null; contact_name: string | null; contact_email: string | null; channel: string | null; invite_created_at: string | null; invites: number }
 const INVITE: Record<string, [string, 'neutral' | 'info' | 'warn' | 'good' | 'bad' | 'brand']> = {
-  draft: ['Link made, not sent', 'warn'], sent: ['Sent', 'info'], opened: ['Opened', 'brand'], claimed: ['Claimed', 'good'], opted_out: ['Opted out', 'bad'], expired: ['Expired', 'neutral'],
+  draft: ['Link made, not sent', 'warn'], sent: ['Sent', 'info'], opened: ['Opened', 'brand'], watching: ['Watching insights', 'info'], claimed: ['Hosting on StallSpot', 'good'], declined: ['Said no · removed', 'bad'], opted_out: ['Opted out', 'bad'], expired: ['Expired', 'neutral'],
 }
 
 /** Markets StallSpot listed from organizers' public pages, the vendors who want stalls there, and invites to claim them. */
