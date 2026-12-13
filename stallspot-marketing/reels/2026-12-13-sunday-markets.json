@@ -1,0 +1,56 @@
+{
+  "caption": "Sunday plans? 14 markets are open today across 7 Indian cities, from a Christmas flea in Bandra to WOW Flea in Pune.\nCheck the organiser's page for timings and entry before you head out.\nStallSpot launches 23 Dec. Follow for India's market calendar.\n\n#sundaymarket #fleamarket #christmasmarket #popupmarket #weekendplans #homegrownbrands #stallspot",
+  "source": "Buzz market tracker (Supabase public.buzz_events), queried 13 Dec 2026: India, kind=dated, open on Sun 13 Dec 2026 = 14 events in 7 cities (Bengaluru, Chennai, Hyderabad, Kolkata, Mumbai, New Delhi, Pune). Rows shown: Christmas Flea by BTW (Khar Gymkhana Ground, Bandra, 13 Dec), WOW Flea (SoHo Lawns, Aundh, 12-13 Dec), Christmas Earth Mela '26 (Chanakyapuri, 12-13 Dec). Dates as published by organisers. Spotu and the organizer are cartoon characters.",
+  "voice": "hm_omega:0.7+am_michael:0.3",
+  "speed": 1.05,
+  "scenes": [
+    {
+      "type": "spotu",
+      "headline": "Sunday *market* day!",
+      "mood": "wow",
+      "pose": "cheer",
+      "vo": "Sunday plans? Market hopping!"
+    },
+    {
+      "type": "stat",
+      "headline": "Open *today*",
+      "number": "14",
+      "label": "markets, 7 cities",
+      "note": "Dates as published by organisers",
+      "vo": "Fourteen open today, in seven cities."
+    },
+    {
+      "type": "board",
+      "headline": "Pick *one*",
+      "host": "organizer",
+      "rows": [
+        [
+          "Christmas Flea by BTW",
+          "Khar Gymkhana, Bandra, Mumbai"
+        ],
+        [
+          "WOW Flea",
+          "SoHo Lawns, Aundh, Pune"
+        ],
+        [
+          "Christmas Earth Mela",
+          "Chanakyapuri, New Delhi"
+        ]
+      ],
+      "vo": "Try these. Christmas Flea, Bandra. WOW Flea, Pune. Earth Mela, Delhi."
+    },
+    {
+      "type": "task",
+      "heading": "Before you go",
+      "body": "Check the organiser's page for timings and entry.",
+      "vo": "Check timings first."
+    },
+    {
+      "type": "cta",
+      "line": "Launching 23 Dec. Follow for India's market calendar",
+      "url": "stallspot.in",
+      "vo": "Launching December 23rd. Follow us!",
+      "say": "Launching December twenty third. Follow us!"
+    }
+  ]
+}
