@@ -245,19 +245,19 @@ export function Chat({ onClose }: { onClose?: () => void }) {
       const rows = await discover({ city, category: d.category === 'any' ? undefined : d.category, from: now.toISOString(), to: d.when === 'any' ? undefined : to.toISOString(), limit: 5, sort: 'soonest' })
       if (!rows.length) { say(<>No events match yet{city ? ` in ${city}` : ''}. Try a wider date range or another city, or turn on alerts on <Link to="/explore">Explore</Link> to hear when one is added.</>, [{ label: 'Search again', run: () => go('find_stall') }]); return }
       say(`Here ${rows.length === 1 ? 'is 1 event' : `are ${rows.length} events`}${city ? ` in ${city}` : ''}:`)
-      for (const r of rows) say(<EventLine r={r} />, [r.listing_only ? { label: 'Get me a stall here', run: () => request(r) } : { label: 'Request a stall', run: () => request(r) }, { label: 'View event', to: `/e/${r.slug}` }])
+      for (const r of rows) say(<EventLine r={r} />, [...(r.listing_only ? [{ label: 'I’m interested', run: () => request(r, false) }, { label: 'Request a call', run: () => request(r, true) }] : [{ label: 'Request a stall', run: () => request(r) }]), { label: 'View event', to: `/e/${r.slug}` }])
     },
   })
-  function request(r: DiscoverRow) {
-    const run = () => void requestFor(r)
+  function request(r: DiscoverRow, call = false) {
+    const run = () => void requestFor(r, call)
     if (!ctx.current.session || !vendor()) { say('First, a quick vendor account so the organizer knows who’s asking.'); start(vendorFlow(), run); return }
     run()
   }
-  async function requestFor(r: DiscoverRow) {
+  async function requestFor(r: DiscoverRow, call = false) {
     if (!(await supabase.auth.getSession()).data.session) return // waiting for email confirmation
     if (r.listing_only) {
       setBusy(true)
-      try { await rpc('want_stall', { p_event: r.id, p_help: true }); say(<>Done. This organizer isn’t on StallSpot yet, so we’ll contact them for you and share your business name, category and phone. That isn’t a booking; we’ll update you in your notifications.</>, menu()) }
+      try { await rpc('want_stall', { p_event: r.id, p_help: call, p_note: call ? 'Call me' : undefined }); say(<>Done: you’re on the interested list for <strong>{r.title}</strong>{call ? ', and someone from StallSpot will call you' : ''}. We invite the organizer and show them how many vendors are interested (never your name or number). You’ll hear first when booking opens. It isn’t a booking.</>, menu()) }
       catch (e) { say(<>That didn’t work: {friendly(e)}. <Link to={`/e/${r.slug}`}>Open the event</Link></>) } finally { setBusy(false) }
       return
     }

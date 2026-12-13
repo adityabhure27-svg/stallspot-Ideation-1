@@ -261,24 +261,30 @@ function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
   )
 }
 
+/** Listed markets: vendors only register interest or ask StallSpot to call them. StallSpot shows organizers how many
+    vendors are interested (counts only) when inviting them to claim the market; vendor details are never shared. */
 function WantStall({ ev }: { ev: { id: string; slug: string; city: string | null } }) {
   const { session } = useSession()
   const q = useAsync(async () => (await rpc('listing_status', { p_event: ev.id })) as unknown as { interested: number; mine: boolean } | null, [ev.id, session?.user.id])
   const a = useAction()
-  const [join, setJoin] = useState(false)
+  const [join, setJoin] = useState<null | 'interest' | 'call'>(null)
   const n = q.data?.interested ?? 0
-  const want = () => a.run('want', () => rpc('want_stall', { p_event: ev.id, p_help: true }), 'Done: we’ll ask the organizer for you').then(() => q.reload())
+  const send = (call: boolean) => a.run(call ? 'call' : 'want', () => rpc('want_stall', { p_event: ev.id, p_help: call, p_note: call ? 'Call me' : undefined }), call ? 'Done: we’ll call you' : 'Added to the interested list').then(() => q.reload())
   const undo = () => a.run('undo', () => rpc('withdraw_stall_interest', { p_event: ev.id }), 'Removed').then(() => q.reload())
+  const pick = (call: boolean) => (session ? void send(call) : setJoin(call ? 'call' : 'interest'))
   return (
     <div className="stack" style={{ gap: 8 }}>
-      {n > 0 && <span className="small"><strong>{n} vendor{n === 1 ? '' : 's'}</strong> want{n === 1 ? 's' : ''} a stall here</span>}
+      {n > 0 && <span className="small"><strong>{n} vendor{n === 1 ? ' is' : 's are'}</strong> interested in a stall here</span>}
       {q.data?.mine ? <>
-        <Note tone="good">We’re on it. StallSpot will contact the organizer for you with your business name, category and phone, and tell you when you hear back or booking opens here.</Note>
+        <Note tone="good">You’re on the interested list. When this organizer starts taking bookings on StallSpot, you’ll hear first. If you asked for a call, someone from StallSpot will ring you.</Note>
         <Button variant="ghost" busy={a.busy === 'undo'} onClick={undo} style={{ alignSelf: 'flex-start' }}>Take me off the list</Button>
       </> : <>
-        <p className="small muted">Don’t wait for the organizer to join. Tap and StallSpot asks them for a stall for you, sharing your business name, category and phone. It’s free, and it isn’t a booking.</p>
-        {!join && <Button variant="primary" busy={a.busy === 'want'} onClick={() => (session ? void want() : setJoin(true))} style={{ alignSelf: 'flex-start' }}>Get me a stall here</Button>}
-        {join && !session && <QuickJoin city={ev.city} next={`/e/${ev.slug}`} verb="add me" onReady={() => void want()} onPending={() => savePending({ slug: ev.slug, fn: 'want_stall', args: { p_event: ev.id, p_help: true } })} />}
+        <p className="small muted">This organizer isn’t on StallSpot yet. Tell us you’re interested and we’ll invite them, showing how many vendors want stalls (never your name or number). Free, and not a booking.</p>
+        {!join && <div className="row" style={{ flexWrap: 'wrap' }}>
+          <Button variant="primary" busy={a.busy === 'want'} onClick={() => pick(false)}>I’m interested</Button>
+          <Button busy={a.busy === 'call'} onClick={() => pick(true)}>Request a call</Button>
+        </div>}
+        {join && !session && <QuickJoin city={ev.city} next={`/e/${ev.slug}`} verb={join === 'call' ? 'request a call' : 'add me'} onReady={() => void send(join === 'call')} onPending={() => savePending({ slug: ev.slug, fn: 'want_stall', args: { p_event: ev.id, p_help: join === 'call', ...(join === 'call' ? { p_note: 'Call me' } : {}) } })} />}
       </>}
       <ErrorNote error={a.error ?? q.error} />
     </div>

@@ -35,7 +35,7 @@ const TOURS: Record<TourKey, Step[]> = {
   // an event page for a market StallSpot listed from its organizer's page (shown instead of the event tour there)
   listed: [
     { target: 'event-head', title: 'Listed by StallSpot', body: 'This organizer doesn’t take bookings on StallSpot yet. We listed their market so you can find it; book with them on their own page.' },
-    { target: 'want-stall', title: 'Want a stall here?', body: 'Tap “Get me a stall here” and StallSpot asks the organizer for you. It’s free and isn’t a booking.' },
+    { target: 'want-stall', title: 'Want a stall here?', body: 'Tap “I’m interested” or “Request a call”. We invite the organizer and show them how many vendors want stalls, never your details. Free, and not a booking.' },
     { target: 'organizer-ask', title: 'Run this market?', body: 'Organizers can claim the listing to take stall requests here, or ask us to take it down.', optional: true },
   ],
   'brand-edit': [

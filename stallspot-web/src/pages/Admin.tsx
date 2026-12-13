@@ -55,7 +55,7 @@ export function AdminOverview() {
     { n: openReports.length, label: 'Open reports', to: '/admin/reports', warn: overdue ? `${overdue} overdue` : undefined, hint: 'Acknowledge in 24\u00a0h' },
   ] : []
   const growth: Due[] = g ? [
-    { n: sum(listed, 'wants_help'), label: 'Vendors asking “get me a stall”', to: '/admin/outreach', hint: 'Find them a stall' },
+    { n: sum(listed, 'wants_help'), label: 'Vendors asking for a call', to: '/admin/outreach', hint: 'Call them back' },
     { n: g.asks, label: 'Organizer claim or take-down asks', to: '/admin/outreach', hint: 'Last 7 days' },
     { n: g.out.filter(r => r.invite_status === 'draft').length, label: 'Claim links not sent yet', to: '/admin/outreach' },
     { n: g.census?.invites_ready ?? 0, label: 'Brand invites to send', to: '/admin/brands', hint: 'Gmail drafts or DMs' },
@@ -381,7 +381,7 @@ export function AdminOutreach() {
     <div className="page">
       <AdminHead section="Growth & marketing" title="Markets" />
       <p className="small muted">Markets listed from organizers’ public pages (“Listed by StallSpot”). Vendors tap “I want a stall here”; invite the organizer with a private claim link to bring the market onto StallSpot. Invites are sent by a founder, never automatically. <Link to="/help#listed">How listing works</Link></p>
-      {rows.data && <div className="row"><Badge tone="info">{rows.data.filter(r => r.listing_only).length} listed</Badge><Badge tone="good">{rows.data.filter(r => !r.listing_only).length} claimed</Badge><Badge tone="brand">{want} vendor taps</Badge><Badge tone="warn">{(rows.data ?? []).reduce((n, r) => n + Number(r.wants_help), 0)} want help</Badge></div>}
+      {rows.data && <div className="row"><Badge tone="info">{rows.data.filter(r => r.listing_only).length} listed</Badge><Badge tone="good">{rows.data.filter(r => !r.listing_only).length} claimed</Badge><Badge tone="brand">{want} vendor taps</Badge><Badge tone="warn">{(rows.data ?? []).reduce((n, r) => n + Number(r.wants_help), 0)} call requests</Badge></div>}
       {asks.data && asks.data.length > 0 && <Card>
         <h2>Requests from organizers</h2>
         {asks.data.map(x => <div key={x.id} className="list-item"><div className="stack" style={{ gap: 2 }}><strong>{x.action === 'listing.claim_requested' ? 'Wants to claim' : 'Wants it taken down'} · {title(x.event_id)}</strong><span className="small muted">{x.reason} · {ago(x.created_at)}</span></div></div>)}
@@ -439,7 +439,7 @@ function OutreachItem({ r, onDone }: { r: OutreachRow; onDone: () => void }) {
         {r.invite_id && r.invite_status === 'draft' && <Button busy={a.busy === 'sent'} onClick={() => a.run('sent', () => rpc('admin_set_invite_status', { p_invite: r.invite_id!, p_status: 'sent' }), 'Marked as sent').then(onDone)}>Mark sent</Button>}
         {!open && !link && <Button variant="dark" onClick={() => setOpen(true)}>{r.invite_id ? 'New claim link' : 'Invite organizer'}</Button>}
         {r.external_url && <a className="btn btn-ghost" href={r.external_url} target="_blank" rel="noopener noreferrer nofollow">Their page</a>}
-        {n > 0 && <Button variant="ghost" onClick={() => setWho(!who)}>{who ? 'Hide vendors' : `Vendors (${n}${Number(r.wants_help) ? `, ${r.wants_help} want help` : ''})`}</Button>}
+        {n > 0 && <Button variant="ghost" onClick={() => setWho(!who)}>{who ? 'Hide vendors' : `Vendors (${n}${Number(r.wants_help) ? `, ${r.wants_help} asked for a call` : ''})`}</Button>}
         <ConfirmButton label="Remove listing" busy={a.busy === 'unlist'} confirm="Take it down? It leaves Explore and open claim links stop working." onConfirm={() => void a.run('unlist', () => rpc('admin_unlist_market', { p_event: r.event_id }), 'Listing removed').then(onDone)} />
       </div>}
       {who && <ListingVendors eventId={r.event_id} />}
@@ -459,7 +459,7 @@ function OutreachItem({ r, onDone }: { r: OutreachRow; onDone: () => void }) {
   )
 }
 
-/** Vendors who tapped "Get me a stall here": StallSpot contacts the organizer for them (they agreed to share these details). */
+/** Vendors interested in a listed market. "Request a call" = a founder calls the vendor. Their details stay with StallSpot; organizers only ever get the count. */
 function ListingVendors({ eventId }: { eventId: string }) {
   const q = useAsync(async () => ((await rpc('admin_listing_vendors', { p_event: eventId })) ?? []), [eventId])
   if (q.loading && !q.data) return <Loading />
@@ -468,7 +468,7 @@ function ListingVendors({ eventId }: { eventId: string }) {
       <ErrorNote error={q.error} onRetry={q.reload} />
       {q.data?.map(v => <div key={v.lead_id} className="small row between" style={{ flexWrap: 'wrap' }}>
         <span><Link to={`/v/${v.handle}`}><strong>{v.business_name}</strong></Link>{v.category ? ` · ${v.category}` : ''}{v.city ? ` · ${v.city}` : ''}{v.note ? ` · “${v.note}”` : ''}</span>
-        <span>{v.wants_help ? <>{v.phone ? <a href={`tel:${v.phone}`}>{v.phone}</a> : 'No phone'} · <Badge tone="warn">Wants help</Badge></> : <Badge>Interested</Badge>}</span></div>)}
+        <span>{v.wants_help ? <>{v.phone ? <a href={`tel:${v.phone}`}>{v.phone}</a> : 'No phone'} · <Badge tone="warn">Call requested</Badge></> : <Badge>Interested</Badge>}</span></div>)}
       <p className="caption">Share these details only with this market’s organizer, to ask for stalls. Vendors agreed to that when they tapped.</p>
     </div>
   )
