@@ -6,6 +6,7 @@ import { ago } from './lib/labels'
 import { Button, Loading, ToastProvider } from './ui'
 import { BrandLogo, Icon } from './components/Brand'
 import { TourButton, TourProvider } from './components/Tour'
+import { AssistantLauncher } from './components/AssistantLauncher'
 import { LegalGate } from './components/Consent'
 import { ConnectionBanner, ErrorBoundary, NotFound } from './components/States'
 import { AdminLogin, AuthPage, EventPage, ResetPassword, Start } from './pages/Public'
@@ -42,6 +43,8 @@ const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = 
   AdminOutreach = lazyNamed(adminPages, 'AdminOutreach'),
   AdminBrands = lazyNamed(adminPages, 'AdminBrands'),
   AdminPartners = lazyNamed(adminPages, 'AdminPartners')
+const assistant = () => import('./components/Assistant')
+const SupportPage = lazyNamed(assistant, 'SupportPage')
 const teamPages = () => import('./pages/Team')
 const AdminTeam = lazyNamed(teamPages, 'AdminTeam'), VerifyPage = lazyNamed(teamPages, 'VerifyPage')
 
@@ -289,6 +292,7 @@ export default function App() {
             <Route path="/reset-password" element={<PublicShell><ResetPassword /></PublicShell>} />
             <Route path="/v/:handle" element={<PublicShell><BrandPage /></PublicShell>} />
             <Route path="/claim/:token" element={<PublicShell><ClaimPage /></PublicShell>} />
+            <Route path="/support" element={<PublicShell><SupportPage /></PublicShell>} />
             <Route path="/verify" element={<PublicShell><VerifyPage /></PublicShell>} />
             <Route path="/verify/:code" element={<PublicShell><VerifyPage /></PublicShell>} />
             <Route path="/start" element={<PublicShell><Start /></PublicShell>} />
@@ -333,6 +337,7 @@ export default function App() {
             <Route path="/admin/settings" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSettings /></WorkspaceShell></Need>} />
             <Route path="*" element={<PublicShell><NotFound /></PublicShell>} />
           </Routes>
+          <AssistantLauncher />
           </TourProvider>
         </BrowserRouter>
       </SessionProvider>

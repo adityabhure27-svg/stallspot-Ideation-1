@@ -52,6 +52,7 @@ const DOCS: Record<string, (i: LegalInfo) => ReactNode> = {
       <tr><td>StallSpot team and event staff IDs: name, role or label, ID number, card photo (team only), work email and phone (an admin’s mobile number can also be used to sign in), joining and leaving dates</td><td>ID cards and checking them. Anyone who scans a card or types its ID sees only the name, role, photo, who the person works for and whether the ID is valid, never contact details. Organizers create staff IDs for the people they add as staff</td></tr>
       <tr><td>Payment references and screenshots</td><td>So the organizer (for stalls) or StallSpot (for plans) can verify a payment. We never see card or bank logins</td></tr>
       <tr><td>Saved events, stall alerts, walkthrough progress</td><td>Features you switch on</td></tr>
+      <tr><td>What you type to the StallSpot assistant</td><td>Only to answer you and to do what you ask (the same as filling in the website’s forms). Chats aren’t stored; if you start signing up in the chat, your name, email, city and phone wait on your own device until you confirm your email</td></tr>
       <tr><td>Reports and complaints</td><td>Handling grievances</td></tr>
       <tr><td>Technical logs (time, action, account)</td><td>Security, fraud prevention and legal duties</td></tr>
     </tbody></table>

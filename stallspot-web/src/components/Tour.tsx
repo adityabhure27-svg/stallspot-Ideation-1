@@ -19,6 +19,7 @@ const TOURS: Record<TourKey, Step[]> = {
     { target: 'soon', title: 'Happening soon', body: 'Upcoming events near you. Open one to see its details and stall layout.' },
     { target: 'grow', title: 'More for vendors', body: 'Meetups and StallSpot’s own markets are open now; gift boxes and sponsored stalls are coming. Tap a card to see how each works.', optional: true },
     { target: 'join', title: 'Want to sell or host?', body: 'Create a free account. Vendors request stalls; organizers list events and manage bookings.' },
+    { target: 'assistant', title: 'Ask StallSpot', body: 'Ask any question, or let the assistant do it with you: sign up, list an event, find and request a stall, or check a request.' },
     { target: 'tour-help', title: 'Help is always here', body: 'Tap ? on any page to replay its walkthrough.' },
   ],
   event: [

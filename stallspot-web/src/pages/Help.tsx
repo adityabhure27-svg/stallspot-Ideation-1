@@ -5,7 +5,7 @@ import { useTitle } from '../ui'
 /* Help & FAQ: short answers in plain words, grouped by who's asking. Every answer matches how the app works today;
    change it here when the rules change. Deep links: /help#<id>. */
 type QA = { id: string; q: string; a: React.ReactNode; words?: string }
-const GROUPS: { key: string; title: string; items: QA[] }[] = [
+export const GROUPS: { key: string; title: string; items: QA[] }[] = [
   { key: 'start', title: 'Getting started', items: [
     { id: 'what', q: 'What is StallSpot?', a: <>A place to find markets, fairs and pop-ups, see their stall layouts, and request a stall. Organizers list events and manage requests, offers and payment checks in one place.</> },
     { id: 'account', q: 'Do I need an account to look around?', a: <>No. Anyone can browse events, layouts and stall details. You only sign up (one short step, on the same page) when you send a request, an enquiry or a callback request.</> },
@@ -19,6 +19,7 @@ const GROUPS: { key: string; title: string; items: QA[] }[] = [
     { id: 'get-stall', q: 'What does “Get me a stall here” do?', a: <>On a market StallSpot has listed, tap <em>Get me a stall here</em> and we contact the organizer for you, sharing your business name, category and phone, so you don’t have to wait for them to join StallSpot. It’s free and isn’t a booking. The listing also shows the stall price and how to book directly, when we know them.</>, words: 'get me a stall help concierge listed contact organizer' },
     { id: 'brand', q: 'What is a brand page, and how do invites work?', a: <>Your brand page (<Link to="/vendor/brand">My brand page</Link>) shows your logo, product photos, price range and what you need at a stall, at stallspot.in/v/your-name. Organizers browse brand pages and invite vendors to their events. An invite isn’t a booking: tapping <em>Request a stall</em> sends the organizer a stall request, then the usual steps follow (they offer a stall, you pay them, they confirm). Your phone and email are never shown on the page. You can turn invites off, hide the page from the public, or mute an organizer. Invites expire after 7 days.</>, words: 'brand page profile invite invitation organizer photos mute public' },
     { id: 'employee-id', q: 'What are StallSpot IDs and staff ID cards?', a: <>Everyone who works for StallSpot has a permanent ID like SS-FND-001 (the middle part is their role: FND founder, OPS operations, MKT marketing, INT intern, FRL freelancer and so on). Organizers’ event staff get an ID like ES-00012, and organizers can print their cards from <em>Staff</em>. Every card has a QR code: scan it, or type the ID at <Link to="/verify">stallspot.in/verify</Link>, to see the person’s name, role, who they work for and whether the ID is still valid. Event staff work for the organizer, not for StallSpot.</>, words: 'employee id card staff badge verify qr check team intern freelancer' },
+    { id: 'assistant', q: 'What can the StallSpot assistant do?', a: <>Tap <em>Ask StallSpot</em> on any page, or open <Link to="/support">Support</Link>. It answers questions from this Help page and can do things with you step by step: create a vendor or organizer account, create a draft event with its first row of stalls, find markets and send a stall request (or “Get me a stall”), show your requests and bookings, and pass a complaint to our team. It uses the same rules as the website, and every task has a link to do it there instead. It understands simple English and Hinglish.</>, words: 'assistant chatbot chat bot support ask help bot hinglish' },
     { id: 'cost-vendor', q: 'Does StallSpot charge vendors?', a: <>No. Vendors never pay StallSpot. You pay the stall fee to the organizer directly, and StallSpot never holds that money.</>, words: 'fee free charge commission' },
   ] },
   { key: 'vendors', title: 'Booking a stall (vendors)', items: [
@@ -70,7 +71,7 @@ export function HelpPage() {
   return (
     <div className="page help-page">
       <h1>Help & FAQ</h1>
-      <p className="muted">Short answers about booking stalls, payments, refunds and running events.</p>
+      <p className="muted">Short answers about booking stalls, payments, refunds and running events. Prefer to ask? <button type="button" className="linklike" onClick={() => window.dispatchEvent(new Event('stallspot:assistant'))}>Ask the StallSpot assistant</button>.</p>
       <label className="field help-search" data-tour="help-search"><span className="sr-only">Search help</span>
         <input type="search" placeholder="Search, e.g. refund, UTR, on hold" value={q} onChange={e => setQ(e.target.value)} /></label>
       <nav className="help-jump" aria-label="Topics" data-tour="help-topics">{GROUPS.map(g => <a key={g.key} href={`#${g.key}`} className="pill">{g.title}</a>)}</nav>

@@ -9,7 +9,7 @@ import { CityArt, cityKey } from '../components/CityArt'
 import { PILLARS } from '../lib/family'
 import { Button, Empty, ErrorNote, useAsync, useTitle, useToast } from '../ui'
 
-type DiscoverRow = {
+export type DiscoverRow = {
   id: string; slug: string; title: string; city: string | null; venue_name: string | null; starts_at: string; ends_at: string | null; timezone: string
   category: string; operating_mode: keyof typeof MODE; status: string; pricing_display: string | null; cover_image_path: string | null
   organizer_name: string | null; min_price: number | null; published_at: string | null; is_saved: boolean; is_original: boolean; capacity: number | null; listing_only?: boolean; total_count: number
@@ -332,7 +332,7 @@ export function Footer() {
         <div><h2 className="footer-h">Categories</h2><ul>{CATEGORIES.slice(0, 4).map(c => <li key={c.key}><Link to={`/explore?category=${c.key}`}>{c.label}</Link></li>)}</ul></div>
         <div><h2 className="footer-h">Vendors</h2><ul><li><Link to="/signup">Join as a vendor</Link></li><li><Link to="/vendor">Vendor dashboard</Link></li></ul></div>
         <div><h2 className="footer-h">Organizers</h2><ul><li><Link to="/start">List your event</Link></li><li><Link to="/organizer">Organizer workspace</Link></li></ul></div>
-        <div><h2 className="footer-h">Legal</h2><ul><li><Link to="/help">Help &amp; FAQ</Link></li><li><Link to="/legal/terms">Terms of Use</Link></li><li><Link to="/legal/privacy">Privacy Policy</Link></li><li><Link to="/legal/refunds">Refunds & Cancellation</Link></li><li><Link to="/legal/grievance">Grievances & Contact</Link></li><li><Link to="/legal">All legal pages</Link></li><li><Link to="/delete-account">Delete account</Link></li></ul></div>
+        <div><h2 className="footer-h">Legal</h2><ul><li><Link to="/support">Support (ask the assistant)</Link></li><li><Link to="/help">Help &amp; FAQ</Link></li><li><Link to="/legal/terms">Terms of Use</Link></li><li><Link to="/legal/privacy">Privacy Policy</Link></li><li><Link to="/legal/refunds">Refunds & Cancellation</Link></li><li><Link to="/legal/grievance">Grievances & Contact</Link></li><li><Link to="/legal">All legal pages</Link></li><li><Link to="/delete-account">Delete account</Link></li></ul></div>
       </div>
       <div style={{ borderTop: '1px solid rgba(255,255,255,.12)' }}><p className="small" style={{ maxWidth: 1200, margin: '0 auto', padding: '14px 20px', color: '#AEB6C7' }}>© {new Date().getFullYear()} StallSpot. Payments are made directly to organizers; StallSpot doesn’t hold or process money.</p></div>
     </footer>
