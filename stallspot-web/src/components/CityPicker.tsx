@@ -5,18 +5,29 @@ import { ALL_INDIA, REGIONS, nearestRegion, openCityPicker, regionFor, setMyCity
 import { CityArt } from './CityArt'
 import { Icon } from './Brand'
 
+const ASKED = 'stallspot.city.asked'
+
 /** Pick your city (BookMyShow style): popular cities with their landmark, search, "use my location", or all of India.
- *  Opens by itself on a first visit to Discover or Explore; the header city button opens it any time. */
+ *  Opens at the start of every visit to Discover or Explore; the header city button opens it any time. */
 export function CityPicker() {
   const mine = useMyCity()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const [onEntry, setOnEntry] = useState(false)
   const [q, setQ] = useState('')
   const [msg, setMsg] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
   const [others, setOthers] = useState<string[]>([])
-  useEffect(() => { const h = () => setOpen(true); window.addEventListener('stallspot:city', h); return () => window.removeEventListener('stallspot:city', h) }, [])
-  useEffect(() => { if (mine === null && (pathname === '/' || pathname === '/explore')) setOpen(true) }, [mine, pathname])
+  useEffect(() => { const h = () => { setOnEntry(false); setOpen(true) }; window.addEventListener('stallspot:city', h); return () => window.removeEventListener('stallspot:city', h) }, [])
+  // Ask at the start of every visit (once per browser session), when people land on Discover or Explore.
+  // Links straight to an event, a claim link or a workspace aren't interrupted.
+  useEffect(() => {
+    if (pathname !== '/' && pathname !== '/explore') return
+    let asked = false
+    try { asked = sessionStorage.getItem(ASKED) === '1'; sessionStorage.setItem(ASKED, '1') } catch { asked = mine !== null }
+    if (!asked || mine === null) { setOnEntry(true); setOpen(true) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     if (!open || others.length) return
     void supabase.rpc('public_event_cities').then(({ data }) => {
@@ -43,10 +54,11 @@ export function CityPicker() {
   return (
     <div className="city-picker-back" onClick={e => { if (e.target === e.currentTarget) choose(mine ?? ALL_INDIA) }}>
       <div className="city-picker" role="dialog" aria-modal="true" aria-labelledby="city-h">
-        <div className="row between"><h2 id="city-h">{mine ? 'Change your city' : 'Where are you?'}</h2>
+        <div className="row between"><h2 id="city-h">{!mine ? 'Where are you?' : onEntry ? 'Still in this city?' : 'Change your city'}</h2>
           <button type="button" className="btn btn-ghost" aria-label="Close" onClick={() => choose(mine ?? ALL_INDIA)}>✕</button></div>
         <p className="small muted" style={{ margin: 0 }}>We’ll show markets and events in your city first. You can change it any time from the top of the page.</p>
-        <input type="search" aria-label="Search for your city" placeholder="Search for your city" value={q} onChange={e => setQ(e.target.value)} autoFocus />
+        {mine && onEntry && <button type="button" className="btn btn-primary" onClick={() => choose(mine)} style={{ alignSelf: 'flex-start' }}><Icon name="pin" size={18} />Continue with {mine === ALL_INDIA ? 'all of India' : (regionFor(mine)?.name ?? mine)}</button>}
+        <input type="search" aria-label="Search for your city" placeholder="Search for your city" value={q} onChange={e => setQ(e.target.value)} autoFocus={!mine} />
         <button type="button" className="btn city-locate" onClick={locate} disabled={locating}><Icon name="pin" size={18} />{locating ? 'Finding you…' : 'Use my current location'}</button>
         {msg && <p className="small" role="status" style={{ margin: 0 }}>{msg}</p>}
         {pop.length > 0 && <><h3 className="city-h3">Popular cities</h3>
