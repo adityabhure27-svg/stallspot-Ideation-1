@@ -6,46 +6,141 @@ import { supabase, type Tables } from '../lib/supabase'
 import { must, rpc } from '../lib/api'
 import { AdminCoupons } from './Plans'
 import { EVENT, ORG, SUB, ago, label, money, when } from '../lib/labels'
-import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
+import { AdminHead, Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
 
+type Due = { n: number; label: string; to: string; hint?: string; warn?: string }
+const DueGrid = ({ items }: { items: Due[] }) => (
+  <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>
+    {items.map(d => <Link key={d.label} to={d.to} className={`metric ${d.n > 0 ? 'metric-due' : 'metric-zero'}`}><span className="small muted">{d.label}</span><b>{d.n}</b>{d.warn && <Badge tone="bad">{d.warn}</Badge>}{d.hint && <span className="metric-hint">{d.hint}</span>}</Link>)}
+  </div>
+)
+const Stat = ({ n, label, to, hint }: { n: number | string; label: string; to?: string; hint?: string }) => {
+  const body = <><span className="small muted">{label}</span><b>{n}</b>{hint && <span className="metric-hint">{hint}</span>}</>
+  return to ? <Link to={to} className="metric">{body}</Link> : <div className="metric">{body}</div>
+}
+
+/** Founders' home: everything that needs a person today, then the growth funnel and the marketplace, each linking to its page. */
 export function AdminOverview() {
-  const { data, error, loading, reload } = useAsync(async () => {
-    const [orgs, evs, subs, books, help, leads, orders, reports] = await Promise.all([
-      supabase.from('organizer_profiles').select('status'), supabase.from('events').select('status'),
+  const core = useAsync(async () => {
+    const [orgs, evs, subs, books, help, leads, orders, reports, vendors, reqs] = await Promise.all([
+      supabase.from('organizer_profiles').select('status'), supabase.from('events').select('status,listing_only'),
       supabase.from('organizer_subscriptions').select('status'), supabase.from('bookings').select('status'),
       supabase.from('assistance_requests').select('status'), supabase.from('vendor_leads').select('id', { count: 'exact', head: true }),
-      supabase.from('plan_orders').select('status'), supabase.from('reports').select('status,created_at,acknowledged_at'),
+      supabase.from('plan_orders').select('status'), supabase.from('reports').select('status,created_at'),
+      supabase.from('vendor_profiles').select('id', { count: 'exact', head: true }), supabase.from('booking_requests').select('id', { count: 'exact', head: true }),
     ])
-    return { orgs: must(orgs), evs: must(evs), subs: must(subs), books: must(books), help: must(help), leads: leads.count ?? 0, orders: must(orders), reports: must(reports) }
+    return { orgs: must(orgs), evs: must(evs), subs: must(subs), books: must(books), help: must(help), leads: leads.count ?? 0, orders: must(orders), reports: must(reports), vendors: vendors.count ?? 0, reqs: reqs.count ?? 0 }
   }, [])
-  if (loading && !data) return <div className="page"><Loading /></div>
-  if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
+  const grow = useAsync(async () => {
+    const week = new Date(Date.now() - 7 * 864e5).toISOString()
+    const [out, census, partners, asks, last] = await Promise.all([
+      rpc('admin_outreach_overview', {}), rpc('admin_brand_census', {}), rpc('admin_partner_census', {}),
+      supabase.from('audit_logs').select('id', { count: 'exact', head: true }).in('action', ['listing.claim_requested', 'listing.remove_requested']).gte('created_at', week),
+      supabase.from('brand_prospects').select('last_checked').order('last_checked', { ascending: false }).limit(1),
+    ])
+    return { out: ((out ?? []) as unknown as OutreachRow[]), census: census as unknown as Census, partners: partners as unknown as PartnerCensus, asks: asks.count ?? 0, last: last.data?.[0]?.last_checked ?? null }
+  }, [])
+  const d = core.data, g = grow.data
   const c = (a: { status: string }[], ...s: string[]) => a.filter(x => s.includes(x.status)).length
-  const stats: [number, string][] = [
-    [c(data.orgs, 'approved'), 'Approved organizers'], [c(data.subs, 'active'), 'Active subscriptions'],
-    [c(data.evs, 'published', 'registration_closed', 'ongoing'), 'Live listings'], [data.leads, 'Leads (all time)'], [c(data.books, 'confirmed'), 'Confirmed bookings'],
-    [c(data.help, 'new', 'acknowledged', 'assigned', 'in_progress'), 'Open help requests'],
-  ]
   const now = Date.now(), H = 36e5
-  const openReports = data.reports.filter(r => r.status === 'open' || r.status === 'acknowledged')
+  const openReports = d ? d.reports.filter(r => r.status === 'open' || r.status === 'acknowledged') : []
   const overdue = openReports.filter(r => (r.status === 'open' && now - new Date(r.created_at).getTime() > 24 * H) || now - new Date(r.created_at).getTime() > 15 * 24 * H).length
-  const due: [number, string, string, string?][] = [
-    [c(data.orgs, 'pending'), 'Organizers to approve', '/admin/organizers'],
-    [c(data.orders, 'payment_submitted'), 'Plan payments to verify', '/admin/payments'],
-    [openReports.length, 'Open reports', '/admin/reports', overdue ? `${overdue} overdue` : undefined],
-  ]
+  const listed = g?.out.filter(r => r.listing_only) ?? []
+  const sum = (rows: OutreachRow[], k: 'interested' | 'wants_help') => rows.reduce((n, r) => n + Number(r[k]), 0)
+  const bs = g?.census?.by_status ?? {}
+  const ps = g?.partners?.by_status ?? {}
+  const platform: Due[] = d ? [
+    { n: c(d.orgs, 'pending'), label: 'Organizers to approve', to: '/admin/organizers' },
+    { n: c(d.orders, 'payment_submitted'), label: 'Plan payments to verify', to: '/admin/payments' },
+    { n: openReports.length, label: 'Open reports', to: '/admin/reports', warn: overdue ? `${overdue} overdue` : undefined, hint: 'Acknowledge in 24\u00a0h' },
+  ] : []
+  const growth: Due[] = g ? [
+    { n: sum(listed, 'wants_help'), label: 'Vendors asking “get me a stall”', to: '/admin/outreach', hint: 'Find them a stall' },
+    { n: g.asks, label: 'Organizer claim or take-down asks', to: '/admin/outreach', hint: 'Last 7 days' },
+    { n: g.out.filter(r => r.invite_status === 'draft').length, label: 'Claim links not sent yet', to: '/admin/outreach' },
+    { n: g.census?.invites_ready ?? 0, label: 'Brand invites to send', to: '/admin/brands', hint: 'Gmail drafts or DMs' },
+    { n: (bs.replied ?? 0) + (ps.replied ?? 0), label: 'Replies to answer', to: (bs.replied ?? 0) ? '/admin/brands' : '/admin/partners', hint: `${bs.replied ?? 0} brands · ${ps.replied ?? 0} organizers & venues` },
+    { n: g.partners?.invites_ready ?? 0, label: 'Organizer & venue invites to send', to: '/admin/partners', hint: 'Review, edit, send' },
+  ] : []
+  const due = [...platform, ...growth].reduce((n, x) => n + x.n, 0)
   return (
     <div className="page">
-      <h1>Platform overview</h1>
-      <h2>Needs action</h2>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
-        {due.map(([n, l, to, warn]) => <Link key={l} to={to} className={`metric ${n > 0 ? 'metric-due' : 'metric-zero'}`}><span className="small muted">{l}</span><b>{n}</b>{warn && <Badge tone="bad">{warn}</Badge>}</Link>)}
-      </div>
-      <p className="small muted">Reports must be acknowledged within 24 hours and resolved within 15 days.</p>
-      <h2>Platform</h2>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>{stats.map(([n, l]) => <div key={l} className="metric"><span className="small muted">{l}</span><b>{n}</b></div>)}</div>
-      <p className="small muted">Live counts from the database.</p>
-      <Note>Admin oversees the platform. Stall allocation and payment verification stay with each organizer.</Note>
+      <AdminHead section="Founders’ home" title="Today" action={<Button onClick={() => { core.reload(); grow.reload() }}>Refresh</Button>}>
+        {core.loading || grow.loading ? 'Counting…' : due ? `${due} things need a founder. Each card opens the page where you act on it.` : 'Nothing waiting. Everything below is live from the database.'}
+      </AdminHead>
+
+      <section className="today-section" aria-labelledby="t-action">
+        <h2 id="t-action">Needs action</h2>
+        <p className="small muted" style={{ margin: 0 }}>Run the platform</p>
+        <ErrorNote error={core.error} onRetry={core.reload} />
+        {core.loading && !d ? <Loading /> : <DueGrid items={platform} />}
+        <p className="small muted" style={{ margin: '6px 0 0' }}>Growth &amp; marketing</p>
+        <ErrorNote error={grow.error} onRetry={grow.reload} />
+        {grow.loading && !g ? <Loading /> : <DueGrid items={growth} />}
+      </section>
+
+      <section className="today-section" aria-labelledby="t-brands">
+        <h2 id="t-brands">Brand pipeline</h2>
+        <p className="small muted" style={{ margin: 0 }}>Small brands found twice a day, invited by a founder, then joining as vendors or hosting their own pop-ups.{g?.last ? ` Last census update ${ago(g.last)}.` : ''}</p>
+        {g?.census && <div className="funnel">
+          <Stat n={g.census.total} label="Found" to="/admin/brands" hint={`${g.census.market} at markets · ${g.census.emerging} emerging`} />
+          <Stat n={g.census.invites_ready} label="Invite ready" to="/admin/brands" />
+          <Stat n={(bs.sent ?? 0) + (bs.replied ?? 0)} label="Invited" to="/admin/brands" />
+          <Stat n={bs.replied ?? 0} label="Replied" to="/admin/brands" />
+          <Stat n={g.census.joined} label="Joined StallSpot" to="/admin/brands" />
+        </div>}
+      </section>
+
+      <section className="today-section" aria-labelledby="t-partners">
+        <h2 id="t-partners">Organizer &amp; venue pipeline</h2>
+        <p className="small muted" style={{ margin: 0 }}>Market organizers, venues that host stall markets and brands that run their own, found in the evening census and invited to list their markets.</p>
+        {g?.partners && <div className="funnel">
+          <Stat n={g.partners.total} label="Found" to="/admin/partners" hint={`${g.partners.organizer} organizers · ${g.partners.venue} venues · ${g.partners.brand_host} brand hosts`} />
+          <Stat n={g.partners.invites_ready} label="Invite ready" to="/admin/partners" hint={`${g.partners.with_email} with email`} />
+          <Stat n={(ps.sent ?? 0) + (ps.replied ?? 0)} label="Invited" to="/admin/partners" />
+          <Stat n={ps.replied ?? 0} label="Replied" to="/admin/partners" />
+          <Stat n={g.partners.joined} label="Joined StallSpot" to="/admin/partners" />
+        </div>}
+      </section>
+
+      <section className="today-section" aria-labelledby="t-markets">
+        <h2 id="t-markets">Market pipeline</h2>
+        <p className="small muted" style={{ margin: 0 }}>Markets StallSpot lists from public pages, vendor demand on them, and organizers claiming them.</p>
+        {g && <div className="funnel">
+          <Stat n={listed.length} label="Listed by StallSpot" to="/admin/outreach" />
+          <Stat n={sum(listed, 'interested')} label="Vendor “I want a stall” taps" to="/admin/outreach" />
+          <Stat n={g.out.filter(r => r.invite_status && ['sent', 'opened'].includes(r.invite_status)).length} label="Claim links out" to="/admin/outreach" />
+          <Stat n={g.out.filter(r => !r.listing_only).length} label="Claimed by organizers" to="/admin/outreach" />
+        </div>}
+      </section>
+
+      <section className="today-section" aria-labelledby="t-market">
+        <h2 id="t-market">Marketplace</h2>
+        <p className="small muted" style={{ margin: 0 }}>Who is on StallSpot and what they are doing.</p>
+        {d && <div className="funnel four">
+          <Stat n={d.vendors} label="Vendors" />
+          <Stat n={c(d.orgs, 'approved')} label="Approved organizers" to="/admin/organizers" />
+          <Stat n={c(d.subs, 'active')} label="Active subscriptions" to="/admin/plans" />
+          <Stat n={d.evs.filter(e => !e.listing_only && ['published', 'registration_closed', 'ongoing'].includes(e.status)).length} label="Live bookable events" />
+          <Stat n={d.leads} label="Enquiries (all time)" />
+          <Stat n={d.reqs} label="Stall requests (all time)" />
+          <Stat n={c(d.books, 'confirmed')} label="Confirmed bookings" />
+          <Stat n={c(d.help, 'new', 'acknowledged', 'assigned', 'in_progress')} label="Open event-assistance asks" hint="Handled by organizers" />
+        </div>}
+      </section>
+
+      <section className="today-section" aria-labelledby="t-auto">
+        <h2 id="t-auto">What runs on its own</h2>
+        <Card>
+          <dl className="kv">
+            <dt>9:17 and 19:17</dt><dd>Census: new small brands every run, organizers, venues and brand hosts in the evening run; an invite drafted for each (never sent automatically)</dd>
+            <dt>7:40 and 8:10</dt><dd>Market sweep (Buzz tracker), then listing sync, stall info, claim-link drafts for organizers</dd>
+            <dt>8:41</dt><dd>Founder brief and health check of the site</dd>
+            <dt>10:13</dt><dd>Daily reel drafted for approval</dd>
+          </dl>
+          <p className="small muted" style={{ marginTop: 8 }}>Anything that goes out to a person (emails, DMs, posts) waits for a founder. Admin oversees the platform; stall allocation and payment verification stay with each organizer.</p>
+        </Card>
+      </section>
     </div>
   )
 }
@@ -64,7 +159,7 @@ export function AdminOrganizers() {
   if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   return (
     <div className="page">
-      <h1>Organizers</h1>
+      <AdminHead section="Run the platform" title="Organizers">Approve new organizers, suspend if needed, and start their plan once StallSpot has their payment.</AdminHead>
       {data.orgs.length === 0 && <Empty title="No organizers yet." />}
       {data.orgs.map(o => <OrgRow key={o.id} o={o} p={data.priv.find(x => x.organizer_id === o.id)} subs={data.subs.filter(s => s.organizer_id === o.id)} plans={data.plans} onDone={reload} />)}
     </div>
@@ -108,8 +203,7 @@ export function AdminPlans() {
   if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   return (
     <div className="page">
-      <h1>Plans &amp; coupons</h1>
-      <p className="small muted">Organizers buy published plans on their Plans &amp; billing page and pay StallSpot by UPI. A plan needs a price before it can be published.</p>
+      <AdminHead section="Business" title="Plans & coupons">Organizers buy published plans on their Plans &amp; billing page and pay StallSpot by UPI. A plan needs a price before it can be published.</AdminHead>
       <AdminCoupons plans={data} />
       <h2>Plans</h2>
       <PlanForm onDone={reload} />
@@ -148,7 +242,7 @@ export function AdminAudit() {
   const list = data.filter(l => !q || `${l.action} ${l.entity_type} ${l.reason ?? ''}`.toLowerCase().includes(q.toLowerCase()))
   return (
     <div className="page">
-      <div className="row between"><h1>Audit log</h1><Button onClick={reload}>Refresh</Button></div>
+      <AdminHead section="System" title="Audit log" action={<Button onClick={reload}>Refresh</Button>}>Every admin and organizer action, newest first.</AdminHead>
       <Field label="Filter"><input value={q} onChange={e => setQ(e.target.value)} placeholder="e.g. payment, allocation, admin" /></Field>
       <div className="scroll"><table className="t"><thead><tr><th>When</th><th>Action</th><th>Change</th><th>Actor</th><th>Reason</th></tr></thead><tbody>
         {list.map(l => <tr key={l.id}><td style={{ whiteSpace: 'nowrap' }}>{ago(l.created_at)}</td><td>{l.action}</td><td>{l.from_state ?? ''}{l.to_state ? ` → ${l.to_state}` : ''}</td><td>{l.actor_role ?? ''}</td><td>{l.reason ?? ''}</td></tr>)}
@@ -166,7 +260,7 @@ export function AdminSettings() {
   if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
   return (
     <div className="page">
-      <h1>Platform settings</h1>
+      <AdminHead section="System" title="Settings">Platform switches and limits, where organizers pay StallSpot, and the legal details shown on every page.</AdminHead>
       <ErrorNote error={a.error} />
       <LegalSettings value={data.find(s => s.key === 'legal')?.value as LegalInfo | undefined} onDone={reload} />
       <PlatformPayment value={data.find(s => s.key === 'platform_payment')?.value as PayTo | undefined} onDone={reload} />
@@ -218,7 +312,7 @@ export function AdminFamily() {
   const add = (e: FormEvent) => { e.preventDefault(); a.run('add', () => rpc('admin_save_community_group', { p: g }), 'Group added').then(ok => { if (ok) { setG(empty); groups.reload() } }) }
   return (
     <div className="page">
-      <h1>StallSpot family</h1>
+      <AdminHead section="Growth & marketing" title="Originals & community">Mark events as StallSpot Originals and manage the community groups shown on StallSpot family.</AdminHead>
       <Card>
         <h2>Originals</h2>
         <p className="small muted">Events StallSpot runs. Marking one shows the <em>StallSpot Original</em> badge and puts it in the Originals filter. Only admins can do this.</p>
@@ -278,7 +372,7 @@ export function AdminOutreach() {
   const title = (id: string | null) => rows.data?.find(r => r.event_id === id)?.title ?? 'A listing'
   return (
     <div className="page">
-      <h1>Outreach</h1>
+      <AdminHead section="Growth & marketing" title="Markets" />
       <p className="small muted">Markets listed from organizers’ public pages (“Listed by StallSpot”). Vendors tap “I want a stall here”; invite the organizer with a private claim link to bring the market onto StallSpot. Invites are sent by a founder, never automatically. <Link to="/help#listed">How listing works</Link></p>
       {rows.data && <div className="row"><Badge tone="info">{rows.data.filter(r => r.listing_only).length} listed</Badge><Badge tone="good">{rows.data.filter(r => !r.listing_only).length} claimed</Badge><Badge tone="brand">{want} vendor taps</Badge><Badge tone="warn">{(rows.data ?? []).reduce((n, r) => n + Number(r.wants_help), 0)} want help</Badge></div>}
       {asks.data && asks.data.length > 0 && <Card>
@@ -398,7 +492,7 @@ export function AdminBrands() {
   const setStatus = (id: string, s: string) => a.run(id + s, () => rpc('admin_set_brand_status', { p_id: id, p_status: s }), 'Updated').then(() => { rows.reload(); census.reload() })
   return (
     <div className="page">
-      <h1>Brands</h1>
+      <AdminHead section="Growth & marketing" title="Brands" />
       <p className="small muted">Small brands found twice a day from public pages: brands that sell at flea markets and emerging brands not at markets yet (market vendor lists, articles, brand sites, public Instagram profiles that come up in search). Each has an invite ready to join StallSpot as a vendor or host their own pop-up. Check and edit it here, then send it yourself from your email or Instagram. Also in the Buzz tracker (Brands tab).</p>
       <ErrorNote error={census.error} onRetry={census.reload} />
       {c && <div className="stat-row">
@@ -494,8 +588,8 @@ export function AdminPartners() {
   const setStatus = (id: string, s: string) => a.run(id + s, () => rpc('admin_set_partner_status', { p_id: id, p_status: s }), 'Updated').then(() => { rows.reload(); census.reload() })
   return (
     <div className="page">
-      <h1>Organizers &amp; venues</h1>
-      <p className="small muted">Market organizers, venues that host stall markets, and brands that run their own stall events, found once a day from public pages. Each has an invite to list their markets on StallSpot. Check and edit it here, then send it yourself; nothing is sent automatically. Markets they run are in Outreach and the Buzz tracker.</p>
+      <AdminHead section="Growth & marketing" title="Organizer & venue leads" />
+      <p className="small muted">Market organizers, venues that host stall markets, and brands that run their own stall events, found once a day from public pages. Each has an invite to list their markets on StallSpot. Check and edit it here, then send it yourself; nothing is sent automatically. Markets they run are in Markets and the Buzz tracker.</p>
       <ErrorNote error={census.error} onRetry={census.reload} />
       {c && <div className="stat-row">
         {[['Found', c.total], ['Organizers', c.organizer], ['Venues', c.venue], ['Brands that host', c.brand_host], ['Invites ready', c.invites_ready], ['Invited', (c.by_status.sent ?? 0) + (c.by_status.replied ?? 0)], ['Joined StallSpot', c.joined]].map(([l, n]) => (

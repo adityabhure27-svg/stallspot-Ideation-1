@@ -132,3 +132,14 @@ export function useTitle(title?: string | null, description?: string | null) {
     if (meta) meta.setAttribute('content', description?.trim() ? description.trim().slice(0, 160) : DEFAULT_DESC)
   }, [title, description])
 }
+
+/** Admin page header: the section it belongs to, the title, one line on what the page is for. */
+export function AdminHead({ section, title, children, action }: { section: string; title: string; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <>
+      <p className="admin-eyebrow">{section}</p>
+      {action ? <div className="row between"><h1>{title}</h1>{action}</div> : <h1>{title}</h1>}
+      {children && <p className="small muted">{children}</p>}
+    </>
+  )
+}

@@ -93,6 +93,15 @@ button, input, select, textarea { font: inherit; color: inherit }
 .side-nav a:hover { background: rgba(255, 255, 255, .08); color: #fff }
 .side-nav a.active { background: var(--brand-yellow); color: var(--brand-navy); font-weight: 700 }
 .side-nav svg { flex: none }
+.nav-group { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); margin: 12px 12px 2px }
+.side-nav .nav-group { color: #AEB6C7; margin: 14px 12px 2px }
+.admin-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 -6px }
+.today-section { display: flex; flex-direction: column; gap: 10px }
+.today-section > h2 { display: flex; align-items: center; gap: 8px; margin: 8px 0 0 }
+.metric .metric-hint { font-size: 12px; color: var(--text-secondary) }
+.funnel { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px }
+.funnel.four { grid-template-columns: repeat(2, 1fr) }
+@media (min-width: 720px) { .funnel.four { grid-template-columns: repeat(4, 1fr) } }
 .ws-main { flex: 1; display: flex; flex-direction: column; min-width: 0 }
 .ws-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 20px; background: rgba(255, 255, 255, .7); border-bottom: 1px solid rgba(16, 23, 42, .06); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px) }
 .tabbar { display: none }

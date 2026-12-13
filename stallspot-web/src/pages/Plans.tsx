@@ -5,7 +5,7 @@ import { checkImage, must, rpc, storagePath } from '../lib/api'
 import { useSession } from '../lib/session'
 import { loadLegal, type LegalInfo } from '../lib/legal'
 import { PLAN_ORDER, ago, label, money, when } from '../lib/labels'
-import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, StatusBadge, useAction, useAsync } from '../ui'
+import { AdminHead, Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, StatusBadge, useAction, useAsync } from '../ui'
 
 type Plan = { id: string; name: string; description: string | null; price_amount: number; duration_days: number; event_quota: number }
 type PayTo = { upi_id: string | null; payee_name: string | null; instructions: string | null }
@@ -163,8 +163,7 @@ export function AdminPlanPayments() {
   const code = (id: string | null) => data.coupons.find(c => c.id === id)?.code
   return (
     <div className="page">
-      <div className="row between"><h1>Plan payments</h1><Button onClick={reload}>Refresh</Button></div>
-      <p className="small muted">Organizers pay StallSpot by UPI and send the reference. Check it against the StallSpot account, then verify to start their plan.</p>
+      <AdminHead section="Run the platform" title="Plan payments" action={<Button onClick={reload}>Refresh</Button>}>Organizers pay StallSpot by UPI and send the reference. Check it against the StallSpot account, then verify to start their plan.</AdminHead>
       <h2>To verify ({waiting.length})</h2>
       {waiting.length === 0 ? <Empty title="Nothing to verify.">New payments appear here with a notification.</Empty>
         : waiting.map(o => <ReviewCard key={o.id} o={o} who={org(o.organizer_id)} coupon={code(o.coupon_id)} onDone={reload} />)}

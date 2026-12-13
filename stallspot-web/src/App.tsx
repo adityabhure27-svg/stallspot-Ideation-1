@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { isConfigured } from './lib/supabase'
 import { SessionProvider, useSession, type Workspace } from './lib/session'
@@ -43,19 +43,24 @@ const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = 
   AdminBrands = lazyNamed(adminPages, 'AdminBrands'),
   AdminPartners = lazyNamed(adminPages, 'AdminPartners')
 
-type Item = [to: string, label: string, icon: string]
+/** A nav link; `group` starts a labelled section in the sidebar and the phone More sheet. */
+type Item = [to: string, label: string, icon: string, group?: string]
 const NAV: Record<Workspace, Item[]> = {
   vendor: [['/vendor', 'Overview', 'home'], ['/explore', 'Discover', 'search'], ['/vendor/requests', 'My stall requests', 'inbox'], ['/vendor/bookings', 'My bookings', 'ticket'],
     ['/vendor/payments', 'Payments', 'wallet'], ['/vendor/help', 'Event assistance', 'help'], ['/vendor/brand', 'My brand page', 'store'], ['/vendor/profile', 'Profile', 'user'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
   organizer: [['/organizer', 'Overview', 'home'], ['/organizer/events', 'Events', 'calendar'], ['/organizer/leads', 'Leads', 'users'], ['/organizer/vendors', 'Find vendors', 'search'], ['/organizer/bookings', 'Bookings', 'ticket'],
     ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
   staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
-  admin: [['/admin', 'Overview', 'home'], ['/admin/organizers', 'Organizers', 'store'], ['/admin/plans', 'Plans', 'ticket'], ['/admin/payments', 'Payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'], ['/admin/audit', 'Audit log', 'list'], ['/admin/family', 'StallSpot family', 'sparkle'], ['/admin/outreach', 'Outreach', 'inbox'], ['/admin/brands', 'Brands', 'store'], ['/admin/partners', 'Organizers & venues', 'ticket'], ['/admin/settings', 'Settings', 'settings']],
+  admin: [['/admin', 'Today', 'home'],
+    ['/admin/organizers', 'Organizers', 'users', 'Run the platform'], ['/admin/payments', 'Plan payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'],
+    ['/admin/outreach', 'Markets', 'calendar', 'Growth & marketing'], ['/admin/brands', 'Brands', 'palette'], ['/admin/partners', 'Organizer & venue leads', 'pin'], ['/admin/family', 'Originals & community', 'sparkle'],
+    ['/admin/plans', 'Plans & coupons', 'ticket', 'Business'],
+    ['/admin/audit', 'Audit log', 'list', 'System'], ['/admin/settings', 'Settings', 'settings']],
 }
 const HOME: Record<Workspace, string> = { vendor: '/vendor', organizer: '/organizer', staff: '/staff', admin: '/admin' }
 const WS_LABEL: Record<Workspace, string> = { vendor: 'Vendor', organizer: 'Organizer', staff: 'Staff', admin: 'Admin' }
 const isEnd = (to: string) => to.split('/').length === 2
-const short = (l: string) => l.replace('My stall requests', 'Requests').replace('My bookings', 'Bookings').replace('Event assistance', 'Help')
+const short = (l: string) => l.replace('Plan payments', 'Payments').replace('My stall requests', 'Requests').replace('My bookings', 'Bookings').replace('Event assistance', 'Help')
 
 function Bell() {
   const { notifications, unread, markRead } = useSession()
@@ -189,7 +194,7 @@ function WorkspaceShell({ ws, children }: { ws: Workspace; children: ReactNode }
         <p className="ws-label">{WS_LABEL[ws].toUpperCase()} WORKSPACE</p>
         {who && <p className="small" style={{ color: '#fff', fontWeight: 600, margin: '0 12px 8px' }}>{who}</p>}
         <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {items.map(([to, l, ic]) => <NavLink key={to} to={to} end={isEnd(to)} data-tour={`nav-${to}`} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={20} />{l}</NavLink>)}
+          {items.map(([to, l, ic, g]) => <Fragment key={to}>{g && <p className="nav-group">{g}</p>}<NavLink to={to} end={isEnd(to)} data-tour={`nav-${to}`} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={20} />{l}</NavLink></Fragment>)}
         </nav>
         <div style={{ flex: 1 }} />
         <button className="btn btn-ghost" style={{ color: '#E7EAF1', justifyContent: 'flex-start' }} onClick={out}><Icon name="logout" size={20} />Sign out</button>
@@ -209,7 +214,7 @@ function WorkspaceShell({ ws, children }: { ws: Workspace; children: ReactNode }
       {menu && (
         <div className="panel" role="dialog" aria-label="More" style={{ position: 'fixed', top: 'auto', bottom: 92, right: 10, left: 10, width: 'auto' }}>
           <nav className="stack" style={{ gap: 4 }}>
-            {items.slice(4).map(([to, l, ic]) => <Link key={to} to={to} className="btn btn-ghost" style={{ justifyContent: 'flex-start' }}><Icon name={ic} />{l}</Link>)}
+            {items.slice(4).map(([to, l, ic, g]) => <Fragment key={to}>{g && <p className="nav-group">{g}</p>}<Link to={to} className="btn btn-ghost" style={{ justifyContent: 'flex-start' }}><Icon name={ic} />{l}</Link></Fragment>)}
             <button className="btn btn-ghost" style={{ justifyContent: 'flex-start' }} onClick={out}><Icon name="logout" />Sign out</button>
           </nav>
         </div>

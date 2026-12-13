@@ -5,7 +5,7 @@ import { must, rpc } from '../lib/api'
 import { useSession } from '../lib/session'
 import { LEGAL_DOCS, LEGAL_VERSION, clearLegalCache, loadLegal, type LegalInfo } from '../lib/legal'
 import { ago, when } from '../lib/labels'
-import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, useAction, useAsync, useTitle } from '../ui'
+import { AdminHead, Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, useAction, useAsync, useTitle } from '../ui'
 
 /* A value the owner still has to supply is shown, not hidden: it is a launch blocker (see the legal guide). */
 const V = ({ v, what }: { v: string | null | undefined; what: string }) => v ? <>{v}</> : <span className="legal-pending" title="To be confirmed before launch">[{what}: to be confirmed]</span>
@@ -304,8 +304,7 @@ export function AdminReports() {
   const open = data.reports.filter(r => r.status === 'open' || r.status === 'acknowledged')
   return (
     <div className="page">
-      <div className="row between"><h1>Reports & grievances</h1><Button onClick={reload}>Refresh</Button></div>
-      <p className="small muted">Acknowledge within 24 hours; resolve within 15 days (IT Rules) or one month (consumer complaints). The reporter is notified at each step.</p>
+      <AdminHead section="Run the platform" title="Reports & grievances" action={<Button onClick={reload}>Refresh</Button>}>Acknowledge within 24 hours; resolve within 15 days (IT Rules) or one month (consumer complaints). The reporter is notified at each step.</AdminHead>
       <h2>Open ({open.length})</h2>
       {open.length === 0 ? <Empty title="Nothing open.">New reports arrive here with a notification.</Empty> :
         open.map(r => <ReportCard key={r.id} r={r} ev={data.events.find(e => e.id === r.event_id)} onDone={reload} />)}
