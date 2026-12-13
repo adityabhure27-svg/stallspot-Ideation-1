@@ -14,6 +14,7 @@ type TourKey = 'home' | 'event' | 'listed' | 'claim' | 'brand-edit' | 'find-vend
 
 const TOURS: Record<TourKey, Step[]> = {
   home: [
+    { target: 'city', title: 'Your city', body: 'We show events in your city first. Tap here to change it, or to see all of India.', optional: true },
     { target: 'search', title: 'Find a market', body: 'Search by event name, city or date to see flea markets, food festivals, pop-ups and expos.' },
     { target: 'categories', title: 'Browse by type', body: 'Pick a kind of event to see only those.' },
     { target: 'soon', title: 'Happening soon', body: 'Upcoming events near you. Open one to see its details and stall layout.' },
@@ -168,6 +169,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const start = useCallback((k: TourKey, replay = false) => {
     let tries = 0
     const tick = () => {
+      if (document.querySelector('.city-picker')) { timer = window.setTimeout(tick, 500); return }  // wait until the visitor picks a city
       if (k === 'event' && find('want-stall')) { if (replay || !seenAll().has('listed')) setRun({ key: 'listed', steps: TOURS.listed.filter(s => find(s.target)), i: 0 }); return }
       const steps = TOURS[k].filter(s => find(s.target))
       if (TOURS[k].every(s => s.optional || steps.includes(s)) || tries > 24) { if (steps.length) setRun({ key: k, steps, i: 0 }); return }

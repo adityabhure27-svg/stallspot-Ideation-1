@@ -559,3 +559,25 @@ html.touring body { padding-bottom: 60vh }
 .suggest-text strong { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .suggest-text small { font-size: 12px; color: var(--text-secondary) }
 .suggest-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); padding: 6px 10px 2px }
+/* city picker (BookMyShow-style) */
+.city-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-subtle); background: #fff; color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; max-width: 160px }
+.city-btn span:not(.city-caret) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.city-btn .city-caret { font-size: 11px; color: var(--text-secondary) }
+@media (max-width: 600px) { .city-btn { max-width: 112px; padding: 0 8px; font-size: 13px } .city-btn .city-caret { display: none } }
+.city-picker-back { position: fixed; inset: 0; z-index: 80; background: rgba(16, 23, 42, .45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 12px 12px; overflow-y: auto }
+.city-picker { width: min(720px, 100%); background: #fff; border-radius: 22px; padding: 20px; box-shadow: var(--shadow-2); display: flex; flex-direction: column; gap: 12px }
+.city-picker h2 { margin: 0 }
+.city-locate { align-self: flex-start; color: var(--brand-red, #DE252D); font-weight: 700 }
+.city-h3 { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); margin: 6px 0 0 }
+.city-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px }
+.city-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px 10px; border-radius: 14px; border: 1px solid var(--border-subtle); background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer }
+.city-tile:hover { border-color: var(--brand-yellow-deep, #E0B400) }
+.city-tile.on { border-color: var(--brand-navy); box-shadow: 0 0 0 2px var(--brand-yellow) }
+.city-thumb { width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; display: block }
+.city-thumb svg { width: 100%; height: 100%; display: block }
+.city-others { display: flex; flex-wrap: wrap; gap: 6px }
+.city-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; border-radius: 14px; background: #FFF7E0; border: 1px solid #F6E3A6; font-size: 14px }
+.city-bar { padding: 8px 16px 0 }
+.city-bar .city-btn { max-width: 70vw }
+@media (max-width: 600px) { .city-grid { grid-template-columns: repeat(3, 1fr); gap: 8px } .city-tile { font-size: 12px; padding: 6px 4px 8px } .city-picker { padding: 16px } }
+@media (max-width: 860px) { .city-btn.hide-sm { display: none } }

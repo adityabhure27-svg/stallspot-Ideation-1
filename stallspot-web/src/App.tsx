@@ -7,6 +7,7 @@ import { Button, Loading, ToastProvider } from './ui'
 import { BrandLogo, Icon } from './components/Brand'
 import { TourButton, TourProvider } from './components/Tour'
 import { AssistantLauncher } from './components/AssistantLauncher'
+import { CityButton, CityPicker } from './components/CityPicker'
 import { LegalGate } from './components/Consent'
 import { ConnectionBanner, ErrorBoundary, NotFound } from './components/States'
 import { AdminLogin, AuthPage, EventPage, ResetPassword, Start } from './pages/Public'
@@ -160,6 +161,7 @@ function PublicShell({ children }: { children: ReactNode }) {
           <Link to="/" className="logo" aria-label="StallSpot home"><BrandLogo height={44} /></Link>
           <nav className="nav" aria-label="Main">{links.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>{l}</NavLink>)}</nav>
           <div className="row">
+            <CityButton className="hide-sm" />
             <TourButton />
             {session ? <>
               <Bell />
@@ -172,6 +174,7 @@ function PublicShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+      <div className="city-bar show-sm"><CityButton /></div>
       <main id="main"><Page>{children}</Page></main>
       <Footer />
       <nav className="tabbar" aria-label="Main">{mobile.map(([to, l, ic]) => <NavLink key={to + l} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={ic} size={22} />{l}</NavLink>)}</nav>
@@ -338,6 +341,7 @@ export default function App() {
             <Route path="*" element={<PublicShell><NotFound /></PublicShell>} />
           </Routes>
           <AssistantLauncher />
+          <CityPicker />
           </TourProvider>
         </BrowserRouter>
       </SessionProvider>

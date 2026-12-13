@@ -51,3 +51,12 @@ select t.root();
 select t.ok(not exists (select 1 from public.listing_views where event_id = t.get('nl')), 'claimed (non-listed) events aren''t counted here');
 select t.login(t.get('rohan'));
 select t.ok(public.claim_event((select v from tok2 where k = 'watch')) = t.get('nl3'), 'after watching, they can still say yes');
+
+-- city regions
+select t.root();
+select t.login(t.get('admin'));
+select t.put('ncr1', public.admin_upsert_listed_market(jsonb_build_object('title', 'Cyber Hub Flea', 'slug', 'cyber-hub-flea', 'city', 'Gurugram', 'starts_at', now() + interval '8 days', 'external_url', 'https://ch.example.in', 'listed_from', 'buzz:ch')));
+select t.put('ncr2', public.admin_upsert_listed_market(jsonb_build_object('title', 'Dilli Haat Bazaar', 'slug', 'dilli-haat-bazaar', 'city', 'New Delhi', 'starts_at', now() + interval '8 days', 'external_url', 'https://dh.example.in', 'listed_from', 'buzz:dh')));
+select t.anon();
+select t.ok((select count(*) from public.discover_events(p_cities => array['Delhi', 'New Delhi', 'Gurugram', 'Noida'], p_limit => 48) where id in (t.get('ncr1'), t.get('ncr2'))) = 2, 'a region shows events from all its cities');
+select t.ok(not exists (select 1 from public.discover_events(p_cities => array['Pune'], p_limit => 48) where id in (t.get('ncr1'), t.get('ncr2'))), 'and only from those cities');
