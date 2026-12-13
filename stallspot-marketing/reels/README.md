@@ -1,0 +1,24 @@
+# StallSpot daily reels
+
+`make_reel.py` turns a JSON story into a 1080×1920, 30 fps MP4 for Instagram/Facebook Reels and YouTube Shorts:
+cartoon characters (a vendor and an organizer) at a market stall, on light brand colours (cream, yellow, coral, red, sage;
+navy only as text ink), with motion graphics, word-synced captions, a voiceover, an original music loop and sound effects.
+Everything is drawn and synthesised in code: no stock footage, no licensed music, no photos of real people or other brands.
+
+```
+python3 make_reel.py 2026-12-12-request-to-booking.json out/reel.mp4             # full render with audio (~1 min)
+python3 make_reel.py 2026-12-12-request-to-booking.json x.mp4 --stills stills/   # one PNG per scene, to check layout first
+```
+
+Setup: `pip install --break-system-packages cairocffi kokoro-onnx soundfile numpy pillow`, then download the voice model
+(`kokoro-v1.0.onnx`, `voices-v1.0.bin`) from https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
+into `$KOKORO_DIR` (default `~/kokoro`). Default voice `af_heart`; Indian-accented options: `hf_alpha`, `hf_beta`, `hm_omega`.
+
+Scene types: `story`, `twist`, `steps`, `handoff`, `win`, `board`, `stat`, `cta` (see the docstring). Each scene has a `vo`
+line (spoken and captioned; `say` overrides the spelling for the voice, e.g. "U P I") and the scene stretches to fit it.
+Each day's spec is kept here as `YYYY-MM-DD-<topic>.json` with its caption, so every published claim can be traced to its data.
+
+Content rules (owner, 12 Dec 2026): mix of market trends, vendor stories and StallSpot how-tos told as a short story with
+characters; facts only from the Buzz market tracker, StallSpot's own data or pages actually read; characters are clearly
+cartoons, never presented as real vendors; no real people or brands' artwork; no dark backgrounds; owner approves every post
+before it goes out (Buffer draft → one tap).

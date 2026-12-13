@@ -1,0 +1,71 @@
+{
+  "caption": "Diya sent her first stall request... and thought she was booked. Not yet!\nOn StallSpot it goes: request, offer, pay the organizer directly, confirmed. Only a Confirmed badge means the stall is yours.\n\nStallSpot launches 23 Dec. Follow for India's market calendar.\n\n#stallbooking #vendorlife #popupmarket #fleamarket #smallbusinessindia #homegrownbrands #stallspot",
+  "source": "stallspot-web/src/pages/Help.tsx (how-book, request-vs-booking, pay, cost-vendor), develop, 12 Dec 2026. Diya is a cartoon character, not a real vendor.",
+  "voice": "af_heart",
+  "speed": 1.05,
+  "scenes": [
+    {
+      "type": "story",
+      "product": "candles",
+      "sign": "Diya's Candles",
+      "prop": "phone",
+      "bubble": "Request sent! Stall booked!",
+      "vo": "Say you make candles, like Diya. She just sent her first stall request, and thinks she's booked.",
+      "say": "Say you make candles, like Deeya. She just sent her first stall request, and thinks she's booked."
+    },
+    {
+      "type": "twist",
+      "headline": "A request isn't a *booking*",
+      "stamp": "NOT YET!",
+      "vo": "Not yet! A request doesn't reserve anything."
+    },
+    {
+      "type": "steps",
+      "headline": "4 steps to *your* stall",
+      "steps": [
+        [
+          "Request",
+          "Nothing reserved yet"
+        ],
+        [
+          "Offer",
+          "Organizer offers a stall"
+        ],
+        [
+          "Accept & pay",
+          "UPI or bank, to the organizer"
+        ],
+        [
+          "Confirmed",
+          "After the payment check"
+        ]
+      ],
+      "vo": "The organizer offers her a stall. She accepts, and pays the organizer directly, by UPI.",
+      "say": "The organizer offers her a stall. She accepts, and pays the organizer directly, by U P I."
+    },
+    {
+      "type": "handoff",
+      "headline": "Add your *payment proof*",
+      "card": [
+        "UTR number",
+        "or a screenshot"
+      ],
+      "vo": "Then she adds the UTR number or a screenshot, so the organizer can check it.",
+      "say": "Then she adds the U T R number, or a screenshot, so the organizer can check it."
+    },
+    {
+      "type": "win",
+      "headline": "Now it's *yours*",
+      "badge": "CONFIRMED",
+      "vo": "Checked. Confirmed! Only that badge means the stall is yours.",
+      "sign": "Diya's Candles"
+    },
+    {
+      "type": "cta",
+      "line": "Launching 23 Dec. Follow for India's market calendar",
+      "url": "stallspot.in",
+      "vo": "StallSpot launches December 23rd. Follow for India's market calendar!",
+      "say": "Stall Spot launches December twenty third. Follow for India's market calendar!"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "StallSpot",
+  "short_name": "StallSpot",
+  "description": "Discover markets, festivals, pop-ups and experiences. Vendors book stalls; organizers manage events. Discover. Book. Grow.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF7ED",
+  "theme_color": "#10172A",
+  "lang": "en-IN",
+  "categories": ["events", "business", "lifestyle"],
+  "icons": [
+    { "src": "/brand/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Explore events", "url": "/explore", "icons": [{ "src": "/brand/app-icon-192.png", "sizes": "192x192" }] },
+    { "name": "My workspace", "url": "/vendor", "icons": [{ "src": "/brand/app-icon-192.png", "sizes": "192x192" }] }
+  ]
+}
