@@ -10,6 +10,7 @@ import { AccountData } from './Legal'
 import { CATEGORIES } from '../components/Brand'
 import { Cover } from './Discover'
 import { NewPasswordForm } from '../components/Password'
+import { openIdCards, type IdCard } from '../lib/idcard'
 import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, ORG, PAYMENT, REQUEST, HOST_TYPES, ago, rsvpLabel, assistCat, label, money, when } from '../lib/labels'
 import { StallPicker, loadStalls } from '../components/StallPicker'
 import { nextRowPrefix, rowCodes } from '../lib/stalls'
@@ -760,11 +761,12 @@ export function OrgStaff() {
   const a = useAction()
   if (loading && !data) return <div className="page"><Loading /></div>
   if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
+  const card = (s: Tables<'organizer_staff_memberships'>): IdCard => ({ code: s.staff_code, name: data.people[s.user_id]?.name || 'Event staff', title: s.display_label || 'Event staff', org: org.display_name, event: s.event_id ? data.evs.find(e => e.id === s.event_id)?.title : null, team: false })
   const invite = (e: FormEvent) => { e.preventDefault(); a.run('inv', () => rpc('invite_staff', { p_email: email, p_event: ev || undefined, p_permissions: perms, p_label: lbl || undefined }), 'Staff added').then(ok => { if (ok) { setEmail(''); setLbl(''); reload() } }) }
   return (
     <div className="page">
-      <h1>Event staff</h1>
-      <p className="muted small">Staff get only the access you tick. They can’t see your subscription, other events or anything you don’t grant.</p>
+      <div className="row between"><h1>Event staff</h1>{data.staff.some(s => s.status === 'active') && <Button onClick={() => void openIdCards(data.staff.filter(s => s.status === 'active').map(card))}>Print all ID cards</Button>}</div>
+      <p className="muted small" data-tour="staff-ids">Staff get only the access you tick. They can’t see your subscription, other events or anything you don’t grant. Each person gets an ID (ES-…) and a card with a QR code that anyone at the gate can scan to check. <Link to="/help#employee-id">How staff IDs work</Link></p>
       <Card strong><form className="stack" onSubmit={invite}>
         <h2>Add staff</h2>
         <div className="grid"><Field label="Their StallSpot email" hint="They need to have signed up already."><input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></Field>
@@ -778,7 +780,8 @@ export function OrgStaff() {
       {data.staff.length === 0 && <Empty title="No staff yet." />}
       {data.staff.map(s => (
         <Card key={s.id}><div className="row between">
-          <div><strong>{s.display_label || data.people[s.user_id]?.name}</strong><p className="small muted">{data.people[s.user_id]?.name} · {s.event_id ? data.evs.find(e => e.id === s.event_id)?.title : 'All events'} · {s.permissions.map(p => PERMS.find(x => x[0] === p)?.[1]).join(', ')}</p></div>
+          <div><div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><strong>{s.display_label || data.people[s.user_id]?.name}</strong><Badge tone="brand">{s.staff_code}</Badge></div><p className="small muted">{data.people[s.user_id]?.name} · {s.event_id ? data.evs.find(e => e.id === s.event_id)?.title : 'All events'} · {s.permissions.map(p => PERMS.find(x => x[0] === p)?.[1]).join(', ')}</p></div>
+          {s.status === 'active' && <Button variant="ghost" onClick={() => void openIdCards([card(s)])}>ID card</Button>}
           {s.status === 'active' ? <ConfirmButton label="Remove access" confirm="Their open help requests return to you." busy={a.busy === s.id} onConfirm={() => a.run(s.id, () => rpc('revoke_staff', { p_membership: s.id }), 'Access removed').then(reload)} /> : <Badge>{s.status}</Badge>}
         </div></Card>
       ))}

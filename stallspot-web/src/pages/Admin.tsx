@@ -236,16 +236,23 @@ function PlanForm({ plan, onDone }: { plan?: Tables<'subscription_plans'>; onDon
 
 export function AdminAudit() {
   const [q, setQ] = useState('')
-  const { data, error, loading, reload } = useAsync(async () => must(await supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(300)), [])
-  if (loading && !data) return <div className="page"><Loading /></div>
-  if (error || !data) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
-  const list = data.filter(l => !q || `${l.action} ${l.entity_type} ${l.reason ?? ''}`.toLowerCase().includes(q.toLowerCase()))
+  const { data: res, error, loading, reload } = useAsync(async () => {
+    const [logs, team] = await Promise.all([supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(300), supabase.from('team_members').select('user_id,employee_code,full_name')])
+    const ids: Record<string, string> = {}
+    for (const t of team.data ?? []) if (t.user_id) ids[t.user_id] = `${t.employee_code} ${t.full_name.split(' ')[0]}`
+    return { logs: must(logs), ids }
+  }, [])
+  if (loading && !res) return <div className="page"><Loading /></div>
+  if (error || !res) return <div className="page"><ErrorNote error={error} onRetry={reload} /></div>
+  const data = res.logs
+  const who = (l: (typeof data)[number]) => (l.actor_id && res.ids[l.actor_id]) || l.actor_role || ''
+  const list = data.filter(l => !q || `${l.action} ${l.entity_type} ${l.reason ?? ''} ${who(l)}`.toLowerCase().includes(q.toLowerCase()))
   return (
     <div className="page">
-      <AdminHead section="System" title="Audit log" action={<Button onClick={reload}>Refresh</Button>}>Every admin and organizer action, newest first.</AdminHead>
-      <Field label="Filter"><input value={q} onChange={e => setQ(e.target.value)} placeholder="e.g. payment, allocation, admin" /></Field>
+      <AdminHead section="System" title="Audit log" action={<Button onClick={reload}>Refresh</Button>}>Every admin and organizer action, newest first. Team members’ actions show their ID.</AdminHead>
+      <Field label="Filter"><input value={q} onChange={e => setQ(e.target.value)} placeholder="e.g. payment, allocation, SS-FND-001" /></Field>
       <div className="scroll"><table className="t"><thead><tr><th>When</th><th>Action</th><th>Change</th><th>Actor</th><th>Reason</th></tr></thead><tbody>
-        {list.map(l => <tr key={l.id}><td style={{ whiteSpace: 'nowrap' }}>{ago(l.created_at)}</td><td>{l.action}</td><td>{l.from_state ?? ''}{l.to_state ? ` → ${l.to_state}` : ''}</td><td>{l.actor_role ?? ''}</td><td>{l.reason ?? ''}</td></tr>)}
+        {list.map(l => <tr key={l.id}><td style={{ whiteSpace: 'nowrap' }}>{ago(l.created_at)}</td><td>{l.action}</td><td>{l.from_state ?? ''}{l.to_state ? ` → ${l.to_state}` : ''}</td><td style={{ whiteSpace: 'nowrap' }}>{who(l)}</td><td>{l.reason ?? ''}</td></tr>)}
       </tbody></table></div>
       {list.length === 0 && <Empty title="No entries." />}
       <p className="small muted">Showing the latest {data.length} entries. Status words like {label(EVENT, 'published')[0].toLowerCase()} are recorded as stored.</p>

@@ -10,7 +10,7 @@ import { useSession } from '../lib/session'
  * account (user metadata), so they don't repeat on another device. Steps whose element isn't on the page are skipped.
  */
 type Step = { target: string; title: string; body: string; optional?: boolean }
-type TourKey = 'home' | 'event' | 'listed' | 'claim' | 'brand-edit' | 'find-vendors' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help' | 'family' | 'gifting'
+type TourKey = 'home' | 'event' | 'listed' | 'claim' | 'brand-edit' | 'find-vendors' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help' | 'family' | 'gifting' | 'team' | 'verify' | 'staff' | 'org-staff'
 
 const TOURS: Record<TourKey, Step[]> = {
   home: [
@@ -44,6 +44,19 @@ const TOURS: Record<TourKey, Step[]> = {
   'find-vendors': [
     { target: 'find-filters', title: 'Find brands for your event', body: 'Pick the event, then search by product, category or city.' },
     { target: 'vendor-grid-first', title: 'Invite one or many', body: 'Tap Invite for one brand, or Select several and invite them together. Accepting only sends you a stall request; nothing is booked.', optional: true },
+  ],
+  team: [
+    { target: 'team-add', title: 'Give everyone an ID', body: 'Add a person and pick their role series. Their ID (like SS-FND-001) is fixed for good and never reused.' },
+    { target: 'nav-/admin/team', title: 'Cards, logins, signatures', body: 'Open a person to add a photo, link their StallSpot login (with admin access if needed), print their ID card or copy their email signature.', optional: true },
+  ],
+  verify: [
+    { target: 'verify', title: 'Check an ID card', body: 'Scan the QR on a StallSpot or event-staff ID card, or type the ID, to see whether it’s real and still valid.' },
+  ],
+  staff: [
+    { target: 'my-id', title: 'Your staff ID', body: 'Show this at the gate. Anyone can scan the QR to check you’re staff for this organizer.' },
+  ],
+  'org-staff': [
+    { target: 'staff-ids', title: 'Staff ID cards', body: 'Every staff member gets an ID (ES-…). Print their cards here; anyone can scan the QR to check them.' },
   ],
   claim: [
     { target: 'claim-event', title: 'Your market, already listed', body: 'Vendors can find it on StallSpot. Claim it and it becomes your draft event, with the vendors who asked for a stall.' },
@@ -100,6 +113,10 @@ function tourFor(path: string): TourKey | null {
   if (path.startsWith('/claim/')) return 'claim'
   if (path === '/vendor/brand') return 'brand-edit'
   if (path === '/organizer/vendors') return 'find-vendors'
+  if (path === '/admin/team') return 'team'
+  if (path.startsWith('/verify')) return 'verify'
+  if (path === '/staff') return 'staff'
+  if (path === '/organizer/staff') return 'org-staff'
   if (/^\/organizer\/events\/[^/]+$/.test(path)) return 'org-event'
   if (path === '/organizer') return 'organizer'
   if (path === '/vendor') return 'vendor'

@@ -76,6 +76,7 @@ const UPLOADS = {
   'assistance-attachments': { mb: 5, pdf: false },
   'vendor-media': { mb: 5, pdf: false },
   'plan-payments': { mb: 5, pdf: true },
+  'team-media': { mb: 2, pdf: false }, // migration 3100
 } as const
 type Bucket = keyof typeof UPLOADS
 export function checkImage(file: File, bucket: Bucket): string | null {

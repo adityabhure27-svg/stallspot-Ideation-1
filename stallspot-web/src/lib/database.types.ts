@@ -1402,6 +1402,7 @@ export type Database = {
       }
       organizer_staff_memberships: {
         Row: {
+          staff_code: string
           created_at: string
           created_by: string | null
           display_label: string | null
@@ -1415,6 +1416,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          staff_code?: string
           created_at?: string
           created_by?: string | null
           display_label?: string | null
@@ -1427,6 +1429,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          staff_code?: string
           created_at?: string
           created_by?: string | null
           display_label?: string | null
@@ -2097,6 +2100,66 @@ export type Database = {
           },
         ]
       }
+      team_members: {
+        Row: {
+          id: string
+          employee_code: string
+          role_code: string
+          full_name: string
+          title: string | null
+          work_email: string | null
+          phone: string | null
+          emergency_contact: string | null
+          joined_on: string
+          ends_on: string | null
+          status: string
+          user_id: string | null
+          photo_path: string | null
+          notes: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          employee_code?: string
+          role_code?: string
+          full_name?: string
+          title?: string | null
+          work_email?: string | null
+          phone?: string | null
+          emergency_contact?: string | null
+          joined_on?: string
+          ends_on?: string | null
+          status?: string
+          user_id?: string | null
+          photo_path?: string | null
+          notes?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          employee_code?: string
+          role_code?: string
+          full_name?: string
+          title?: string | null
+          work_email?: string | null
+          phone?: string | null
+          emergency_contact?: string | null
+          joined_on?: string
+          ends_on?: string | null
+          status?: string
+          user_id?: string | null
+          photo_path?: string | null
+          notes?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       brand_prospects: {
         Row: { id: string; buzz_id: string | null; name: string; city: string | null; category: string | null; instagram: string | null; website: string | null; email: string | null; phone: string | null; seen_at: string | null; contact_source: string | null; status: string; invite_subject: string | null; invite_body: string | null; invite_edited_at: string | null; joined_user: string | null; first_seen: string; last_checked: string | null; stage: string; created_at: string; updated_at: string }
         Insert: { id?: string; buzz_id?: string | null; name: string; city?: string | null; category?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; seen_at?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; joined_user?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
@@ -2387,6 +2450,11 @@ export type Database = {
       want_stall: { Args: { p_event: string; p_note?: string; p_help?: boolean }; Returns: string }
       withdraw_stall_interest: { Args: { p_event: string }; Returns: undefined }
       brand_pool: { Args: { p_city?: string }; Returns: Json }
+      admin_team: { Args: Record<PropertyKey, never>; Returns: { id: string; employee_code: string; role_code: string; full_name: string; title: string | null; work_email: string | null; phone: string | null; emergency_contact: string | null; joined_on: string; ends_on: string | null; status: string; user_id: string | null; photo_path: string | null; notes: string | null; login_email: string | null; is_admin: boolean }[] }
+      admin_save_team_member: { Args: { p: Json }; Returns: Database['public']['Tables']['team_members']['Row'] }
+      admin_link_team_login: { Args: { p_id: string; p_email: string; p_admin?: boolean }; Returns: undefined }
+      admin_revoke_team_admin: { Args: { p_id: string }; Returns: undefined }
+      verify_id: { Args: { p_code: string }; Returns: Json }
       admin_brand_census: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_brand_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
       admin_set_partner_status: { Args: { p_id: string; p_status: string }; Returns: undefined }

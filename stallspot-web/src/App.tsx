@@ -42,6 +42,8 @@ const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = 
   AdminOutreach = lazyNamed(adminPages, 'AdminOutreach'),
   AdminBrands = lazyNamed(adminPages, 'AdminBrands'),
   AdminPartners = lazyNamed(adminPages, 'AdminPartners')
+const teamPages = () => import('./pages/Team')
+const AdminTeam = lazyNamed(teamPages, 'AdminTeam'), VerifyPage = lazyNamed(teamPages, 'VerifyPage')
 
 /** A nav link; `group` starts a labelled section in the sidebar and the phone More sheet. */
 type Item = [to: string, label: string, icon: string, group?: string]
@@ -54,7 +56,7 @@ const NAV: Record<Workspace, Item[]> = {
   admin: [['/admin', 'Today', 'home'],
     ['/admin/organizers', 'Organizers', 'users', 'Run the platform'], ['/admin/payments', 'Plan payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'],
     ['/admin/outreach', 'Markets', 'calendar', 'Growth & marketing'], ['/admin/brands', 'Brands', 'palette'], ['/admin/partners', 'Organizer & venue leads', 'pin'], ['/admin/family', 'Originals & community', 'sparkle'],
-    ['/admin/plans', 'Plans & coupons', 'ticket', 'Business'],
+    ['/admin/plans', 'Plans & coupons', 'ticket', 'Business'], ['/admin/team', 'Team & IDs', 'shield'],
     ['/admin/audit', 'Audit log', 'list', 'System'], ['/admin/settings', 'Settings', 'settings']],
 }
 const HOME: Record<Workspace, string> = { vendor: '/vendor', organizer: '/organizer', staff: '/staff', admin: '/admin' }
@@ -287,6 +289,8 @@ export default function App() {
             <Route path="/reset-password" element={<PublicShell><ResetPassword /></PublicShell>} />
             <Route path="/v/:handle" element={<PublicShell><BrandPage /></PublicShell>} />
             <Route path="/claim/:token" element={<PublicShell><ClaimPage /></PublicShell>} />
+            <Route path="/verify" element={<PublicShell><VerifyPage /></PublicShell>} />
+            <Route path="/verify/:code" element={<PublicShell><VerifyPage /></PublicShell>} />
             <Route path="/start" element={<PublicShell><Start /></PublicShell>} />
             <Route path="/legal" element={<PublicShell><LegalIndex /></PublicShell>} />
             <Route path="/legal/:doc" element={<PublicShell><LegalPage /></PublicShell>} />
@@ -325,6 +329,7 @@ export default function App() {
             <Route path="/admin/outreach" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOutreach /></WorkspaceShell></Need>} />
             <Route path="/admin/brands" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminBrands /></WorkspaceShell></Need>} />
             <Route path="/admin/partners" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminPartners /></WorkspaceShell></Need>} />
+            <Route path="/admin/team" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminTeam /></WorkspaceShell></Need>} />
             <Route path="/admin/settings" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSettings /></WorkspaceShell></Need>} />
             <Route path="*" element={<PublicShell><NotFound /></PublicShell>} />
           </Routes>

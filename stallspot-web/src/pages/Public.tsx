@@ -473,18 +473,32 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
 }
 
 /** Separate, protected admin entry. Admin membership is provisioned server-side only. */
+/** The edge function answers errors as JSON; read its message when supabase-js wraps it. */
+async function phoneError(e: unknown) {
+  try { const r = (e as { context?: Response })?.context; return r ? ((await r.json()) as { error?: string }).error : undefined } catch { return undefined }
+}
+
 export function AdminLogin() {
   const nav = useNavigate()
   useTitle('Admin sign-in')
   const { refresh } = useSession()
-  const [email, setEmail] = useState('')
+  const [id, setId] = useState('')
   const [password, setPassword] = useState('')
   const a = useAction()
+  const isPhone = /^[+\d][\d\s-]{8,}$/.test(id.trim()) && !id.includes('@')
   const submit = (e: FormEvent) => {
     e.preventDefault()
     a.run('go', async () => {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) throw error
+      if (isPhone) {
+        const { data, error } = await supabase.functions.invoke('admin-phone-login', { body: { phone: id.trim(), password } })
+        const msg = (data as { error?: string } | null)?.error
+        if (error || msg || !data?.access_token) throw new Error(msg || await phoneError(error) || 'That mobile number and password don’t match an admin account.')
+        const set = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token })
+        if (set.error) throw set.error
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: id.trim(), password })
+        if (error) throw error
+      }
       const ws = (await rpc('my_workspaces', {})) as unknown as { admin: boolean }
       if (!ws.admin) { await supabase.auth.signOut(); throw new Error('This account isn’t a StallSpot admin.') }
       await refresh(); nav('/admin')
@@ -496,7 +510,7 @@ export function AdminLogin() {
         <BrandLogo variant="light" height={40} /><h1 style={{ fontSize: 24 }}>Admin sign-in</h1>
         <p className="small muted">Admin accounts are provisioned by StallSpot. There’s no public signup.</p>
         <form className="stack" onSubmit={submit}>
-          <Field label="Work email"><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" /></Field>
+          <Field label="Work email or mobile number" hint="Mobile works once it’s saved on your Team & IDs record."><input type="text" inputMode={isPhone ? 'tel' : 'email'} required value={id} onChange={e => setId(e.target.value)} autoComplete="username" placeholder="Email or 98765 43210" /></Field>
           <Field label="Password"><input type="password" required value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" /></Field>
           <ErrorNote error={a.error} />
           <Button variant="primary" busy={a.busy === 'go'}>Sign in to admin</Button>
