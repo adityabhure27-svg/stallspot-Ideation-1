@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { idem, must, ok, rpc, slugify } from '../lib/api'
 import { useSession } from '../lib/session'
+import { regionFor, useMyCity } from '../lib/city'
 import { BOOKING, REQUEST, label, when } from '../lib/labels'
 import { rowCodes } from '../lib/stalls'
 import { parseDate, searchHelp, understand, type HelpItem, type Intent } from '../lib/assistant'
@@ -36,6 +37,7 @@ export function SupportPage() {
 
 export function Chat({ onClose }: { onClose?: () => void }) {
   const { session, ws, refresh } = useSession()
+  const myRegion = regionFor(useMyCity())
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -235,14 +237,14 @@ export function Chat({ onClose }: { onClose?: () => void }) {
   const findFlow = (): Flow => ({
     name: 'find', web: ['Browse on Explore', '/explore'],
     steps: [
-      { key: 'city', kind: 'text', ask: 'Which city? (or type “any”)' },
+      { key: 'city', kind: 'choice', free: true, ask: 'Which city? Pick one or type another.', options: [...(myRegion ? [[myRegion.name, myRegion.name] as [string, string]] : []), ['any', 'Anywhere in India']] },
       { key: 'when', kind: 'choice', ask: 'When?', options: [['week', 'Next 7 days'], ['month', 'Next 30 days'], ['any', 'Any time']] },
       { key: 'category', kind: 'choice', ask: 'What kind of event?', options: [['any', 'Any'], ...EVENT_CATS.map(c => [c.key, c.label] as [string, string])] },
     ],
     done: async d => {
       const now = new Date(), to = new Date(now.getTime() + (d.when === 'week' ? 7 : 30) * 864e5)
-      const city = /^(any|all|anywhere|kahin bhi)$/i.test(d.city) ? undefined : d.city
-      const rows = await discover({ city, category: d.category === 'any' ? undefined : d.category, from: now.toISOString(), to: d.when === 'any' ? undefined : to.toISOString(), limit: 5, sort: 'soonest' })
+      const city = /^(any|all|anywhere|anywhere in india|kahin bhi)$/i.test(d.city) ? undefined : d.city
+      const rows = await discover({ cities: city ? regionFor(city)?.cities : undefined, category: d.category === 'any' ? undefined : d.category, from: now.toISOString(), to: d.when === 'any' ? undefined : to.toISOString(), limit: 5, sort: 'soonest' })
       if (!rows.length) { say(<>No events match yet{city ? ` in ${city}` : ''}. Try a wider date range or another city, or turn on alerts on <Link to="/explore">Explore</Link> to hear when one is added.</>, [{ label: 'Search again', run: () => go('find_stall') }]); return }
       say(`Here ${rows.length === 1 ? 'is 1 event' : `are ${rows.length} events`}${city ? ` in ${city}` : ''}:`)
       for (const r of rows) say(<EventLine r={r} />, [...(r.listing_only ? [{ label: 'I’m interested', run: () => request(r, false) }, { label: 'Request a call', run: () => request(r, true) }] : [{ label: 'Request a stall', run: () => request(r) }]), { label: 'View event', to: `/e/${r.slug}` }])

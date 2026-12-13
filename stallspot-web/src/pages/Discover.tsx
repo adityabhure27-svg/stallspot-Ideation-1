@@ -7,6 +7,7 @@ import { MODE, when } from '../lib/labels'
 import { BrandLogo, CATEGORIES, catOf, CoverArt, HeroArt, Icon } from '../components/Brand'
 import { CityArt, cityKey } from '../components/CityArt'
 import { PILLARS } from '../lib/family'
+import { ALL_INDIA, openCityPicker, regionFor, useMyCity } from '../lib/city'
 import { Button, Empty, ErrorNote, useAsync, useTitle, useToast } from '../ui'
 
 export type DiscoverRow = {
@@ -14,12 +15,12 @@ export type DiscoverRow = {
   category: string; operating_mode: keyof typeof MODE; status: string; pricing_display: string | null; cover_image_path: string | null
   organizer_name: string | null; min_price: number | null; published_at: string | null; is_saved: boolean; is_original: boolean; capacity: number | null; listing_only?: boolean; total_count: number
 }
-type Query = { q?: string; city?: string; category?: string; from?: string; to?: string; sort?: 'soonest' | 'newest'; saved?: boolean; original?: boolean; limit?: number; offset?: number }
+type Query = { q?: string; city?: string; cities?: string[]; category?: string; from?: string; to?: string; sort?: 'soonest' | 'newest'; saved?: boolean; original?: boolean; limit?: number; offset?: number }
 
 export async function discover(p: Query): Promise<DiscoverRow[]> {
   const res = await supabase.rpc('discover_events', {
     p_q: likeText(p.q), p_city: likeText(p.city), p_category: p.category || undefined, p_from: p.from || undefined, p_to: p.to || undefined,
-    p_sort: p.sort ?? 'soonest', p_saved_only: p.saved ?? false, ...(p.original ? { p_original: true } : {}), p_limit: p.limit ?? 12, p_offset: p.offset ?? 0,
+    p_sort: p.sort ?? 'soonest', p_saved_only: p.saved ?? false, ...(p.original ? { p_original: true } : {}), p_limit: p.limit ?? 12, p_offset: p.offset ?? 0, ...(p.cities?.length ? { p_cities: p.cities } : {}),
   })
   const rows = must(res) as unknown as DiscoverRow[]
   // Gather meetups have their own page and stay out of event cards (the database does this too, from migration 2600)
@@ -44,12 +45,6 @@ function dateWindow(kind: string, now = new Date()): { from?: string; to?: strin
   }
   if (kind === 'month') { const e = new Date(now); e.setDate(now.getDate() + 30); return { from: now.toISOString(), to: end(e).toISOString() } }
   return {}
-}
-
-const CITY_KEY = 'stallspot.city'
-function useCity(): [string, (c: string) => void] {
-  const [c, set] = useState(() => { try { return localStorage.getItem(CITY_KEY) ?? '' } catch { return '' } })
-  return [c, (v: string) => { set(v); try { v ? localStorage.setItem(CITY_KEY, v) : localStorage.removeItem(CITY_KEY) } catch { /* private mode */ } }]
 }
 
 /** Save / unsave. Signed-out visitors are sent to sign in; RLS limits rows to the caller. */
@@ -154,6 +149,7 @@ function SearchWhat({ q, setQ, cityList }: { q: string; setQ: (v: string) => voi
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const [events, setEvents] = useState<DiscoverRow[]>([])
+  const myRegion = regionFor(useMyCity())
   const box = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
   const term = q.trim()
@@ -177,7 +173,7 @@ function SearchWhat({ q, setQ, cityList }: { q: string; setQ: (v: string) => voi
   const low = term.toLowerCase()
   const cats = CATEGORIES.filter(c => c.key !== 'other' && c.key !== 'meetup')
   const items: Sugg[] = term.length < 2 ? [
-    { key: 'weekend', label: 'This weekend', hint: 'Everything on in the next few days', icon: 'calendar', to: '/explore?date=weekend' },
+    { key: 'weekend', label: myRegion ? `This weekend in ${myRegion.name}` : 'This weekend', hint: 'Everything on in the next few days', icon: 'calendar', to: '/explore?date=weekend' },
     ...cats.slice(0, 4).map(c => ({ key: `c-${c.key}`, label: c.label, icon: c.icon, to: `/explore?category=${c.key}` })),
     ...cityList.slice(0, 4).map(c => ({ key: `city-${c}`, label: `Markets in ${c}`, icon: 'pin', to: `/explore?city=${encodeURIComponent(c)}` })),
   ] : [
@@ -227,13 +223,17 @@ function CategoryGrid({ active }: { active?: string }) {
 
 export function Home() {
   useTitle(null)
-  const [city, setCity] = useCity()
+  const mine = useMyCity()
+  const region = regionFor(mine)
+  const city = region?.name ?? ''
+  const inCity = region?.cities
   const cityQ = useAsync(cities, [])
   const cityList = (cityQ.data ?? []).map(c => c.city)
-  const near = useAsync(() => discover({ city: city || undefined, limit: 8 }), [city])
+  const near = useAsync(() => discover({ cities: inCity, limit: 8 }), [city])
   const wk = dateWindow('weekend')
-  const weekend = useAsync(() => discover({ ...wk, limit: 8 }), [])
-  const fresh = useAsync(() => discover({ sort: 'newest', limit: 8 }), [])
+  const weekend = useAsync(() => discover({ ...wk, cities: inCity, limit: 8 }), [city])
+  const fresh = useAsync(() => discover({ sort: 'newest', cities: inCity, limit: 8 }), [city])
+  const where = city ? ` in ${city}` : ''
   return (
     <>
       <div className="page" style={{ paddingBottom: 24 }}>
@@ -251,25 +251,22 @@ export function Home() {
 
         <section className="stack" data-tour="soon">
           <div className="section-head">
-            <div><h2>{city ? `Happening near ${city}` : 'Happening soon'}</h2><p className="muted small">{city ? 'Upcoming events in your city.' : 'Pick your city to see what’s on near you.'}</p></div>
+            <div><h2>{city ? `Happening in ${city}` : 'Happening soon'}</h2><p className="muted small">{city ? 'Upcoming events in your city.' : mine === ALL_INDIA ? 'Upcoming events across India.' : 'Pick your city to see what’s on near you.'}</p></div>
             <div className="row">
-              <label className="sr-only" htmlFor="near-city">Your city</label>
-              <select id="near-city" value={city} onChange={e => setCity(e.target.value)} style={{ width: 'auto', minHeight: 40 }}>
-                <option value="">All cities</option>{cityList.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-              <Link to={city ? `/explore?city=${encodeURIComponent(city)}` : '/explore'} className="btn btn-ghost">See all <Icon name="arrow" size={18} /></Link>
+              <button type="button" className="btn" onClick={openCityPicker}><Icon name="pin" size={18} />{city ? 'Change city' : 'Choose city'}</button>
+              <Link to="/explore" className="btn btn-ghost">See all <Icon name="arrow" size={18} /></Link>
             </div>
           </div>
           <ErrorNote error={near.error} onRetry={near.reload} />
           {near.loading && !near.data && <div className="rail">{[0, 1, 2, 3].map(i => <div key={i} className="skeleton" />)}</div>}
-          {near.data && near.data.length === 0 && <Empty title={city ? `Nothing listed in ${city} yet.` : 'No upcoming events yet.'}>Try another city, or check back soon.</Empty>}
+          {near.data && near.data.length === 0 && <Empty title={city ? `Nothing listed in ${city} yet.` : 'No upcoming events yet.'}>{city ? <>New markets are added every day. <Link to="/explore?india=1">See what’s on across India</Link>.</> : 'Check back soon.'}</Empty>}
           {near.data && near.data.length > 0 && <div className="rail">{near.data.map(e => <EventCard key={e.id} e={e} />)}</div>}
         </section>
 
-        <Rail title="This weekend" sub="Plans for Saturday and Sunday." rows={weekend.data} loading={weekend.loading} error={weekend.error} reload={weekend.reload} more="/explore?date=weekend" empty="Nothing on this weekend yet." />
+        <Rail title={`This weekend${where}`} sub="Plans for Saturday and Sunday." rows={weekend.data} loading={weekend.loading} error={weekend.error} reload={weekend.reload} more="/explore?date=weekend" empty="Nothing on this weekend yet." />
         <GrowRow />
 
-        <Rail title="Newly announced" sub="Just published by organizers." rows={fresh.data} loading={fresh.loading} error={fresh.error} reload={fresh.reload} more="/explore?sort=newest" empty="No new events right now." />
+        <Rail title={`Newly announced${where}`} sub="Just published by organizers." rows={fresh.data} loading={fresh.loading} error={fresh.error} reload={fresh.reload} more="/explore?sort=newest" empty="No new events right now." />
 
         {cityQ.data && cityQ.data.length > 0 && (
           <section className="stack" aria-label="Explore by city">
@@ -325,6 +322,10 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const [sp, setSp] = useSearchParams()
   const { session } = useSession()
   const q = sp.get('q') ?? '', city = sp.get('city') ?? '', category = sp.get('category') ?? '', date = sp.get('date') ?? '', originals = sp.get('originals') === '1'
+  const india = sp.get('india') === '1'
+  const mine = useMyCity()
+  // Your city applies unless the link names a city, asks for all of India, or this is the Saved list.
+  const region = !savedOnly && !city && !india ? regionFor(mine) : null
   useTitle(savedOnly ? 'Saved events' : [category && catOf(category).label, city && `in ${city}`].filter(Boolean).join(' ') || 'Explore events')
   const sort = (sp.get('sort') === 'newest' ? 'newest' : 'soonest') as 'soonest' | 'newest'
   const cityQ = useAsync(cities, [])
@@ -336,12 +337,12 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const load = async (offset: number) => {
     setBusy(true); setError(null)
     try {
-      const r = await discover({ q, city, category, ...dateWindow(date), sort, saved: savedOnly, original: originals, limit: PAGE, offset })
+      const r = await discover({ q, city, cities: region?.cities, category, ...dateWindow(date), sort, saved: savedOnly, original: originals, limit: PAGE, offset })
       setRows(prev => (offset === 0 ? r : [...(prev ?? []), ...r])); setTotal(r[0]?.total_count ?? (offset === 0 ? 0 : total))
     } catch (e) { setError(friendlyError(e)) } finally { setBusy(false) }
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { setRows(null); load(0) }, [q, city, category, date, sort, savedOnly, originals, session?.user.id])
+  useEffect(() => { setRows(null); load(0) }, [q, city, category, date, sort, savedOnly, originals, session?.user.id, region?.name])
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); setSp(n, { replace: true }) }
   const active = [originals && 'StallSpot Originals', q && `“${q}”`, city, category && catOf(category).label, date && { today: 'Today', weekend: 'This weekend', month: 'Next 30 days' }[date]].filter(Boolean)
 
@@ -354,6 +355,13 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
           <p className="muted">{savedOnly ? 'Events you’ve saved. Past events drop off automatically.' : 'Markets, festivals, pop-ups and experiences across India.'}</p>
         </div>
         {!savedOnly && <Link to="/family" className="family-strip small" data-tour="family-strip"><span><strong>New:</strong> StallSpot meetups, Originals and Community groups · Gifting and Spotlight coming soon</span><span aria-hidden="true">→</span></Link>}
+        {!savedOnly && <div className="city-strip" role="status">
+          <Icon name="pin" size={18} />
+          <span>{city ? <>Showing <strong>{city}</strong></> : region ? <>Showing events in <strong>{region.name}</strong></> : <>Showing <strong>all of India</strong></>}</span>
+          <button type="button" className="linklike" onClick={openCityPicker}>Change city</button>
+          {(region || city) && <button type="button" className="linklike" onClick={() => { const n = new URLSearchParams(sp); n.delete('city'); n.set('india', '1'); setSp(n, { replace: true }) }}>See all of India</button>}
+          {india && region === null && mine && mine !== ALL_INDIA && <button type="button" className="linklike" onClick={() => { const n = new URLSearchParams(sp); n.delete('india'); setSp(n, { replace: true }) }}>Back to {regionFor(mine)?.name}</button>}
+        </div>}
         {!savedOnly && <SearchBar key={`${q}|${city}|${date}`} initial={{ q, city, date }} cityList={(cityQ.data ?? []).map(c => c.city)} compact />}
         {!savedOnly && (
           <div className="pill-row" role="group" aria-label="Category">
