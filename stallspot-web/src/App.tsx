@@ -152,7 +152,7 @@ function PublicShell({ children }: { children: ReactNode }) {
   const nav = useNavigate()
   const links: Item[] = [['/', 'Discover', 'home'], ['/explore', 'Explore', 'search'], ['/saved', 'Saved', 'heart'], ['/start', 'For organizers', 'store']]
   const mobile: Item[] = [['/', 'Discover', 'home'], ['/explore', 'Explore', 'search'], ['/saved', 'Saved', 'heart'],
-    session && current ? [HOME[current], 'Workspace', 'grid'] : ['/signin', 'Sign in', 'user']]
+    session ? (current ? [HOME[current], 'Workspace', 'grid'] : ['/start', 'Account', 'user']) : ['/signin', 'Sign in', 'user']]
   return (
     <>
       <a href="#main" className="sr-only">Skip to content</a>
@@ -249,6 +249,8 @@ function Need({ ws, children }: { ws: Workspace; children: ReactNode }) {
   const { ready, session, available, current, setCurrent } = useSession()
   const loc = useLocation()
   useEffect(() => { if (available.includes(ws) && current !== ws) setCurrent(ws) }, [ws, available, current, setCurrent])
+  // Founders' own visits stay out of the visit counts on this device (read in main.tsx).
+  useEffect(() => { if (ws === 'admin' && available.includes('admin')) { try { localStorage.setItem('stallspot.notrack', '1') } catch { /* storage blocked */ } } }, [ws, available])
   if (!ready) return <div className="page"><Loading /></div>
   if (!session) return <Navigate to={ws === 'admin' ? '/admin/login' : `/signin?next=${encodeURIComponent(loc.pathname)}`} replace />
   if (!available.includes(ws)) {

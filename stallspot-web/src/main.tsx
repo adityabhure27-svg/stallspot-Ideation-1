@@ -7,7 +7,17 @@ import './styles.css'
 /* Vercel Web Analytics: cookie-free visit counts (page, referring site, country, device).
    Private parts of addresses never leave the browser: no query or #fragment (sign-in and
    reset links carry tokens there), claim tokens, ID codes or record ids. See Privacy Policy. */
-function anonymise(e: BeforeSendEvent): BeforeSendEvent {
+/* Team devices are left out of the counts: set when an admin opens Admin, or by visiting
+   any page with ?notrack=1 (?notrack=0 counts this device again). */
+const NO_TRACK = 'stallspot.notrack'
+try {
+  const flag = new URLSearchParams(location.search).get('notrack')
+  if (flag === '1') localStorage.setItem(NO_TRACK, '1')
+  if (flag === '0') localStorage.removeItem(NO_TRACK)
+} catch { /* storage blocked: count as usual */ }
+
+function anonymise(e: BeforeSendEvent): BeforeSendEvent | null {
+  try { if (localStorage.getItem(NO_TRACK) === '1') return null } catch { /* storage blocked */ }
   const u = new URL(e.url)
   const path = u.pathname
     .replace(/^\/claim\/[^/]+/, '/claim/[token]')

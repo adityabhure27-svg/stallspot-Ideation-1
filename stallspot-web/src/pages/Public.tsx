@@ -429,6 +429,8 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
   const next = safeNext(params.get('next'))
   const carry = next !== '/' ? `?next=${encodeURIComponent(next)}` : ''
   useTitle(mode === 'signup' ? 'Join StallSpot' : 'Sign in')
+  // Sign-in takes an email or a mobile number. Mobile sign-in works for StallSpot team records (admin-phone-login).
+  const isPhone = mode === 'signin' && /^[+\d][\d\s-]{8,}$/.test(email.trim()) && !email.includes('@')
   const submit = (e: FormEvent) => {
     e.preventDefault()
     a.run('go', async () => {
@@ -437,6 +439,13 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
         if (error) throw error
         if (!data.session) { setSent('Check your email to confirm your account, then sign in.'); return }
         await refresh(); nav(`/start${carry}`)
+      } else if (isPhone) {
+        const { data, error } = await supabase.functions.invoke('admin-phone-login', { body: { phone: email.trim(), password } })
+        const msg = (data as { error?: string } | null)?.error
+        if (error || msg || !data?.access_token) throw new Error('That mobile number and password don’t match. Mobile sign-in is for the StallSpot team; vendors and organizers, please sign in with your email.')
+        const set = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token })
+        if (set.error) throw set.error
+        await refresh(); nav(next === '/' ? '/admin' : next)
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
@@ -463,19 +472,22 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
       {sent ? <Note tone="good">{sent}</Note> : (
         <form className="stack" onSubmit={submit}>
           {mode === 'signup' && <Field label="Your name"><input required maxLength={120} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></Field>}
-          <Field label="Email"><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></Field>
+          {mode === 'signin'
+            ? <Field label="Email or mobile number"><input type="text" inputMode={isPhone ? 'tel' : 'email'} required value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" placeholder="you@example.com or 98765 43210" /></Field>
+            : <Field label="Email"><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></Field>}
           <Field label="Password" hint={mode === 'signup' ? 'At least 8 characters.' : undefined}>
             <input type="password" required minLength={mode === 'signup' ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
           </Field>
           {mode === 'signup' && <ConsentBox checked={agree} onChange={setAgree} />}
           <ErrorNote error={a.error} />
           <Button variant="primary" busy={a.busy === 'go'} disabled={mode === 'signup' && !agree}>{mode === 'signup' ? 'Create account' : 'Sign in'}</Button>
-          {mode === 'signin' && <Button type="button" variant="ghost" busy={a.busy === 'magic'} disabled={!email} onClick={magic}>Email me a sign-in link instead</Button>}
-          {mode === 'signin' && <Button type="button" variant="ghost" busy={a.busy === 'forgot'} disabled={!email} onClick={forgot}>Forgot password?</Button>}
-          {mode === 'signin' && !email && <p className="caption" style={{ textAlign: 'center' }}>Enter your email above to get a sign-in or reset link.</p>}
+          {mode === 'signin' && <Button type="button" variant="ghost" busy={a.busy === 'magic'} disabled={!email || isPhone} onClick={magic}>Email me a sign-in link instead</Button>}
+          {mode === 'signin' && <Button type="button" variant="ghost" busy={a.busy === 'forgot'} disabled={!email || isPhone} onClick={forgot}>Forgot password?</Button>}
+          {mode === 'signin' && (!email || isPhone) && <p className="caption" style={{ textAlign: 'center' }}>{isPhone ? 'Sign-in and reset links go by email: enter your email to use them.' : 'Enter your email above to get a sign-in or reset link.'}</p>}
         </form>
       )}
       <p className="small">{mode === 'signup' ? <>Already have an account? <Link to={`/signin${carry}`}>Sign in</Link></> : <>New here? <Link to={`/signup${carry}`}>Create an account</Link></>}</p>
+      {mode === 'signin' && <p className="small muted">StallSpot team? <Link to="/admin/login">Team sign-in</Link> (email or mobile number)</p>}
     </Card></div>
   )
 }
@@ -531,7 +543,7 @@ export function AdminLogin() {
 
 /** Onboarding: become a vendor and/or apply as an organizer. Same identity for both. */
 export function Start() {
-  const { session, ws, refresh, setCurrent } = useSession()
+  const { session, ws, refresh, setCurrent, available } = useSession()
   const nav = useNavigate()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
@@ -554,6 +566,9 @@ export function Start() {
   return (
     <div className="page" style={{ maxWidth: 720 }}>
       <h1>Set up your workspace</h1>
+      {available.includes('admin')
+        ? <Card><p>You’re on the StallSpot team. You don’t need a vendor or organizer workspace.</p><Link className="btn btn-primary" to="/admin" style={{ alignSelf: 'flex-start' }}>Open Admin</Link></Card>
+        : <p className="small muted">On the StallSpot team? Skip this: ask a founder to link your login in Team &amp; IDs, then open <Link to="/admin/login">Admin sign-in</Link>.</p>}
       <Pills label="I want to" value={tab} onChange={setTab} options={[['vendor', 'Sell at events (vendor)'], ['organizer', 'Run events (organizer)']]} />
       {tab === 'vendor' ? (
         <Card strong><form className="stack" onSubmit={doVendor}>

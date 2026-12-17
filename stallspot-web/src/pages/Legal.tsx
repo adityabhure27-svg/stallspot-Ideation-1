@@ -131,6 +131,7 @@ const DOCS: Record<string, (i: LegalInfo) => ReactNode> = {
       <tr><td>Saved events (signed out)</td><td>Remembers events you saved on this device</td></tr>
       <tr><td>Walkthroughs seen</td><td>So walkthroughs don't repeat</td></tr>
       <tr><td>A request waiting for email confirmation</td><td>Sends it once you confirm (kept up to 7 days)</td></tr>
+      <tr><td>“Don’t count this device” (StallSpot team only)</td><td>Leaves the team’s own visits out of the visit counts</td></tr>
       <tr><td>App files (the site's own code, logo and offline page)</td><td>Opens faster and shows a clear message when you're offline. No personal data; replaced on each update</td></tr>
     </tbody></table>
     <p>Because these are essential, no consent banner is needed.</p>

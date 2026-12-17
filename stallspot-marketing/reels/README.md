@@ -22,3 +22,18 @@ Content rules (owner, 12 Dec 2026): mix of market trends, vendor stories and Sta
 characters; facts only from the Buzz market tracker, StallSpot's own data or pages actually read; characters are clearly
 cartoons, never presented as real vendors; no real people or brands' artwork; no dark backgrounds; owner approves every post
 before it goes out (Buffer draft → one tap).
+
+## Story reels (`make_story.py`, from 17 Dec 2026)
+
+Short documentary-style stories about markets, events and brands: a hook claim, a few beats of history or numbers,
+a poll that asks for comments, then a follow card. Warm dark "archive desk" look, real photos with slow push-ins,
+typewriter notes, word-by-word captions (`*word*` yellow, `_word_` italic). Specs live in `stories/`.
+
+```
+python3 make_story.py stories/2026-12-17-numaish-50-stalls.json x.mp4 --stills stills/   # layout check
+python3 make_story.py stories/2026-12-17-numaish-50-stalls.json out/numaish.mp4          # full render (~3 min)
+```
+
+Extra fonts (Google Fonts, OFL/Apache): Unbounded, Instrument Serif, Special Elite in `~/.fonts`.
+Photo rules: free-licence (Unsplash, images.unsplash.com only) or sent to us by the brand/organiser with permission;
+never photos taken from Instagram, Google Images or other brands' pages. Every fact is listed in the spec's `source`.
