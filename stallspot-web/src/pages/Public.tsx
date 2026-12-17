@@ -476,6 +476,7 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
         </form>
       )}
       <p className="small">{mode === 'signup' ? <>Already have an account? <Link to={`/signin${carry}`}>Sign in</Link></> : <>New here? <Link to={`/signup${carry}`}>Create an account</Link></>}</p>
+      {mode === 'signin' && <p className="small muted">StallSpot team? <Link to="/admin/login">Team sign-in</Link> (email or mobile number)</p>}
     </Card></div>
   )
 }
@@ -531,7 +532,7 @@ export function AdminLogin() {
 
 /** Onboarding: become a vendor and/or apply as an organizer. Same identity for both. */
 export function Start() {
-  const { session, ws, refresh, setCurrent } = useSession()
+  const { session, ws, refresh, setCurrent, available } = useSession()
   const nav = useNavigate()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
@@ -554,6 +555,9 @@ export function Start() {
   return (
     <div className="page" style={{ maxWidth: 720 }}>
       <h1>Set up your workspace</h1>
+      {available.includes('admin')
+        ? <Card><p>You’re on the StallSpot team. You don’t need a vendor or organizer workspace.</p><Link className="btn btn-primary" to="/admin" style={{ alignSelf: 'flex-start' }}>Open Admin</Link></Card>
+        : <p className="small muted">On the StallSpot team? Skip this: ask a founder to link your login in Team &amp; IDs, then open <Link to="/admin/login">Admin sign-in</Link>.</p>}
       <Pills label="I want to" value={tab} onChange={setTab} options={[['vendor', 'Sell at events (vendor)'], ['organizer', 'Run events (organizer)']]} />
       {tab === 'vendor' ? (
         <Card strong><form className="stack" onSubmit={doVendor}>

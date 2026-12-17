@@ -152,7 +152,7 @@ function PublicShell({ children }: { children: ReactNode }) {
   const nav = useNavigate()
   const links: Item[] = [['/', 'Discover', 'home'], ['/explore', 'Explore', 'search'], ['/saved', 'Saved', 'heart'], ['/start', 'For organizers', 'store']]
   const mobile: Item[] = [['/', 'Discover', 'home'], ['/explore', 'Explore', 'search'], ['/saved', 'Saved', 'heart'],
-    session && current ? [HOME[current], 'Workspace', 'grid'] : ['/signin', 'Sign in', 'user']]
+    session ? (current ? [HOME[current], 'Workspace', 'grid'] : ['/start', 'Account', 'user']) : ['/signin', 'Sign in', 'user']]
   return (
     <>
       <a href="#main" className="sr-only">Skip to content</a>
