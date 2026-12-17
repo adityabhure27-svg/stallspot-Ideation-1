@@ -22,6 +22,7 @@ m.appVersionName = `0.1.${versionCode}`
 m.enableNotifications = true          // web push from stallspot.in shows as StallSpot app notifications
 m.fallbackType = 'customtabs'
 m.orientation = 'portrait'
+m.backgroundColor = '#10172A'   // Android splash on the brand navy, so it flows into the opening animation
 m.iconUrl = `${iconBase}/brand/app-icon-512.png`
 m.maskableIconUrl = `${iconBase}/brand/app-icon-maskable-512.png`
 m.monochromeIconUrl = undefined
