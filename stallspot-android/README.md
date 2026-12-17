@@ -1,0 +1,13 @@
+# StallSpot Android app
+
+The app is a Trusted Web Activity: it opens https://stallspot.in full screen, so every website release reaches the app at once. Notification delegation is on: notifications the website sends (web push) show as StallSpot app notifications.
+
+- `generate.mjs` builds the Android project from `stallspot-web/public/manifest.webmanifest` and the app icons in `stallspot-web/public/brand/`. Package id: `in.stallspot.app`.
+- `.github/workflows/android-test-apk.yml` builds a **test** APK on GitHub (the cloud workspace can't download Android tools) and publishes it as a pre-release named `android-test-<n>`. It runs when this folder, the web manifest or the app icons change on `develop`, or by hand from the Actions tab.
+
+## Test builds vs the Play Store
+
+Test builds are debug-signed (the owner chose this on 17 Dec 2026), for founders' phones only. Before the Play Store:
+1. Create an upload key, keep it only as an encrypted GitHub secret, and enrol in Play App Signing (Google keeps the real signing key).
+2. Publish `/.well-known/assetlinks.json` on stallspot.in with the app-signing certificate's SHA-256 fingerprint, so the app opens with no address bar.
+3. Add a release build to the workflow (`bundleRelease`, an `.aab` file).

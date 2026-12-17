@@ -1,0 +1,58 @@
+# Builds a TEST StallSpot Android app (debug-signed, for founders' phones only; not for the Play Store)
+# and publishes it as a GitHub pre-release. The app opens stallspot.in full screen (Trusted Web Activity)
+# with notification delegation, so the website's notifications arrive as StallSpot app notifications.
+name: Android test APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - 'stallspot-android/**'
+      - 'stallspot-web/public/manifest.webmanifest'
+      - 'stallspot-web/public/brand/app-icon-*'
+      - '.github/workflows/android-test-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Generate the Android project from the website's manifest and icons
+        working-directory: stallspot-android
+        run: |
+          (cd ../stallspot-web/public && python3 -m http.server 8088 >/dev/null 2>&1 &)
+          sleep 2
+          npm ci
+          ICON_BASE=http://localhost:8088 VERSION_CODE=${{ github.run_number }} node generate.mjs
+
+      - name: Build the test APK
+        working-directory: stallspot-android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/StallSpot-test-0.1.${{ github.run_number }}.apk"
+
+      - name: Publish as a GitHub pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-test-${{ github.run_number }}" "StallSpot-test-0.1.${{ github.run_number }}.apk" \
+            --prerelease --target "${{ github.sha }}" \
+            --title "StallSpot Android test 0.1.${{ github.run_number }}" \
+            --notes "Test build for StallSpot founders only (debug-signed, not for the Play Store). Install: open this page on an Android phone, tap the .apk file, allow installing from your browser if asked. The app opens stallspot.in full screen; a thin address bar may show until the app is signed with the real StallSpot key."
