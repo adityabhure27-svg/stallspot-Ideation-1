@@ -41,7 +41,7 @@ with sync_playwright() as p:
     try:
         for size, (w, h) in (('phone', (390, 844)), ('desktop', (1280, 900))):
             for name, who, path, planned in TOURS:
-                ctx = b.new_context(viewport={'width': w, 'height': h}); pg = ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
+                ctx = b.new_context(viewport={'width': w, 'height': h}); ctx.add_init_script("try { sessionStorage.setItem('stallspot.intro', '1') } catch (e) {}"); pg = ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
                 if who:
                     api('/auth/v1/user', {'data': {'tours_seen': []}}, api('/auth/v1/token?grant_type=password', {'email': who, 'password': PW})['access_token'], 'PUT')
                     pg.goto(f'{BASE}/signin?next={path}'); pg.get_by_label('Email', exact=True).fill(who); pg.get_by_label('Password').fill(PW)

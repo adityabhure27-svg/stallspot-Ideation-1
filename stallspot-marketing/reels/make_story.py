@@ -6,7 +6,7 @@ Usage:  python3 make_story.py spec.json out.mp4 [--stills DIR]
 Look: warm dark "archive desk", real photos with slow push-ins (free-licence or sent to us by the brand/organiser, never
 taken from social media without permission), photos as prints, typewriter notes, word-by-word captions
 (*word* = yellow, _word_ = italic serif), a poll card and a follow card. Voice and sound effects reuse make_reel.py;
-the music is a quiet original pad made here.
+the music bed and hits are original and made here.
 
 Spec: {"series", "voice", "speed", "caption", "source",
        "photos": {"key": {"url": "https://images.unsplash.com/photo-...", "credit": "Name / Unsplash"}},
@@ -33,7 +33,7 @@ LOGO = os.path.join(HERE, '..', '..', 'stallspot-web', 'public', 'brand', 'stall
 CACHE = os.path.expanduser('~/.cache/stallspot-photos')
 DISPLAY, SERIF, TYPE, SANS = 'Unbounded', 'Instrument Serif', 'Special Elite', 'Poppins'
 CREAM, YELLOW, RED, INK, PAPER = '#F4EDE1', '#FECF03', '#DE252D', '#1B1510', '#EFE6D5'
-LEAD, TAIL = 0.15, 0.45
+LEAD, TAIL = 0.08, 0.3
 CAP_Y = 1330
 
 
@@ -305,22 +305,73 @@ def captions(cr, s, t):
 
 
 # ---------- sound ----------
-def pad(total):
-    """Quiet original underscore: slow minor pad (Am-F-C-G) with soft plucks and a little vinyl hiss."""
-    buf = np.zeros(int((total + 2) * SR)); bar = 3.2
-    chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]
+# Delivery (owner, 17 Dec 2026): a bold radio-jockey storyteller, not a script reader. Pace changes by line: punchy
+# one- or two-word lines land slower with a beat after them, questions sit back, build-ups run faster, and a line
+# ending in "..." gets a dramatic pause. The voice gets a radio chain: warmth, presence, compression, light drive.
+def deliver(scenes, voice, base):
+    k = R.kokoro(); style = R.voice_style(k, voice); out = []
+    for s in scenes:
+        text_ = s.get('say') or s.get('vo', '').replace('*', '').replace('_', '')
+        if not text_: out.append((np.zeros(0, np.float32), [])); continue
+        parts, segs, t = [], [], 0.0
+        for sent in R.sentences(text_):
+            n = len(sent.split())
+            sp = base * (0.9 if n <= 2 else (0.98 if sent.endswith('?') else 1.1))
+            pause = 0.45 if sent.endswith('...') else (0.3 if n <= 2 or sent.endswith('!') else 0.1)
+            a, sr = k.create(sent, voice=style, speed=sp, lang='en-us')
+            a = np.interp(np.arange(0, len(a) * SR / sr) * sr / SR, np.arange(len(a)), a)
+            nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(nz[0] - 400, 0): nz[-1] + 900] if len(nz) else a
+            segs.append((t, t + len(a) / SR)); parts += [a, np.zeros(int(pause * SR))]; t += len(a) / SR + pause
+        out.append((np.concatenate(parts[:-1]).astype(np.float32), segs))
+    return out
+
+def radio(v):
+    if not len(v): return v
+    X = np.fft.rfft(v); f = np.fft.rfftfreq(len(v), 1 / SR); g = np.ones_like(f)
+    g[f < 110] = 0.15; g[(f >= 110) & (f < 160)] = 0.45
+    g *= 1 + 0.9 * np.exp(-((np.log2(np.maximum(f, 1) / 1600)) ** 2) / 0.5)    # forward mids
+    g *= 1 + 1.8 * np.exp(-((np.log2(np.maximum(f, 1) / 3200)) ** 2) / 0.7)   # presence
+    g *= 1 + 0.6 * np.exp(-((np.log2(np.maximum(f, 1) / 8000)) ** 2) / 0.5)   # air
+    v = np.fft.irfft(X * g, len(v))
+    w = int(0.012 * SR); env = np.sqrt(np.convolve(v ** 2, np.ones(w) / w, 'same')) + 1e-6
+    thr = 0.12 * env.max(); gain = np.where(env > thr, (thr / env) ** 0.7, 1.0)          # ~3.3:1
+    gain = np.convolve(gain, np.ones(w) / w, 'same'); v = v * gain
+    v = v / (np.abs(v).max() + 1e-9); v = np.tanh(1.6 * v) / np.tanh(1.6)
+    return v.astype(np.float32)
+
+def reverb(x, secs=2.2, seed=4):
+    n = int(secs * SR); ir = np.random.default_rng(seed).normal(0, 1, n) * np.exp(-np.arange(n) / SR * 3.2)
+    ir = R.lp(ir, 6); L = len(x) + n; N = 1 << (L - 1).bit_length()
+    y = np.fft.irfft(np.fft.rfft(x, N) * np.fft.rfft(ir, N), N)[:len(x)]
+    return y / (np.abs(y).max() + 1e-9) * np.abs(x).max()
+
+def saw(f, dur, nh=8):
+    t = np.arange(int(dur * SR)) / SR; return sum(np.sin(2 * np.pi * f * h * t) / h for h in range(1, nh + 1))
+
+def score(total, cuts):
+    """Original cinematic bed: low drone, slow string chords (Am-F-C-G) in a big room, a soft heartbeat pulse,
+    and a sub boom with a riser on every cut."""
+    L = int((total + 3) * SR); bed = np.zeros(L); hits = np.zeros(L); t = np.arange(L) / SR
+    bed += (np.sin(2 * np.pi * 55 * t) + 0.5 * np.sin(2 * np.pi * 82.4 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * t / 9)) * 0.04
+    bar = 3.4; chords = [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]]
     for b in range(int(total / bar) + 1):
-        t0 = b * bar; c = chords[b % 4]
+        c = chords[b % 4]; n = int(bar * 1.3 * SR); env_ = np.minimum(1, np.arange(n) / (0.9 * SR)) * np.minimum(1, (n - np.arange(n)) / (0.8 * SR))
         for m in c:
-            n = int(bar * 1.15 * SR); tt = np.arange(n) / SR
-            y = (np.sin(2 * np.pi * R.midi(m) * tt) + 0.3 * np.sin(2 * np.pi * R.midi(m) * 2.003 * tt)) * np.sin(np.pi * tt / (bar * 1.15)) ** 1.5
-            R.add(buf, y, t0, 0.05)
-        R.add(buf, R.tone(R.midi(c[0] - 12), bar, 1.2, ((2, .2),)), t0, 0.10)
-        for i, m in enumerate([c[2] + 12, c[1] + 12, c[0] + 12, c[1] + 12]):
-            R.add(buf, R.tone(R.midi(m), 1.2, 3.5, ((2, .15), (3, .05))), t0 + i * bar / 4, 0.045)
-    hiss = R.lp(R.noise(len(buf) / SR, 21), 3) * 0.012; buf += hiss[:len(buf)]
-    f = int(1.5 * SR); buf[int(total * SR) - f:int(total * SR)] *= np.linspace(1, 0, f); buf[int(total * SR):] = 0
-    return buf
+            for det in (-0.004, 0, 0.004):
+                R.add(bed, R.lp(saw(R.midi(m + 12) * (1 + det), bar * 1.3), 8) * env_, b * bar, 0.016)
+        R.add(bed, R.tone(R.midi(c[0] + 24), 1.6, 2.2, ((2, .1),)), b * bar + bar / 2, 0.035)   # a high bell note
+    bed = 0.55 * bed + 0.45 * reverb(bed)
+    for i in range(int(total / 1.13) + 1):   # heartbeat
+        for dt, g in ((0, 0.10), (0.22, 0.06)):
+            n = int(.25 * SR); tt = np.arange(n) / SR; R.add(bed, np.sin(2 * np.pi * np.cumsum(65 - 25 * tt / .25) / SR) * R.env(n, 16), i * 1.13 + dt, g)
+    for j, c in enumerate(cuts):
+        n = int(1.4 * SR); tt = np.arange(n) / SR; f = 32 + 40 * np.exp(-tt * 9)
+        boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * R.env(n, 2.6) + R.lp(R.noise(1.4, 50 + j), 12) * R.env(n, 14) * 0.5
+        R.add(hits, boom, c, 0.75 if j % 3 == 0 else 0.5)
+        n = int(.5 * SR); rise = R.hp(R.noise(.5, 80 + j), 4) * (np.arange(n) / n) ** 2.5; R.add(hits, rise, c - 0.5, 0.22)
+    bed = bed / (np.abs(bed).max() + 1e-9)
+    f = int(1.5 * SR); end = int(total * SR); bed[end - f:end] *= np.linspace(1, 0, f); bed[end:] = 0; hits[end:] = 0
+    return bed, hits
 
 def sfx(name):
     if name == 'key':
@@ -334,7 +385,7 @@ def sfx(name):
 
 # ---------- render ----------
 def plan(spec):
-    scenes = spec['scenes']; R.PAUSE = 0.22
+    scenes = spec['scenes']; R.PAUSE = 0.12
     if '--stills' in sys.argv:
         vos = []
         for s in scenes:
@@ -344,7 +395,7 @@ def plan(spec):
             vos.append((np.zeros(int(max(t - R.PAUSE, 0.1) * SR), np.float32), segs))
     else:
         for s in scenes: s.setdefault('say', s.get('vo', '').replace('*', '').replace('_', ''))
-        vos = R.voiceovers(scenes, spec.get('voice', 'hm_omega:0.7+am_michael:0.3'), spec.get('speed', 1.0))
+        vos = deliver(scenes, spec.get('voice', 'hm_psi:0.6+am_fenrir:0.4'), spec.get('speed', 1.0))
     durs = []
     for s, (v, segs) in zip(scenes, vos):
         s['_vo'] = len(v) / SR; s['_segs'] = segs; s['_chunks'] = caption_plan(s)
@@ -365,14 +416,15 @@ def main():
             draw(cr, spec, s, durs[i] * 0.8, durs[i], grain, i); surf.write_to_png(os.path.join(d, f'{i:02d}-{s["type"]}.png'))
         print('stills:', len(scenes), f'~{sum(durs):.1f}s (estimated)'); return
     total = sum(durs); work = tempfile.mkdtemp(prefix='story-')
-    voice = np.zeros(int((total + 2) * SR)); fx = np.zeros_like(voice); duck = np.zeros_like(voice); t0 = 0.0
+    voice = np.zeros(int((total + 3) * SR)); fx = np.zeros_like(voice); duck = np.zeros_like(voice); t0 = 0.0; cuts = []
     for s, v, d in zip(scenes, vos, durs):
-        R.add(voice, v, t0 + LEAD); i0 = int((t0 + LEAD) * SR); duck[i0:i0 + len(v)] = 1
+        R.add(voice, radio(v), t0 + LEAD); i0 = int((t0 + LEAD) * SR); duck[i0:i0 + len(v)] = 1
         for at, name in SCENES[s['type']][1](s, d): R.add(fx, sfx(name), t0 + at)
-        t0 += d
-    k = int(.25 * SR); duck = np.convolve(duck, np.ones(k) / k, 'same')
-    mix = pad(total) * (1.0 - 0.45 * duck) + voice + fx * 0.4
-    mix = mix[:int(total * SR)]; mix = mix / max(1e-6, np.abs(mix).max()) * 0.9
+        cuts.append(t0); t0 += d
+    k = int(.3 * SR); duck = np.convolve(duck, np.ones(k) / k, 'same')
+    bed, hits = score(total, cuts)
+    mix = voice * 0.9 + bed * (0.34 - 0.12 * duck) + hits * 0.55 + fx * 0.3
+    mix = mix[:int(total * SR)]; mix = np.tanh(1.2 * mix / max(1e-6, np.abs(mix).max())) / np.tanh(1.2) * 0.92
     import soundfile as sf
     wav = os.path.join(work, 'mix.wav'); sf.write(wav, np.stack([mix, mix], 1), SR)
     vid = os.path.join(work, 'v.mp4')

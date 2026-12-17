@@ -2,40 +2,132 @@
   "series": "StallSpot Stories 01: Numaish",
   "caption": "Hyderabad's Numaish started in 1938 with about 50 stalls in Public Gardens. Last year, over 1,000 vendors set up at Nampally.\nThe 86th edition opens 1 January. What's your Numaish ritual: food first or shopping first? Tell us below.\nFollow StallSpot for India's market calendar.\n\n#Numaish #Hyderabad #Nampally #HyderabadEvents #fleamarket #smallbusinessindia #stallspot",
   "source": "Wikipedia 'Numaish' (1938 start, Numaish Masnuat-e-Mulki, Osmania Graduates Association's Economic Committee, about 50 stalls at Public Gardens, Nampally from 1946, 1 Jan-15 Feb); Siasat archive 'Hyderabad's famous Numaish had a humble beginning' (about 50 kiosks, first edition 10 days, moved 1946 near the railway station, common platform for local industries); Siasat 2026 'Numaish opens in Hyderabad, over 1,000 vendors set up stalls'; Buzz tracker row 'Numaish 2027 (86th All India Industrial Exhibition)', 1 Jan-15 Feb 2027, dates as published by organisers. Photos: Unsplash licence, generic Hyderabad and fair photos (not of Numaish itself).",
-  "voice": "hm_omega:0.7+am_michael:0.3",
+  "voice": "hm_psi:0.6+am_fenrir:0.4",
   "speed": 1.0,
   "photos": {
-    "charminar_crowd": {"url": "https://images.unsplash.com/photo-1787044050216-19d30c0aeaf5?auto=format&fit=max&w=1600&q=85", "credit": "Mr Cool Hitman / Unsplash"},
-    "charminar": {"url": "https://images.unsplash.com/photo-1787043940937-4c6f89b92bdf?auto=format&fit=max&w=1600&q=85", "credit": "Mr Cool Hitman / Unsplash"},
-    "street_night": {"url": "https://images.unsplash.com/photo-1589820745312-e04227bf8843?auto=format&fit=max&w=1600&q=85", "credit": "Aman Upadhyay / Unsplash"},
-    "fair_aerial": {"url": "https://images.unsplash.com/photo-1738488640492-bc8539d2d1cd?auto=format&fit=max&w=1600&q=85", "credit": "Gaurav Yadav / Unsplash"},
-    "lights_crowd": {"url": "https://images.unsplash.com/photo-1770049770541-b131e8d714c8?auto=format&fit=max&w=1600&q=85", "credit": "Pratik Dugam / Unsplash"},
-    "carved": {"url": "https://images.unsplash.com/photo-1644384361246-2dc1e2672061?auto=format&fit=max&w=1600&q=85", "credit": "Daniil Zameshaev / Unsplash"},
-    "wheel": {"url": "https://images.unsplash.com/photo-1728659964703-4ba9f849d52b?auto=format&fit=max&w=1600&q=85", "credit": "yash rai / Unsplash"}
+    "charminar_crowd": {
+      "url": "https://images.unsplash.com/photo-1787044050216-19d30c0aeaf5?auto=format&fit=max&w=1600&q=85",
+      "credit": "Mr Cool Hitman / Unsplash"
+    },
+    "charminar": {
+      "url": "https://images.unsplash.com/photo-1787043940937-4c6f89b92bdf?auto=format&fit=max&w=1600&q=85",
+      "credit": "Mr Cool Hitman / Unsplash"
+    },
+    "street_night": {
+      "url": "https://images.unsplash.com/photo-1589820745312-e04227bf8843?auto=format&fit=max&w=1600&q=85",
+      "credit": "Aman Upadhyay / Unsplash"
+    },
+    "fair_aerial": {
+      "url": "https://images.unsplash.com/photo-1738488640492-bc8539d2d1cd?auto=format&fit=max&w=1600&q=85",
+      "credit": "Gaurav Yadav / Unsplash"
+    },
+    "lights_crowd": {
+      "url": "https://images.unsplash.com/photo-1770049770541-b131e8d714c8?auto=format&fit=max&w=1600&q=85",
+      "credit": "Pratik Dugam / Unsplash"
+    },
+    "carved": {
+      "url": "https://images.unsplash.com/photo-1644384361246-2dc1e2672061?auto=format&fit=max&w=1600&q=85",
+      "credit": "Daniil Zameshaev / Unsplash"
+    },
+    "wheel": {
+      "url": "https://images.unsplash.com/photo-1728659964703-4ba9f849d52b?auto=format&fit=max&w=1600&q=85",
+      "credit": "yash rai / Unsplash"
+    }
   },
   "scenes": [
-    {"type": "title", "photo": "charminar_crowd", "kicker": "STALLSPOT STORIES · 01", "top": "NUMAISH", "mid": "started with just", "big": "50 STALLS",
-     "vo": "Hyderabad's Numaish started with just *fifty* stalls."},
-    {"type": "photo", "photo": "charminar", "label": "1938",
-     "vo": "Hyderabad. Nineteen thirty eight."},
-    {"type": "type", "kicker": "THE IDEA", "lines": ["OSMANIA GRADUATES'", "ASSOCIATION:", "A FAIR FOR", "LOCAL INDUSTRY"],
-     "vo": "A group of Osmania graduates had an idea. Put _local_ makers on one platform."},
-    {"type": "equals", "left": "NUMAISH", "right": "EXHIBITION", "note": "Numaish Masnuat-e-Mulki: an exhibition of local products",
-     "vo": "They called it *Numaish*. An exhibition of _local_ products."},
-    {"type": "type", "kicker": "THE FIRST ONE", "lines": ["PUBLIC GARDENS", "ABOUT 50 STALLS", "10 DAYS"], "stamp": "1938",
-     "vo": "The first one? About fifty stalls in Public Gardens. Just ten days."},
-    {"type": "print", "photo": "street_night", "label": "1946",
-     "vo": "In nineteen forty six, it moved to Nampally, near the railway station."},
-    {"type": "stat", "a": "50", "a_label": "stalls in 1938", "b": "1,000+", "b_label": "vendors in 2026",
-     "vo": "Fifty stalls then. Last year, over *a thousand* vendors."},
-    {"type": "photo", "photo": "fair_aerial", "label": "46 DAYS", "zoom": "out",
-     "vo": "Now it runs for forty six days. First of January to February fifteenth."},
-    {"type": "print", "photo": "carved", "tilt": 2,
-     "vo": "And the idea from nineteen thirty eight? Still the same. _Local_ makers, one platform."},
-    {"type": "poll", "question": "Your Numaish ritual?", "options": ["FOOD FIRST", "SHOPPING FIRST"],
-     "vo": "So, what's your Numaish ritual? Food first, or shopping first?"},
-    {"type": "end", "photo": "wheel", "top": "NUMAISH 2027", "mid": "opens 1 January, Nampally", "did": "DID YOU KNOW THIS?", "follow": "FOLLOW", "note": "India's market calendar · stallspot.in",
-     "vo": "The eighty sixth Numaish opens January first. Follow StallSpot for India's market calendar.",
-     "say": "The eighty sixth Numaish opens January first. Follow Stall Spot for India's market calendar."}
+    {
+      "type": "title",
+      "photo": "charminar_crowd",
+      "kicker": "STALLSPOT STORIES · 01",
+      "top": "NUMAISH",
+      "mid": "started with just",
+      "big": "50 STALLS",
+      "vo": "Okay Hyderabad, listen to this. Numaish started with just *fifty* stalls."
+    },
+    {
+      "type": "photo",
+      "photo": "charminar",
+      "label": "1938",
+      "vo": "Fifty! Picture it. Hyderabad, 1938.",
+      "say": "Fifty! Picture it. Hyderabad, nineteen thirty eight."
+    },
+    {
+      "type": "type",
+      "kicker": "THE IDEA",
+      "lines": [
+        "OSMANIA GRADUATES'",
+        "ASSOCIATION:",
+        "A FAIR FOR",
+        "LOCAL INDUSTRY"
+      ],
+      "vo": "A bunch of Osmania graduates get an idea. What if all our _local_ makers had one place to sell?"
+    },
+    {
+      "type": "equals",
+      "left": "NUMAISH",
+      "right": "EXHIBITION",
+      "note": "Numaish Masnuat-e-Mulki: an exhibition of local products",
+      "vo": "So they give it a name. *Numaish*. Exhibition."
+    },
+    {
+      "type": "type",
+      "kicker": "THE FIRST ONE",
+      "lines": [
+        "PUBLIC GARDENS",
+        "ABOUT 50 STALLS",
+        "10 DAYS"
+      ],
+      "stamp": "1938",
+      "vo": "Year one? Public Gardens. About fifty stalls. Ten days. That's it!"
+    },
+    {
+      "type": "print",
+      "photo": "street_night",
+      "label": "1946",
+      "vo": "Then in 1946, it shifts to Nampally. Right next to the railway station.",
+      "say": "Then in nineteen forty six, it shifts to Nampally. Right next to the railway station."
+    },
+    {
+      "type": "stat",
+      "a": "50",
+      "a_label": "stalls in 1938",
+      "b": "1,000+",
+      "b_label": "vendors in 2026",
+      "vo": "Now hold on. Fifty stalls back then... Last year? Over *a thousand* vendors!"
+    },
+    {
+      "type": "photo",
+      "photo": "fair_aerial",
+      "label": "46 DAYS",
+      "zoom": "out",
+      "vo": "Forty six days of it. First January to fifteenth February."
+    },
+    {
+      "type": "print",
+      "photo": "carved",
+      "tilt": 2,
+      "vo": "And here's my favourite part. The idea from 1938? Still the same. _Local_ makers, one platform.",
+      "say": "And here's my favourite part. The idea from nineteen thirty eight? Still the same. Local makers, one platform."
+    },
+    {
+      "type": "poll",
+      "question": "Your Numaish ritual?",
+      "options": [
+        "FOOD FIRST",
+        "SHOPPING FIRST"
+      ],
+      "vo": "So tell me. Numaish plan: food first, or shopping first? Comment below!"
+    },
+    {
+      "type": "end",
+      "photo": "wheel",
+      "top": "NUMAISH 2027",
+      "mid": "opens 1 January, Nampally",
+      "did": "DID YOU KNOW THIS?",
+      "follow": "FOLLOW",
+      "note": "India's market calendar · stallspot.in",
+      "vo": "The 86th Numaish opens January first. Follow StallSpot for India's market calendar.",
+      "say": "The eighty sixth Numaish opens January first. Follow Stall Spot, for India's market calendar."
+    }
   ]
 }

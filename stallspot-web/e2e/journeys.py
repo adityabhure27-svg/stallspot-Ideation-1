@@ -18,7 +18,7 @@ PW = 'Demo-34fesufDb8BWlE'
 SB = 'https://fyqdyvkrxywhzerdcunx.supabase.co'; KEY = 'sb_publishable_Yvzat4VJz1vh4aeiUXWONg_-Wp2hpOR'
 VENDOR, ORG = 'candle-craft-co@demo.stallspot.test', 'rohan@demo.stallspot.test'
 TAG = f'JRN-{int(time.time())}'
-NOTOUR = "try { localStorage.setItem('ss_tours_off', '1'); sessionStorage.setItem('stallspot.city.asked', '1'); if (!localStorage.getItem('stallspot.city')) localStorage.setItem('stallspot.city', 'All India') } catch (e) {}"
+NOTOUR = "try { localStorage.setItem('ss_tours_off', '1'); sessionStorage.setItem('stallspot.city.asked', '1'); sessionStorage.setItem('stallspot.intro', '1'); if (!localStorage.getItem('stallspot.city')) localStorage.setItem('stallspot.city', 'All India') } catch (e) {}"
 def api(path, body=None, token=None):
     req = urllib.request.Request(SB + path, data=json.dumps(body).encode() if body is not None else None, method='POST' if body is not None else 'GET',
         headers={'apikey': KEY, 'Content-Type': 'application/json', 'Authorization': f'Bearer {token or KEY}'})
