@@ -10,6 +10,7 @@ const iconBase = process.env.ICON_BASE ?? `https://${HOST}`
 const versionCode = Number(process.env.VERSION_CODE ?? 1)
 
 const web = JSON.parse(await readFile(new URL('../stallspot-web/public/manifest.webmanifest', import.meta.url), 'utf8'))
+web.background_color = '#FFE7D6'   // launch-screen colour = the opening video's background
 const m = TwaManifest.fromWebManifestJson(new URL(`https://${HOST}/manifest.webmanifest`), web)
 
 m.packageId = 'in.stallspot.app'
@@ -35,6 +36,11 @@ if (err) { console.error(`Manifest problem: ${err}`); process.exit(1) }
 await rm(new URL('./android', import.meta.url), { recursive: true, force: true })
 await new TwaGenerator().createTwaProject(new URL('./android', import.meta.url).pathname, m, new ConsoleLog('generate'))
 // The app itself must point at the live manifest, not the local copy used for building.
+// Launch screen: no icon, just the opening video's background colour, so the app opens straight into the video.
+const BLANK_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4XmNgYGBgAAAABQABGWkDzwAAAABJRU5ErkJggg==', 'base64')
+for (const d of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
+  await writeFile(new URL(`./android/app/src/main/res/drawable-${d}/splash.png`, import.meta.url), BLANK_PNG)
+}
 const gradle = new URL('./android/app/build.gradle', import.meta.url)
 await writeFile(gradle, (await readFile(gradle, 'utf8')).replaceAll(`${iconBase}/manifest.webmanifest`, `https://${HOST}/manifest.webmanifest`))
 console.log(`Generated StallSpot ${m.appVersionName} (${versionCode}) for ${HOST}`)
