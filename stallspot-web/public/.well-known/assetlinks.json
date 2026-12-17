@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "in.stallspot.app",
+    "sha256_cert_fingerprints": ["E0:56:AB:DA:EE:18:06:DC:7A:6C:09:58:72:7A:5F:4F:96:FD:F5:21:51:D9:E4:38:E3:2A:49:07:BB:65:59:8E"]
+  }
+}]
