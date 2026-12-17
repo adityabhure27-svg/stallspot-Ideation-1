@@ -57,11 +57,12 @@ const DOCS: Record<string, (i: LegalInfo) => ReactNode> = {
       <tr><td>What you type to the StallSpot assistant</td><td>Only to answer you and to do what you ask (the same as filling in the website’s forms). Chats aren’t stored; if you start signing up in the chat, your name, email, city and phone wait on your own device until you confirm your email</td></tr>
       <tr><td>Reports and complaints</td><td>Handling grievances</td></tr>
       <tr><td>Technical logs (time, action, account)</td><td>Security, fraud prevention and legal duties</td></tr>
+      <tr><td>Anonymous visit statistics: the page visited (without private codes or links), the site you came from (such as Google), country, and device, browser and operating system type</td><td>Counting visits and seeing how people find StallSpot. Collected by Vercel Web Analytics without cookies; it does not identify you or follow you across sites, and is not linked to your account</td></tr>
     </tbody></table>
     <p>We rely on your consent, given when you create an account, and on legal duties (tax records, responses to lawful requests). We do not sell personal data or use advertising trackers.</p>
     <h2>Who sees your data</h2>
     <ul><li>Organizers see the details of vendors who request their stalls or contact them; vendors see organizer business details on events.</li>
-      <li>Service providers who process data for us: Supabase (database and sign-in, hosted in Mumbai, India), Vercel (website hosting) and our email provider.</li>
+      <li>Service providers who process data for us: Supabase (database and sign-in, hosted in Mumbai, India), Vercel (website hosting and anonymous visit statistics) and our email provider.</li>
       <li>Authorities, when the law requires it.</li></ul>
     <h2>How long we keep it</h2>
     <p>As long as your account is open. When you delete your account we remove your name, contact and business details straight away. We keep booking, payment and plan records (anonymised where possible) for up to 8 years, because tax law and the other party to the booking need them. Security logs are kept for at least one year.</p>
@@ -132,7 +133,8 @@ const DOCS: Record<string, (i: LegalInfo) => ReactNode> = {
       <tr><td>A request waiting for email confirmation</td><td>Sends it once you confirm (kept up to 7 days)</td></tr>
       <tr><td>App files (the site's own code, logo and offline page)</td><td>Opens faster and shows a clear message when you're offline. No personal data; replaced on each update</td></tr>
     </tbody></table>
-    <p>Because these are essential, no consent banner is needed. If we ever add analytics, we will ask first.</p>
+    <p>Because these are essential, no consent banner is needed.</p>
+    <p>We also count visits with Vercel Web Analytics, which uses no cookies and stores nothing on your device. It records the page (without private codes or links), the site you came from, your country and your type of device and browser, and cannot identify you or follow you to other sites. See the <Link to="/legal/privacy">Privacy Policy</Link>.</p>
   </>,
   licences: () => <>
     <p>StallSpot is built with the help of open data, fonts and software:</p>

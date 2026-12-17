@@ -1,0 +1,60 @@
+{
+  "caption": "Christmas Day plans? At least 14 markets are open on 25 Dec across 8 Indian cities, from Jaipur's Winter Flea to Marudhar Mela in Kolkata.\nSelling at one? Ask the organiser for setup time, stall size and refund terms in writing.\nStallSpot launches 23 Dec. Follow for India's market calendar.\n\n#christmasmarket #fleamarket #popupmarket #vendorlife #smallbusinessindia #homegrownbrands #stallspot",
+  "source": "Buzz market tracker (Supabase public.buzz_events), queried 14 Dec 2026: India, kind=dated, start_date <= 25 Dec 2026 and end (or start) >= 25 Dec 2026 = 14 events in 8 cities (Ahmedabad, Jaipur, Karjat, Kolkata, Margao Goa, Mumbai, New Delhi, Pune); recurring markets not counted, hence 'at least'. Rows shown: The Winter Flea 2026 (BM Birla Auditorium, Jaipur, 24-26 Dec), Marudhar Mela 2026 (Kolkata, 24-31 Dec), Mumbai Christmas Carnival (Central Railway Indoor Sports Hall, Parel, 25-27 Dec), THE SOUQ (Ravindra Bhavan, Fatorda, Margao, 18 Dec-3 Jan). Dates as published by organisers. Spotu and the organizer are cartoon characters.",
+  "voice": "hm_omega:0.7+am_michael:0.3",
+  "speed": 1.05,
+  "scenes": [
+    {
+      "type": "spotu",
+      "headline": "Christmas = *market* day!",
+      "mood": "wow",
+      "pose": "cheer",
+      "vo": "Where's the market this Christmas?"
+    },
+    {
+      "type": "stat",
+      "headline": "Open on *25 Dec*",
+      "number": "14+",
+      "label": "markets, 8 cities",
+      "note": "Dates as published by organisers",
+      "vo": "Fourteen plus, open on Christmas Day."
+    },
+    {
+      "type": "board",
+      "headline": "Pick *one*",
+      "host": "organizer",
+      "rows": [
+        [
+          "The Winter Flea",
+          "Jaipur, 24-26 Dec"
+        ],
+        [
+          "Marudhar Mela",
+          "Kolkata, 24-31 Dec"
+        ],
+        [
+          "Christmas Carnival",
+          "Parel, Mumbai, 25-27 Dec"
+        ],
+        [
+          "THE SOUQ",
+          "Margao, Goa, to 3 Jan"
+        ]
+      ],
+      "vo": "Jaipur. Kolkata. Mumbai. Goa."
+    },
+    {
+      "type": "task",
+      "heading": "Selling at one?",
+      "body": "Ask for setup time, stall size and refund terms in writing.",
+      "vo": "Selling? Get refund terms in writing."
+    },
+    {
+      "type": "cta",
+      "line": "Launching 23 Dec. Follow for India's market calendar",
+      "url": "stallspot.in",
+      "vo": "Launching December 23rd. Follow us!",
+      "say": "Launching December twenty third. Follow us!"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ PW = 'Demo-34fesufDb8BWlE'
 SB = 'https://fyqdyvkrxywhzerdcunx.supabase.co'; KEY = 'sb_publishable_Yvzat4VJz1vh4aeiUXWONg_-Wp2hpOR'
 VENDOR, HOST, ADMIN = 'candle-craft-co@demo.stallspot.test', 'kp-collective@demo.stallspot.test', 'admin@demo.stallspot.test'
 SLUG = 'pricing-your-stall-vendor-meetup-demo'
-NOTOUR = "try { localStorage.setItem('ss_tours_off', '1') } catch (e) {}"
+NOTOUR = "try { localStorage.setItem('ss_tours_off', '1'); sessionStorage.setItem('stallspot.city.asked', '1'); if (!localStorage.getItem('stallspot.city')) localStorage.setItem('stallspot.city', 'All India') } catch (e) {}"
 results, errors = [], []
 def step(name, ok, detail=''): results.append((name, ok, detail)); print(('PASS ' if ok else 'FAIL ') + name + (f' — {detail}' if detail else ''), flush=True)
 def api(path, body=None, token=None):
