@@ -10,6 +10,7 @@ const iconBase = process.env.ICON_BASE ?? `https://${HOST}`
 const versionCode = Number(process.env.VERSION_CODE ?? 1)
 
 const web = JSON.parse(await readFile(new URL('../stallspot-web/public/manifest.webmanifest', import.meta.url), 'utf8'))
+web.background_color = '#10172A'  // Android splash on the brand navy, so it flows into the opening animation
 const m = TwaManifest.fromWebManifestJson(new URL(`https://${HOST}/manifest.webmanifest`), web)
 
 m.packageId = 'in.stallspot.app'
@@ -22,7 +23,6 @@ m.appVersionName = `0.1.${versionCode}`
 m.enableNotifications = true          // web push from stallspot.in shows as StallSpot app notifications
 m.fallbackType = 'customtabs'
 m.orientation = 'portrait'
-m.backgroundColor = '#10172A'   // Android splash on the brand navy, so it flows into the opening animation
 m.iconUrl = `${iconBase}/brand/app-icon-512.png`
 m.maskableIconUrl = `${iconBase}/brand/app-icon-maskable-512.png`
 m.monochromeIconUrl = undefined
