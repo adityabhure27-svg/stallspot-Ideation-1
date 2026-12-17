@@ -13,7 +13,7 @@ SCALE = "() => { const m = getComputedStyle(document.querySelector('.zoom-layer'
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
     try:
-        ctx = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True); ctx.add_init_script("try { localStorage.setItem('ss_tours_off', '1') } catch (e) {}")
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True); ctx.add_init_script("try { localStorage.setItem('ss_tours_off', '1'); sessionStorage.setItem('stallspot.intro', '1') } catch (e) {}")
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(f'{BASE}/e/{SLUG}')
         z = pg.locator('.zoom').first; expect(z).to_be_visible(timeout=20000); z.scroll_into_view_if_needed()
