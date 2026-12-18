@@ -1,6 +1,7 @@
 """StallSpot story reels: short documentary-style stories about markets, events and brands.
 
-Usage:  python3 make_story.py spec.json out.mp4 [--stills DIR]
+Usage:  python3 make_story.py spec.json out.mp4 [--stills DIR] [--offline]
+        --offline uses the built-in voice even when the spec asks for ElevenLabs.
         --stills writes one PNG per scene (at 80% of the scene) to check layout before the full render.
 
 Look: warm dark "archive desk", real photos with slow push-ins (free-licence or sent to us by the brand/organiser, never
@@ -20,7 +21,7 @@ Spec: {"series", "voice", "speed", "lang" ("en-us" or "hi": then "say" is Devana
   poll   {question, options: [x, y]}               comment prompt
   end    {photo, top, mid, did, follow, note}      closing card
 """
-import json, math, os, subprocess, sys, tempfile, hashlib, urllib.request, io
+import json, math, os, subprocess, sys, tempfile, hashlib, urllib.request, urllib.error, io
 import numpy as np
 import cairocffi as cairo
 from PIL import Image, ImageEnhance
@@ -324,6 +325,37 @@ def deliver(scenes, voice, base, lang='en-us'):
         out.append((a.astype(np.float32), segs))
     return out
 
+GATEWAY = 'https://ai-gateway.vercel.sh/v4/ai/speech-model'
+
+def deliver_elevenlabs(scenes, tts):
+    """Human-sounding narration from ElevenLabs through the Vercel AI Gateway (owner's choice, 18 Dec 2026).
+    Needs AI_GATEWAY_API_KEY and network access to ai-gateway.vercel.sh. One request per scene."""
+    import base64
+    key = os.environ.get('AI_GATEWAY_API_KEY')
+    if not key: raise SystemExit('AI_GATEWAY_API_KEY is not set (create one for team adhi-designs in Vercel > AI Gateway)')
+    out = []
+    for i, s in enumerate(scenes):
+        text_ = s.get('say') or s.get('vo', '').replace('*', '').replace('_', '')
+        if not text_: out.append((np.zeros(0, np.float32), [])); continue
+        body = {'text': text_, 'voice': tts.get('voice', '4BoDaQ6aygOP6fpsUmJe'), 'outputFormat': 'mp3'}
+        if tts.get('options'): body['providerOptions'] = {'elevenlabs': tts['options']}
+        req = urllib.request.Request(GATEWAY, data=json.dumps(body).encode(), headers={
+            'Authorization': 'Bearer ' + key, 'ai-gateway-protocol-version': '0.0.1', 'ai-speech-model-specification-version': '4',
+            'ai-model-id': tts.get('model', 'elevenlabs/eleven-v3'), 'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r: res = json.load(r)
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f'ElevenLabs via AI Gateway failed on scene {i + 1}: {e.code} {e.read()[:300]!r}')
+        mp3 = base64.b64decode(res['audio'])
+        pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-f', 'f32le', '-ac', '1', '-ar', str(SR), 'pipe:1'],
+                             input=mp3, capture_output=True, check=True).stdout
+        a = np.frombuffer(pcm, np.float32).copy()
+        nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(nz[0] - 400, 0): nz[-1] + 900] if len(nz) else a
+        sents = R.sentences(text_); lens = [len(x) + 6 for x in sents]; tot = sum(lens); dur = len(a) / SR; segs, acc = [], 0
+        for n in lens: segs.append((dur * acc / tot, dur * (acc + n) / tot)); acc += n
+        out.append((a, segs))
+    return out
+
 def natural(v):
     """Light touch: trim rumble, a little clarity, gentle levelling and a small room, so it sounds recorded, not processed."""
     if not len(v): return v
@@ -398,7 +430,8 @@ def plan(spec):
             vos.append((np.zeros(int(max(t - R.PAUSE, 0.1) * SR), np.float32), segs))
     else:
         for s in scenes: s.setdefault('say', s.get('vo', '').replace('*', '').replace('_', ''))
-        vos = deliver(scenes, spec.get('voice', 'hm_psi:0.6+am_fenrir:0.4'), spec.get('speed', 1.0), spec.get('lang', 'en-us'))
+        if spec.get('tts', {}).get('engine') == 'elevenlabs' and '--offline' not in sys.argv: vos = deliver_elevenlabs(scenes, spec['tts'])
+        else: vos = deliver(scenes, spec.get('voice', 'hm_psi:0.6+am_fenrir:0.4'), spec.get('speed', 1.0), spec.get('lang', 'en-us'))
     durs = []
     for s, (v, segs) in zip(scenes, vos):
         s['_vo'] = len(v) / SR; s['_segs'] = segs; s['_chunks'] = caption_plan(s)
@@ -421,7 +454,7 @@ def main():
     total = sum(durs); work = tempfile.mkdtemp(prefix='story-')
     voice = np.zeros(int((total + 3) * SR)); fx = np.zeros_like(voice); duck = np.zeros_like(voice); t0 = 0.0; cuts = []
     for s, v, d in zip(scenes, vos, durs):
-        R.add(voice, natural(v), t0 + LEAD); R.add(voice, breath(len(cuts)), t0 + LEAD - 0.3) if len(v) and len(cuts) % 2 == 0 else None; i0 = int((t0 + LEAD) * SR); duck[i0:i0 + len(v)] = 1
+        R.add(voice, v / (np.abs(v).max() + 1e-9) if spec.get('tts', {}).get('engine') == 'elevenlabs' and '--offline' not in sys.argv else natural(v), t0 + LEAD); R.add(voice, breath(len(cuts)), t0 + LEAD - 0.3) if len(v) and len(cuts) % 2 == 0 else None; i0 = int((t0 + LEAD) * SR); duck[i0:i0 + len(v)] = 1
         for at, name in SCENES[s['type']][1](s, d): R.add(fx, sfx(name), t0 + at)
         cuts.append(t0); t0 += d
     k = int(.3 * SR); duck = np.convolve(duck, np.ones(k) / k, 'same')

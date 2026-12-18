@@ -137,5 +137,11 @@
       "say": "छियासीवीं नुमाइश खुल रही है एक जनवरी को. इंडिया के मार्केट कैलेंडर के लिए, फ़ॉलो करो स्टॉल स्पॉट."
     }
   ],
-  "lang": "hi"
+  "lang": "hi",
+  "tts": {
+    "engine": "elevenlabs",
+    "model": "elevenlabs/eleven-v3",
+    "voice": "4BoDaQ6aygOP6fpsUmJe",
+    "voice_name": "Raghav (ElevenLabs Hindi library: calm, confident, engaging)"
+  }
 }

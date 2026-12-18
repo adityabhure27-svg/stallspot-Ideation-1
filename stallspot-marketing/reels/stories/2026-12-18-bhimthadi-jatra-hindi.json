@@ -137,5 +137,11 @@
       "vo": "Save kar lo, aur dosto ko bhejo. Aise hi markets ke liye, follow karo StallSpot!",
       "say": "सेव कर लो, और दोस्तों को भेजो. ऐसे ही मार्केट्स के लिए, फ़ॉलो करो स्टॉल स्पॉट!"
     }
-  ]
+  ],
+  "tts": {
+    "engine": "elevenlabs",
+    "model": "elevenlabs/eleven-v3",
+    "voice": "4BoDaQ6aygOP6fpsUmJe",
+    "voice_name": "Raghav (ElevenLabs Hindi library: calm, confident, engaging)"
+  }
 }

@@ -55,3 +55,10 @@ Narrate like a creator talking to their followers, not a narrator reading a scri
 - Facts stay facts: the influencer tone changes how things are said, never what is claimed. No invented numbers,
   quotes, testimonials or "I went there" claims; the narrator is StallSpot, not a real person, and never imitates a
   real celebrity's voice.
+
+Voice (owner, 18 Dec 2026): ElevenLabs through the Vercel AI Gateway is the narrator for story reels. Specs carry
+`"tts": {"engine": "elevenlabs", "model": "elevenlabs/eleven-v3", "voice": "<voice id>"}`; default voice Raghav
+(`4BoDaQ6aygOP6fpsUmJe`, Hindi library, "Calm, Confident and Engaging"). Alternatives: Aaditya `DQuoFsZ3oda1diTerwpq`
+(calm, conversational), Viraj `3AMU7jXQuQa3oRvRqUmb` (rich, confident, expressive), Raunak M `oHxj8sUpVpscBK7Mmroq`
+(reel voice). Needs `AI_GATEWAY_API_KEY` and `ai-gateway.vercel.sh` allowed in claude.ai Settings › Capabilities;
+`--offline` falls back to the built-in voice. Never clone or imitate a real creator's or celebrity's voice.
