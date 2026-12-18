@@ -37,3 +37,8 @@ python3 make_story.py stories/2026-12-17-numaish-50-stalls.json out/numaish.mp4 
 Extra fonts (Google Fonts, OFL/Apache): Unbounded, Instrument Serif, Special Elite in `~/.fonts`.
 Photo rules: free-licence (Unsplash, images.unsplash.com only) or sent to us by the brand/organiser with permission;
 never photos taken from Instagram, Google Images or other brands' pages. Every fact is listed in the spec's `source`.
+
+Voice (18 Dec 2026): stories can be Hindi (`"lang": "hi"`, voice `hm_psi`, Devanagari in `say`, Hinglish captions in `vo`).
+Each scene is spoken in one take with light processing, a small room and breaths. The offline voice still sounds
+synthetic; the human-sounding options are a recorded voice, or ElevenLabs v3 / other speech models on the Vercel AI Gateway
+(needs `ai-gateway.vercel.sh` allowed in claude.ai Settings › Capabilities).
