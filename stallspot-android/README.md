@@ -7,7 +7,7 @@ The app is a Trusted Web Activity: it opens https://stallspot.in full screen, so
 
 ## Test builds vs the Play Store
 
-Test builds are signed with one permanent TEST key kept only as the encrypted GitHub secret `ANDROID_TEST_KEYSTORE_B64` (base64 of a debug keystore: alias `androiddebugkey`, password `android`; test only, never for the Play Store, never committed: this repo is public), so each new test build installs over the previous one. Its SHA-256 is in `stallspot-web/public/.well-known/assetlinks.json`, which lets the app open stallspot.in full screen with no address bar. Builds made before 18 Dec 2026 used throwaway keys and need one uninstall.
+Test builds are signed with one permanent TEST key kept only as the encrypted GitHub secret `ANDROID_TEST_KEYSTORE_B64` (base64 of a debug keystore: alias `androiddebugkey`, password `android`; test only, never for the Play Store, never committed: this repo is public), so each new test build installs over the previous one. Its SHA-256 is in `stallspot-web/public/.well-known/assetlinks.json`, which lets the app open stallspot.in full screen with no address bar. Builds made before 18 Dec 2026 used throwaway keys and need one uninstall; the secret was added on 18 Dec 2026.
 
 Before the Play Store:
 1. Create an upload key, keep it only as an encrypted GitHub secret, and enrol in Play App Signing (Google keeps the real signing key).
