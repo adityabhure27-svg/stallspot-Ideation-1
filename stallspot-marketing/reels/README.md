@@ -42,3 +42,15 @@ Voice (18 Dec 2026): stories can be Hindi (`"lang": "hi"`, voice `hm_psi`, Devan
 Each scene is spoken in one take with light processing, a small room and breaths. The offline voice still sounds
 synthetic; the human-sounding options are a recorded voice, or ElevenLabs v3 / other speech models on the Vercel AI Gateway
 (needs `ai-gateway.vercel.sh` allowed in claude.ai Settings › Capabilities).
+
+## Script style: sound like an influencer (owner, 18 Dec 2026, applies to every reel from now on)
+
+Narrate like a creator talking to their followers, not a narrator reading a script:
+- First person, direct address: "Dekho guys…", "Main bataun?", "Suno, ye interesting hai". Hinglish is the default
+  (Hindi voice, `"lang": "hi"`, Devanagari `say`, Hinglish `vo` captions) unless the owner asks for English.
+- Hook in the first 2 seconds with a reaction or a question ("Ruko ruko, ye pata tha?"), not a statement of fact.
+- Short lines, quick pace (`"speed": 1.08`–`1.12`), reactions between facts ("Crazy na?", "Socho zara!"), one personal
+  opinion line ("Mera favourite part?"), and a casual close ("Comment karo", "Save kar lo", "Follow karo StallSpot").
+- Facts stay facts: the influencer tone changes how things are said, never what is claimed. No invented numbers,
+  quotes, testimonials or "I went there" claims; the narrator is StallSpot, not a real person, and never imitates a
+  real celebrity's voice.
