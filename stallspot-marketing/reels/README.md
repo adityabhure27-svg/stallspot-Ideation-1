@@ -48,7 +48,8 @@ synthetic; the human-sounding options are a recorded voice, or ElevenLabs v3 / o
 Narrate like a creator talking to their followers, not a narrator reading a script:
 - First person, direct address: "Dekho guys…", "Main bataun?", "Suno, ye interesting hai". Hinglish is the default
   (Hindi voice, `"lang": "hi"`, Devanagari `say`, Hinglish `vo` captions) unless the owner asks for English.
-- Hook in the first 2 seconds with a reaction or a question ("Ruko ruko, ye pata tha?"), not a statement of fact.
+- Every video OPENS WITH A CATCHY QUESTION (owner, 18 Dec 2026): the first spoken line is a question that makes
+  people want the answer ("Kya aapne kabhi aisa mela dekha hai…?", "Ruko ruko, ye pata tha?"), never a statement of fact.
 - Short lines, quick pace (`"speed": 1.08`–`1.12`), reactions between facts ("Crazy na?", "Socho zara!"), one personal
   opinion line ("Mera favourite part?"), and a casual close ("Comment karo", "Save kar lo", "Follow karo StallSpot").
 - Facts stay facts: the influencer tone changes how things are said, never what is claimed. No invented numbers,
