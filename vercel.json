@@ -5,12 +5,12 @@
   "buildCommand": "cd stallspot-web && npm run build",
   "outputDirectory": "stallspot-web/dist",
   "functions": {
-    "api/page.ts": { "includeFiles": "stallspot-web/dist/index.html", "maxDuration": 10 },
+    "api/page.ts": { "includeFiles": "stallspot-web/dist/app.html", "maxDuration": 10 },
     "api/sitemap.ts": { "maxDuration": 10 }
   },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/(vendor|organizer|staff|admin|signin|signup|start|reset-password|support|delete-account|saved|claim)(/.*)?", "destination": "/index.html" },
+    { "source": "/(vendor|organizer|staff|admin|signin|signup|start|reset-password|support|delete-account|saved|claim)(/.*)?", "destination": "/app.html" },
     { "source": "/(.*)", "destination": "/api/page?__p=/$1" }
   ],
   "headers": [

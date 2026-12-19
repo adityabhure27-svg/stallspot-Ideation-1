@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Repo root: only the Vercel functions in api/ run from here. The web app is stallspot-web/."
+}

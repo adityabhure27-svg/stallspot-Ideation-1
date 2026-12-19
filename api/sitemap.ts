@@ -1,5 +1,5 @@
 /* /sitemap.xml, built live from the database: public pages, city and category pages, and every public event. */
-import { SITE_ORIGIN, sitemapXml } from '../stallspot-web/src/lib/seo'
+import { SITE_ORIGIN, sitemapXml } from '../stallspot-web/src/lib/seo.js'
 
 export async function GET(request: Request): Promise<Response> {
   const base = (process.env.VITE_SUPABASE_URL ?? '').replace(/\/$/, '')

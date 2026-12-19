@@ -1,14 +1,14 @@
 /* Serves every public page of stallspot.in with its own title, description, link-preview image, canonical
    link and (for events) Event structured data written into the HTML, and a real 404 for unknown addresses.
-   The page itself is still the React app: the built index.html with these tags added. Signed-in workspaces
+   The page itself is still the React app: the built index.html (renamed app.html by the build, so that "/" also comes here) with these tags added. Signed-in workspaces
    are served as plain static files (see vercel.json) and never reach this function.
    Reads only public data, with the publishable key, so the same row-level security applies as in the browser. */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { brandMeta, eventMeta, renderShell, routeMeta, SITE_ORIGIN, type PageMeta, type SeoEvent } from '../stallspot-web/src/lib/seo'
+import { brandMeta, eventMeta, renderShell, routeMeta, SITE_ORIGIN, type PageMeta, type SeoEvent } from '../stallspot-web/src/lib/seo.js'
 
 let shell: string | null = null
-const getShell = () => (shell ??= readFileSync(join(process.cwd(), 'stallspot-web/dist/index.html'), 'utf8'))
+const getShell = () => (shell ??= readFileSync(join(process.cwd(), 'stallspot-web/dist/app.html'), 'utf8'))
 
 const SB_URL = (process.env.VITE_SUPABASE_URL ?? '').replace(/\/$/, '')
 const SB_KEY = process.env.VITE_SUPABASE_ANON_KEY ?? ''

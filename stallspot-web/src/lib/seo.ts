@@ -2,10 +2,10 @@
    into the HTML before any JavaScript runs, so Google, WhatsApp and Instagram see each page's own title,
    description, image and Event data) and by the event page (the factual summary). No browser or Supabase
    imports here: the server bundles this file on its own. */
-import { CATEGORIES, catOf } from './categories'
-import { PILLARS } from './family'
-import { when } from './labels'
-import { LEGAL_DOCS } from './legal-docs'
+import { CATEGORIES, catOf } from './categories.js'
+import { PILLARS } from './family.js'
+import { when } from './labels.js'
+import { LEGAL_DOCS } from './legal-docs.js'
 
 export const SITE_ORIGIN = 'https://stallspot.in'
 const HOME_TITLE = 'StallSpot · Explore More, Live More.'
