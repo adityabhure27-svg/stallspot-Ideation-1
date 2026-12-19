@@ -5,7 +5,7 @@ import type { LegalInfo } from '../lib/legal'
 import { supabase, type Tables } from '../lib/supabase'
 import { must, rpc } from '../lib/api'
 import { AdminCoupons } from './Plans'
-import { EVENT, ORG, SUB, ago, label, money, when } from '../lib/labels'
+import { EVENT, ORG, SUB, ago, label, money, publishedFirst, when } from '../lib/labels'
 import { AdminHead, Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
 
 type Due = { n: number; label: string; to: string; hint?: string; warn?: string }
@@ -385,7 +385,7 @@ export function AdminOutreach() {
   const empty = { title: '', city: '', venue_name: '', starts_at: '', ends_at: '', external_url: '' }
   const [m, setM] = useState(empty)
   const add = (e: FormEvent) => { e.preventDefault(); a.run('add', () => rpc('admin_upsert_listed_market', { p: { ...m, starts_at: new Date(m.starts_at).toISOString(), ends_at: m.ends_at ? new Date(m.ends_at).toISOString() : null } }), 'Market listed').then(ok => { if (ok) { setM(empty); rows.reload() } }) }
-  const list = (rows.data ?? []).filter(r => (show === 'listed') === r.listing_only)
+  const list = publishedFirst((rows.data ?? []).filter(r => (show === 'listed') === r.listing_only))
   const want = (rows.data ?? []).filter(r => r.listing_only).reduce((n, r) => n + Number(r.interested), 0)
   const title = (id: string | null) => rows.data?.find(r => r.event_id === id)?.title ?? 'A listing'
   return (

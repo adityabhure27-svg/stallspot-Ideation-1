@@ -95,3 +95,16 @@ describe('likeText', () => {
   })
   it('trims and drops empty input', () => { expect(likeText('  Mela ')).toBe('Mela'); expect(likeText('   ')).toBeUndefined(); expect(likeText(null)).toBeUndefined() })
 })
+
+describe('publishedFirst', () => {
+  it('puts open events first, then live, closed, drafts, then past ones', async () => {
+    const { publishedFirst } = await import('./labels')
+    const soon = new Date(Date.now() + 864e5).toISOString(), gone = new Date(Date.now() - 864e5).toISOString()
+    const rows = [
+      { id: 'd', status: 'draft', starts_at: soon }, { id: 'old', status: 'published', starts_at: gone },
+      { id: 'c', status: 'registration_closed', starts_at: soon }, { id: 'p1', status: 'published', starts_at: soon },
+      { id: 'o', status: 'ongoing', starts_at: soon }, { id: 'p2', status: 'published', starts_at: soon },
+    ]
+    expect(publishedFirst(rows).map(r => r.id)).toEqual(['p1', 'p2', 'o', 'c', 'd', 'old'])
+  })
+})

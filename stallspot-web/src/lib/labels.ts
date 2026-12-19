@@ -72,3 +72,13 @@ export const ago = (s: string) => {
 
 export const HOST_TYPES: [key: string, label: string][] = [['event_organizer', 'Event organizer'], ['company', 'Company or office (cafeteria, campus)'], ['venue', 'Venue or space'], ['individual', 'Individual host']]
 export const hostLabel = (k?: string | null) => (k === 'company' ? 'Office & cafeteria host' : k === 'venue' ? 'Venue' : k === 'individual' ? 'Individual host' : null)
+
+/** Published events first (owner, 19 Dec 2026): open for requests, then happening now, then registration closed,
+ *  then drafts, then finished/cancelled/archived. Upcoming before past within each group; otherwise keeps the order given. */
+const STATUS_RANK: Record<string, number> = { published: 0, ongoing: 1, registration_closed: 2, draft: 3 }
+export function publishedFirst<T extends { status?: string | null; ends_at?: string | null; starts_at?: string | null }>(rows: T[]): T[] {
+  const now = Date.now()
+  const past = (r: T) => { const t = r.ends_at ?? r.starts_at; return t ? Date.parse(t) < now : false }
+  const rank = (r: T) => (past(r) ? 10 : 0) + (STATUS_RANK[r.status ?? 'published'] ?? 5)
+  return rows.map((r, i) => [r, i] as const).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0])
+}

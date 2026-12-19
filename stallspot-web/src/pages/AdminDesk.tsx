@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase, type Tables } from '../lib/supabase'
 import { must, rpc, slugify } from '../lib/api'
 import { CATEGORIES, catOf } from '../lib/categories'
-import { ago, when } from '../lib/labels'
+import { ago, publishedFirst, when } from '../lib/labels'
 import { AdminHead, Badge, Button, Card, Empty, ErrorNote, Field, Loading, Note, Pills, useAction, useAsync, useTitle } from '../ui'
 import { OrgEventEditor } from './Organizer'
 
@@ -566,7 +566,7 @@ export function AdminSetup() {
   useTitle('Event setup')
   const params = new URLSearchParams(location.search)
   const q = useAsync(async () => (await rpc('admin_prepared_events', {})) as unknown as Prepared[], [])
-  const rows = q.data ?? []
+  const rows = publishedFirst(q.data ?? [])
   return (
     <div className="page">
       <AdminHead section="Support & sales" title="Event setup">

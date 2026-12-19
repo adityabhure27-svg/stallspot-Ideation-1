@@ -11,7 +11,7 @@ import { CATEGORIES } from '../lib/categories'
 import { Cover } from './Discover'
 import { NewPasswordForm } from '../components/Password'
 import { openIdCards, type IdCard } from '../lib/idcard'
-import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, ORG, PAYMENT, REQUEST, HOST_TYPES, ago, rsvpLabel, assistCat, label, money, when } from '../lib/labels'
+import { ALLOCATION, ASSIST, BOOKING, EVENT, LEAD, MODE, ORG, PAYMENT, REQUEST, HOST_TYPES, ago, publishedFirst, rsvpLabel, assistCat, label, money, when } from '../lib/labels'
 import { StallPicker, loadStalls } from '../components/StallPicker'
 import { nextRowPrefix, rowCodes } from '../lib/stalls'
 import { Badge, Button, Card, ConfirmButton, Empty, ErrorNote, Field, Loading, Note, Pills, StatusBadge, useAction, useAsync } from '../ui'
@@ -141,7 +141,7 @@ export function OrgEvents() {
       </form></Card>
       {loading && !data && <Loading />}<ErrorNote error={error} onRetry={reload} />
       {data?.length === 0 && <Empty title="No events yet." />}
-      {data?.map(e => (
+      {data && publishedFirst(data).map(e => (
         <Card key={e.id}><div className="row between">
           <div><Link to={`/organizer/events/${e.id}`}><strong>{e.title}</strong></Link><p className="small muted">{when(e.starts_at, e.ends_at, e.timezone)}{e.city ? ` · ${e.city}` : ''}</p></div>
           <div className="row"><Badge>{MODE[e.operating_mode]}</Badge><StatusBadge value={label(EVENT, e.status)} /><Link className="btn" to={`/organizer/events/${e.id}`}>Open</Link></div>
