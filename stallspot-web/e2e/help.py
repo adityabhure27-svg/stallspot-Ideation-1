@@ -52,7 +52,7 @@ with sync_playwright() as p:
         check('"How booking works" opens that answer, in view', from_form)
 
         oc = b.new_context(viewport={'width': 390, 'height': 844}); oc.add_init_script(NOTOUR)
-        op = oc.new_page(); op.goto(BASE + '/signin'); op.get_by_label('Email', exact=True).fill('camp-makers@demo.stallspot.test'); op.get_by_label('Password').fill(PW)
+        op = oc.new_page(); op.goto(BASE + '/signin'); op.get_by_label('Email or mobile number', exact=True).fill('camp-makers@demo.stallspot.test'); op.get_by_label('Password').fill(PW)
         op.get_by_role('button', name='Sign in', exact=True).click(); op.wait_for_timeout(3500)
         op.goto(BASE + '/organizer/events'); op.wait_for_timeout(2500)
         def chooser():

@@ -443,7 +443,6 @@ html.touring body { padding-bottom: 60vh }
 .faq-a { padding: 0 16px 14px; color: var(--text-secondary) }
 .faq-a p, .faq-a ol { margin: 0 0 8px } .faq-a ol { padding-left: 20px; display: grid; gap: 4px }
 .help-page section { scroll-margin-top: 90px }
-.help-more { display: grid; gap: 4px; margin-top: 12px }
 .metric-due { border-color: var(--brand-yellow-deep); box-shadow: 0 0 0 3px rgba(254, 207, 3, .45), var(--shadow-1) }
 .metric-zero b { color: var(--text-secondary); opacity: .6 }
 /* Event page: compact header, then the stall map (pages/Public.tsx) */

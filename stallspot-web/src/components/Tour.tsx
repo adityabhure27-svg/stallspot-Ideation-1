@@ -10,7 +10,7 @@ import { useSession } from '../lib/session'
  * account (user metadata), so they don't repeat on another device. Steps whose element isn't on the page are skipped.
  */
 type Step = { target: string; title: string; body: string; optional?: boolean }
-type TourKey = 'home' | 'event' | 'listed' | 'claim' | 'brand-edit' | 'find-vendors' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help' | 'family' | 'gifting' | 'team' | 'verify' | 'staff' | 'org-staff'
+type TourKey = 'home' | 'event' | 'listed' | 'claim' | 'brand-edit' | 'find-vendors' | 'vendor' | 'organizer' | 'org-event' | 'plans' | 'help' | 'family' | 'gifting' | 'team' | 'verify' | 'staff' | 'org-staff' | 'desk-customers' | 'desk-customer' | 'desk-sales' | 'desk-lead' | 'desk-setup'
 
 const TOURS: Record<TourKey, Step[]> = {
   home: [
@@ -101,7 +101,23 @@ const TOURS: Record<TourKey, Step[]> = {
   ],
   help: [
     { target: 'help-search', title: 'Search any question', body: 'Type a word like refund, UTR or on hold to see the answers that match.' },
-    { target: 'help-topics', title: 'Or jump to a topic', body: 'Booking a stall, refunds, running an event, and your account. Still stuck? Write to us from the contact page.' },
+    { target: 'help-topics', title: 'Or jump to a topic', body: 'Booking a stall, refunds, running an event, and your account.' },
+    { target: 'help-support', title: 'Still stuck? Message us', body: 'Send the StallSpot team a message. Our replies appear right here and in your notifications.' },
+  ],
+  'desk-customers': [
+    { target: 'admin-customer-search', title: 'Find anyone', body: 'Search by name, email, the last digits of a phone number, a business or an organizer name. Open a result to see everything about them.' },
+  ],
+  'desk-customer': [
+    { target: 'admin-account-help', title: 'Account help', body: 'Email a password link, or get a link to share on their WhatsApp. They always set their own password, and every send is logged.' },
+  ],
+  'desk-sales': [
+    { target: 'admin-sales-stages', title: 'Your pipeline', body: 'Leads by stage, from first contact to their first live event. Tap a stage to see its leads; give each one a next step and a follow-up date.' },
+  ],
+  'desk-lead': [
+    { target: 'admin-lead-stage', title: 'Move them along', body: 'Tap the stage they’re at now. Lost leads need a short reason, so we learn what to fix.' },
+  ],
+  'desk-setup': [
+    { target: 'admin-prepare-event', title: 'Set up an event for an organizer', body: 'Create it here, add stalls, layout, UPI and refund terms, then make a claim link. The organizer claims it, checks it and publishes.' },
   ],
   plans: [
     { target: 'plan-current', title: 'Your plan', body: 'How many events you can still publish, and until when.' },
@@ -117,6 +133,11 @@ function tourFor(path: string): TourKey | null {
   if (path === '/vendor/brand') return 'brand-edit'
   if (path === '/organizer/vendors') return 'find-vendors'
   if (path === '/admin/team') return 'team'
+  if (path === '/admin/customers') return 'desk-customers'
+  if (/^\/admin\/customers\/[^/]+$/.test(path)) return 'desk-customer'
+  if (path === '/admin/sales') return 'desk-sales'
+  if (/^\/admin\/sales\/[^/]+$/.test(path)) return 'desk-lead'
+  if (path === '/admin/setup') return 'desk-setup'
   if (path.startsWith('/verify')) return 'verify'
   if (path === '/staff') return 'staff'
   if (path === '/organizer/staff') return 'org-staff'

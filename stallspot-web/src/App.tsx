@@ -44,6 +44,10 @@ const AdminOverview = lazyNamed(adminPages, 'AdminOverview'), AdminOrganizers = 
   AdminOutreach = lazyNamed(adminPages, 'AdminOutreach'),
   AdminBrands = lazyNamed(adminPages, 'AdminBrands'),
   AdminPartners = lazyNamed(adminPages, 'AdminPartners')
+const desk = () => import('./pages/AdminDesk')
+const AdminCustomers = lazyNamed(desk, 'AdminCustomers'), AdminCustomer = lazyNamed(desk, 'AdminCustomer'), AdminSupport = lazyNamed(desk, 'AdminSupport'),
+  AdminTicket = lazyNamed(desk, 'AdminTicket'), AdminSales = lazyNamed(desk, 'AdminSales'), AdminLead = lazyNamed(desk, 'AdminLead'),
+  AdminSetup = lazyNamed(desk, 'AdminSetup'), AdminSetupEvent = lazyNamed(desk, 'AdminSetupEvent')
 const assistant = () => import('./components/Assistant')
 const SupportPage = lazyNamed(assistant, 'SupportPage')
 const teamPages = () => import('./pages/Team')
@@ -58,6 +62,7 @@ const NAV: Record<Workspace, Item[]> = {
     ['/organizer/payments', 'Payments', 'wallet'], ['/organizer/plans', 'Plans & billing', 'bag'], ['/organizer/analytics', 'Analytics', 'chart'], ['/organizer/help', 'Event assistance', 'help'], ['/organizer/staff', 'Staff', 'shield'], ['/organizer/settings', 'Settings', 'settings'], ['/family', 'StallSpot family', 'sparkle'], ['/help', 'Help & FAQ', 'book']],
   staff: [['/staff', 'Assignments', 'list'], ['/explore', 'Discover', 'search']],
   admin: [['/admin', 'Today', 'home'],
+    ['/admin/customers', 'Customers', 'user', 'Support & sales'], ['/admin/support', 'Support inbox', 'inbox'], ['/admin/sales', 'Sales pipeline', 'chart'], ['/admin/setup', 'Event setup', 'calendar'],
     ['/admin/organizers', 'Organizers', 'users', 'Run the platform'], ['/admin/payments', 'Plan payments', 'wallet'], ['/admin/reports', 'Reports', 'flag'],
     ['/admin/outreach', 'Markets', 'calendar', 'Growth & marketing'], ['/admin/brands', 'Brands', 'palette'], ['/admin/partners', 'Organizer & venue leads', 'pin'], ['/admin/family', 'Originals & community', 'sparkle'],
     ['/admin/plans', 'Plans & coupons', 'ticket', 'Business'], ['/admin/team', 'Team & IDs', 'shield'],
@@ -238,6 +243,8 @@ function routeFor(link: string) {
   if (link.startsWith('/organizer/assistance')) return '/organizer/help'
   if (link.startsWith('/organizer/subscription') || link === '/organizer') return '/organizer'
   if (link.startsWith('/staff')) return '/staff'
+  if (link.startsWith('/help')) return link
+  if (link.startsWith('/admin/support/') || link.startsWith('/admin/sales/') || link.startsWith('/admin/customers/')) return link
   if (link.startsWith('/admin')) return '/admin/organizers'
   if (link.startsWith('/vendor/assistance') || link.startsWith('/vendor/help')) return '/vendor/help'
   if (link.startsWith('/vendor')) return '/vendor'
@@ -330,6 +337,14 @@ export default function App() {
             <Route path="/staff" element={<Need ws="staff"><WorkspaceShell ws="staff"><StaffHome /></WorkspaceShell></Need>} />
             <Route path="/admin" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOverview /></WorkspaceShell></Need>} />
             <Route path="/admin/organizers" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminOrganizers /></WorkspaceShell></Need>} />
+            <Route path="/admin/customers" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminCustomers /></WorkspaceShell></Need>} />
+            <Route path="/admin/customers/:id" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminCustomer /></WorkspaceShell></Need>} />
+            <Route path="/admin/support" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSupport /></WorkspaceShell></Need>} />
+            <Route path="/admin/support/:id" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminTicket /></WorkspaceShell></Need>} />
+            <Route path="/admin/sales" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSales /></WorkspaceShell></Need>} />
+            <Route path="/admin/sales/:id" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminLead /></WorkspaceShell></Need>} />
+            <Route path="/admin/setup" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSetup /></WorkspaceShell></Need>} />
+            <Route path="/admin/setup/:id" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminSetupEvent /></WorkspaceShell></Need>} />
             <Route path="/admin/plans" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminPlans /></WorkspaceShell></Need>} />
             <Route path="/admin/payments" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminPlanPayments /></WorkspaceShell></Need>} />
             <Route path="/admin/reports" element={<Need ws="admin"><WorkspaceShell ws="admin"><AdminReports /></WorkspaceShell></Need>} />

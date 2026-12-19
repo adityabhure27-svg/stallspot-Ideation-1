@@ -40,6 +40,7 @@ export function AdminOverview() {
     ])
     return { out: ((out ?? []) as unknown as OutreachRow[]), census: census as unknown as Census, partners: partners as unknown as PartnerCensus, asks: asks.count ?? 0, last: last.data?.[0]?.last_checked ?? null }
   }, [])
+  const desk = useAsync(async () => (await rpc('admin_desk_counts', {})) as unknown as Record<string, number>, [])
   const d = core.data, g = grow.data
   const c = (a: { status: string }[], ...s: string[]) => a.filter(x => s.includes(x.status)).length
   const now = Date.now(), H = 36e5
@@ -62,11 +63,18 @@ export function AdminOverview() {
     { n: (bs.replied ?? 0) + (ps.replied ?? 0), label: 'Replies to answer', to: (bs.replied ?? 0) ? '/admin/brands' : '/admin/partners', hint: `${bs.replied ?? 0} brands · ${ps.replied ?? 0} organizers & venues` },
     { n: g.partners?.invites_ready ?? 0, label: 'Organizer & venue invites to send', to: '/admin/partners', hint: 'Review, edit, send' },
   ] : []
-  const due = [...platform, ...growth].reduce((n, x) => n + x.n, 0)
+  const k = desk.data
+  const support: Due[] = k ? [
+    { n: k.tickets_open, label: 'Open support tickets', to: '/admin/support' },
+    { n: k.tickets_due, label: 'Ticket follow-ups due', to: '/admin/support', hint: 'Filter: Follow-up due' },
+    { n: k.leads_due, label: 'Sales follow-ups due', to: '/admin/sales' },
+    { n: k.prepared_unclaimed, label: 'Prepared events not claimed', to: '/admin/setup', hint: 'Send or chase the claim link' },
+  ] : []
+  const due = [...platform, ...support, ...growth].reduce((n, x) => n + x.n, 0)
   return (
     <div className="page">
-      <AdminHead section="Founders’ home" title="Today" action={<Button onClick={() => { core.reload(); grow.reload() }}>Refresh</Button>}>
-        {core.loading || grow.loading ? 'Counting…' : due ? `${due} things need a founder. Each card opens the page where you act on it.` : 'Nothing waiting. Everything below is live from the database.'}
+      <AdminHead section="Founders’ home" title="Today" action={<Button onClick={() => { core.reload(); grow.reload(); desk.reload() }}>Refresh</Button>}>
+        {core.loading || grow.loading ? 'Counting…' : due ? `${due} ${due === 1 ? 'thing needs' : 'things need'} a founder. Each card opens the page where you act on it.` : 'Nothing waiting. Everything below is live from the database.'}
       </AdminHead>
 
       <section className="today-section" aria-labelledby="t-action">
@@ -74,6 +82,9 @@ export function AdminOverview() {
         <p className="small muted" style={{ margin: 0 }}>Run the platform</p>
         <ErrorNote error={core.error} onRetry={core.reload} />
         {core.loading && !d ? <Loading /> : <DueGrid items={platform} />}
+        <p className="small muted" style={{ margin: '6px 0 0' }}>Support &amp; sales</p>
+        <ErrorNote error={desk.error} onRetry={desk.reload} />
+        {desk.loading && !k ? <Loading /> : <DueGrid items={support} />}
         <p className="small muted" style={{ margin: '6px 0 0' }}>Growth &amp; marketing</p>
         <ErrorNote error={grow.error} onRetry={grow.reload} />
         {grow.loading && !g ? <Loading /> : <DueGrid items={growth} />}
@@ -551,7 +562,7 @@ function InviteEditor({ list, id, email, subject, body, edited, fallbackSubject,
   const [d, setD] = useState({ subject: subject ?? '', body })
   const a = useAction()
   const copy = (t: string) => void navigator.clipboard?.writeText(t)
-  const save = (e: FormEvent) => { e.preventDefault(); a.run('save', () => rpc('admin_edit_invite', { p_kind: list, p_id: id, p_subject: d.subject || undefined, p_body: d.body }), 'Invite saved').then(ok => { if (ok) { setEditing(false); onSaved() } }) }
+  const save = (e: FormEvent) => { e.preventDefault(); a.run('save', () => rpc('admin_edit_invite', { p_kind: list, p_id: id, p_subject: d.subject, p_body: d.body }), 'Invite saved').then(ok => { if (ok) { setEditing(false); onSaved() } }) }
   return (
     <div className="stack" style={{ gap: 8 }}>
       <p className="field-label">{email ? 'Invite email' : 'Invite message to paste in a DM'}{subject && !editing ? `: ${subject}` : ''}{edited ? ` · edited ${ago(edited)}` : ''}</p>

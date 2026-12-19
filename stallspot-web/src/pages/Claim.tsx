@@ -16,7 +16,7 @@ type Insights = { views_total: number; views: { day: string; n: number }[]; save
 type Invite = {
   state: 'open' | 'watching' | 'invalid' | 'expired' | 'claimed' | 'opted_out' | 'declined'
   interested?: number; contact_name?: string | null; expires_at?: string; watch_until?: string | null; insights?: Insights
-  event?: { id: string; slug: string; title: string; city: string | null; venue_name: string | null; category: string; starts_at: string | null; ends_at: string | null; timezone: string; external_url: string | null }
+  event?: { id: string; slug: string; title: string; city: string | null; venue_name: string | null; category: string; starts_at: string | null; ends_at: string | null; timezone: string; external_url: string | null; prepared?: boolean; stalls?: number; has_layout?: boolean }
 }
 
 export function ClaimPage() {
@@ -51,6 +51,26 @@ export function ClaimPage() {
   const watch = () => a.run('watch', () => rpc('claim_invite_watch', { p_token: token }), 'Insights are on for 3 days').then(() => q.reload())
   const decline = () => a.run('no', () => rpc('claim_invite_decline', { p_token: token }), 'Taken off StallSpot').then(() => q.reload())
   const until = inv.watch_until ? new Date(inv.watch_until).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) : null
+  const claimButton = !session ? <div className="row" style={{ flexWrap: 'wrap' }}><Link className="btn btn-primary" to={`/signup?next=${encodeURIComponent(here)}`}>Create organizer account</Link><Link className="btn" to={`/signin?next=${encodeURIComponent(here)}`}>I have an account</Link></div>
+    : !ws?.organizer ? <Link className="btn btn-primary" to={`/start?as=organizer&next=${encodeURIComponent(here)}`} style={{ alignSelf: 'flex-start' }}>Set up your organizer profile</Link>
+    : <Button variant="primary" busy={a.busy === 'claim'} onClick={() => void claim()} style={{ alignSelf: 'flex-start' }}>Claim it as {ws.organizer.display_name}</Button>
+  // An event the StallSpot team set up at the organizer's request: no listing insights, just claim it.
+  if (ev.prepared) return (
+    <div className="page" style={{ maxWidth: 760 }}>
+      <BrandLogo height={32} />
+      <h1>{inv.contact_name ? `${inv.contact_name}, your` : 'Your'} event is ready on StallSpot</h1>
+      <Card strong tour="claim-event">
+        <div className="row"><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="brand">Set up by StallSpot</Badge></div>
+        <h2>{ev.title}</h2>
+        <p className="small">{when(ev.starts_at, ev.ends_at, ev.timezone)} · {[ev.venue_name, ev.city].filter(Boolean).join(', ') || 'Venue to be announced'}</p>
+        <p className="small">{ev.stalls ? `${ev.stalls} stall${ev.stalls === 1 ? '' : 's'}` : 'No stalls yet'}{ev.has_layout ? ' and your layout picture' : ''} are set up. Claim it and it becomes your draft: check the details, prices, UPI and refund terms, tick the permissions declaration, then publish.</p>
+        <p className="small muted">Nothing is public until you publish. Vendors pay you directly by UPI; StallSpot takes no commission. Publishing uses a plan credit (your first event is free with code <strong>FIRSTEVENT</strong>).</p>
+        {claimButton}
+        <ErrorNote error={a.error} />
+      </Card>
+      <p className="small"><Link to="/help#set-up-for-me">How StallSpot sets up events for you</Link></p>
+    </div>
+  )
   return (
     <div className="page" style={{ maxWidth: 760 }}>
       <BrandLogo height={32} />
@@ -79,9 +99,7 @@ export function ClaimPage() {
             <strong>Yes, host it on StallSpot</strong>
             <span className="small muted">It becomes your draft event: add your stall layout, prices and refund terms, then publish. Vendors request stalls and pay you directly by UPI. No commission; your first event is free with code <strong>FIRSTEVENT</strong>.</span>
             {!hosting ? <Button variant="primary" onClick={() => setHosting(true)} style={{ alignSelf: 'flex-start' }}>Yes, host it</Button>
-              : !session ? <div className="row"><Link className="btn btn-primary" to={`/signup?next=${encodeURIComponent(here)}`}>Create organizer account</Link><Link className="btn" to={`/signin?next=${encodeURIComponent(here)}`}>I have an account</Link></div>
-              : !ws?.organizer ? <Link className="btn btn-primary" to={`/start?as=organizer&next=${encodeURIComponent(here)}`} style={{ alignSelf: 'flex-start' }}>Set up your organizer profile</Link>
-              : <Button variant="primary" busy={a.busy === 'claim'} onClick={() => void claim()} style={{ alignSelf: 'flex-start' }}>Claim it as {ws.organizer.display_name}</Button>}
+              : claimButton}
           </div>
           {!watching && <div className="claim-choice">
             <strong>Show me insights for 3 days first</strong>
