@@ -4,12 +4,16 @@ Usage:  python3 make_guide.py spec.json OUT_DIR
 
 Knowledge-post look in StallSpot's identity (owner, 19 Dec 2026): real photography under frosted-glass cards, the StallSpot
 logo (stallspot-web/public/brand/stallspot-logo-dark.png: white "stall", placed straight on the photo, never in a box), brand yellow/red/coral with navy ink, Plus Jakarta Sans + Inter. No cartoons, no launch
-lines, no website plugs, no photo-library names on the slides. One city per post; facts only from the Buzz market tracker.
+lines, no website plugs, no photo-library names on the slides.
+Instagram safe zones: logo and series label top-LEFT (the carousel "1/7" counter covers the top-right corner), the
+"Representative photo" note bottom-right above the page number, 56 px+ side margins (the profile grid crops 4:5 to 3:4). One city per post; facts only from the Buzz market tracker.
 Photos: free-licence Unsplash or Pexels only (Pexels: give "url" = images.pexels.com/photos/ID/pexels-photo-ID.jpeg?w=1600) (source kept in the spec, not shown), labelled "Representative photo" on the slide.
 They are downloaded into OUT_DIR/../.photos (git-ignored) from images.unsplash.com by id.
 Fonts in ~/.fonts: Plus Jakarta Sans (Google Fonts, OFL, raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/), Inter.
 
-Spec: {"series", "series_short", "caption", "source", "photos": {key: {id, by, page}}, "slides": [...]}   (cover/list titles may use <mark>)
+Spec: {"series", "series_short", "theme"?, "caption", "source", "photos": {key: {id, by, page}}, "slides": [...]}
+  theme (per post, or per slide): glass (photo full-bleed under frosted cards, default) | paper (cream page, framed
+  photo, white cards) | bold (brand-yellow page, arch-framed photo, white cards). Rotate themes so days look different.   (cover/list titles may use <mark>)
   cover   {photo, kicker, title, dates, facts: [[number, label], ...]}
   list    {photo, kicker, title, groups: [{label, rows: [[name, place, entry], ...]}]}
   feature {photo, tag, title, sub?, rows: [[label, value], ...]}
@@ -46,6 +50,20 @@ mark{background:linear-gradient(180deg,transparent 58%,var(--y) 58%);color:inher
 .mark-logo{display:block;filter:drop-shadow(0 2px 12px rgba(0,0,0,.45)) drop-shadow(0 0 2px rgba(0,0,0,.25))}
 .label{font-family:'Plus Jakarta Sans';font-weight:700;font-size:19px;letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35);display:flex;align-items:center;gap:12px}
 .label i{width:10px;height:10px;border-radius:50%;background:var(--y);box-shadow:0 0 0 3px rgba(254,207,3,.25)}
+/* theme: paper (cream page, framed photo, solid white cards) */
+body.paper,body.bold{background:var(--cream)}
+body.bold{background:var(--y)}
+body.paper .scrim,body.paper .wash,body.paper .lglow,body.paper .blur,
+body.bold .scrim,body.bold .wash,body.bold .lglow,body.bold .blur{display:none}
+body.paper .bg{inset:auto;left:40px;right:40px;top:196px;height:740px;border-radius:36px}
+body.bold .bg{inset:auto;left:110px;right:110px;top:190px;height:780px;border-radius:420px 420px 40px 40px;box-shadow:0 0 0 10px #fff}
+body.paper .glass,body.bold .glass{background:#fff;border:1px solid rgba(16,23,42,.08);box-shadow:0 18px 50px rgba(16,23,42,.12);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.paper .label,body.bold .label,body.paper .rep,body.bold .rep{color:var(--ink);text-shadow:none}
+body.paper .rep,body.bold .rep{color:var(--ink2)}
+body.paper .ntitle,body.bold .ntitle{color:var(--ink)!important;text-shadow:none!important}
+body.paper .mark-logo,body.bold .mark-logo{filter:none}
+body.bold .label i{background:var(--red);box-shadow:none}
+body.bold .closepill{background:var(--ink);color:#fff}
 """
 
 
@@ -64,24 +82,25 @@ def photo_uri(spec, key, cache):
     return img_uri(f, 'image/jpeg')
 
 
-LOGO = None
+LOGOS, THEME = {}, ['glass']
 def logo(h=74):
-    global LOGO
-    LOGO = LOGO or img_uri(os.path.join(BRAND, 'stallspot-logo-dark.png'), 'image/png')
-    return f'<img src="{LOGO}" class="mark-logo" style="height:{h}px">'
+    # glass: white "stall" on the photo; paper/bold: black "stall" on the light page
+    name = 'stallspot-logo-dark.png' if THEME[0] == 'glass' else 'stallspot-logo-light.png'
+    if name not in LOGOS: LOGOS[name] = img_uri(os.path.join(BRAND, name), 'image/png')
+    return f'<img src="{LOGOS[name]}" class="mark-logo" style="height:{h}px">'
 
 
 def top(spec, s):
-    return '<div style="position:absolute;left:0;right:0;top:0;height:280px;background:linear-gradient(180deg,rgba(10,12,20,.62),rgba(10,12,20,.28) 55%,rgba(10,12,20,0))"></div>' \
-           f'<div class="top"><div style="position:relative"><div style="position:absolute;left:-90px;top:-70px;width:420px;height:230px;background:radial-gradient(closest-side,rgba(10,12,20,.6),rgba(10,12,20,.3) 55%,rgba(10,12,20,0))"></div><div style="position:relative">{logo(74)}</div></div><div class="label"><i></i>{esc(s.get("kicker") or spec["series_short"])}</div></div>'
+    return '<div class="scrim" style="position:absolute;left:0;right:0;top:0;height:280px;background:linear-gradient(180deg,rgba(10,12,20,.62),rgba(10,12,20,.28) 55%,rgba(10,12,20,0))"></div>' \
+           f'<div class="top"><div style="position:relative"><div class="lglow" style="position:absolute;left:-90px;top:-70px;width:420px;height:230px;background:radial-gradient(closest-side,rgba(10,12,20,.6),rgba(10,12,20,.3) 55%,rgba(10,12,20,0))"></div><div style="position:relative">{logo(74)}</div><div class="label" style="position:relative;margin-top:14px;font-size:17px"><i></i>{esc(s.get("kicker") or spec["series_short"])}</div></div></div>'
 
 
 def foot(spec, i, n):
-    return '<div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(0deg,rgba(10,12,20,.55),rgba(10,12,20,0))"></div>' \
+    return '<div class="scrim" style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(0deg,rgba(10,12,20,.55),rgba(10,12,20,0))"></div>' \
            f'<div class="foot"><div class="label">{esc(spec["series"])}</div><div class="label">{i:02d} / {n:02d}</div></div>'
 
 
-def rep(top_px, right=60): return f'<div class="rep" style="top:{top_px}px;right:{right}px">Representative photo</div>'
+def rep(top_px=None, right=60): return f'<div class="rep" style="bottom:92px;right:{right}px">Representative photo</div>'  # bottom-right: Instagram's carousel counter covers the top-right corner
 
 
 def cover(spec, s, uri, i, n):
@@ -89,7 +108,7 @@ def cover(spec, s, uri, i, n):
                     f'<div class="h" style="font-size:84px;line-height:1;color:var(--red)">{esc(a)}</div>'
                     f'<div style="font-size:25px;line-height:1.3;margin-top:6px;font-weight:600">{esc(b)}</div></div>' for a, b in s.get('facts', []))
     return f'''<div class="bg" style="background-image:url({uri})"></div><div class="wash"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.15),rgba(16,23,42,0) 30%,rgba(16,23,42,.25))"></div>
+<div class="scrim" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.15),rgba(16,23,42,0) 30%,rgba(16,23,42,.25))"></div>
 {top(spec, s)}{rep(146)}
 <div class="glass" style="position:absolute;left:56px;right:56px;bottom:124px;padding:44px 44px 40px">
   <div class="eyebrow">{esc(s['dates'])}</div>
@@ -123,7 +142,7 @@ def feature(spec, s, uri, i, n):
   <div style="flex:1;font-size:29px;line-height:1.3;font-weight:600">{esc(b)}</div></div>''' for a, b in s['rows'])
     sub = f'<div style="font-size:30px;color:var(--ink2);margin-top:8px;font-weight:600">{esc(s["sub"])}</div>' if s.get('sub') else ''
     return f'''<div class="bg" style="background-image:url({uri})"></div><div class="wash" style="opacity:.7"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.2),rgba(16,23,42,0) 25%,rgba(16,23,42,.1) 55%,rgba(16,23,42,.35))"></div>
+<div class="scrim" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.2),rgba(16,23,42,0) 25%,rgba(16,23,42,.1) 55%,rgba(16,23,42,.35))"></div>
 {top(spec, s)}{rep(146)}
 <div class="glass" style="position:absolute;left:56px;right:56px;bottom:124px;padding:40px 44px 26px">
   <span class="pill">{esc(s['tag'])}</span>
@@ -140,17 +159,17 @@ def notes(spec, s, uri, i, n):
   <div style="flex:1"><div class="h" style="font-size:{hp}px;font-weight:800;letter-spacing:-.01em">{esc(a)}</div>
   <div style="font-size:{bp}px;line-height:1.42;color:var(--ink2);margin-top:6px">{esc(b)}</div></div></div>'''
                     for k, (a, b) in enumerate(s['items']))
-    close = f'<div style="text-align:center;margin-top:44px"><span class="pill" style="font-size:32px;padding:16px 34px;box-shadow:0 14px 34px rgba(16,23,42,.25)">{esc(s["close"])}</span></div>' if s.get('close') else ''
+    close = f'<div style="text-align:center;margin-top:44px"><span class="pill closepill" style="font-size:32px;padding:16px 34px;box-shadow:0 14px 34px rgba(16,23,42,.25)">{esc(s["close"])}</span></div>' if s.get('close') else ''
     return f'''<div class="blur" style="background-image:url({uri})"></div><div class="wash"></div>
 {top(spec, s)}
 <div style="position:absolute;left:56px;right:56px;top:176px;bottom:120px;display:flex;flex-direction:column;justify-content:center">
-  <div class="h" style="font-size:{96 if few else 88}px;line-height:1;color:#fff;text-shadow:0 4px 24px rgba(16,23,42,.45)">{esc(s['title'])}</div>{items}{close}</div>
+  <div class="h ntitle" style="font-size:{96 if few else 88}px;line-height:1;color:#fff;text-shadow:0 4px 24px rgba(16,23,42,.45)">{esc(s['title'])}</div>{items}{close}</div>
 {foot(spec, i, n)}'''
 
 
 def story(spec, s, uri, i, n):
     return f'''<div class="bg" style="background-image:url({uri})"></div><div class="wash" style="opacity:.7"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.2),rgba(16,23,42,0) 25%,rgba(16,23,42,.1) 55%,rgba(16,23,42,.35))"></div>
+<div class="scrim" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.2),rgba(16,23,42,0) 25%,rgba(16,23,42,.1) 55%,rgba(16,23,42,.35))"></div>
 {top(spec, s)}{rep(146) if s.get('rep', True) else ''}
 <div class="glass" style="position:absolute;left:56px;right:56px;bottom:124px;padding:42px 44px 40px">
   <span class="pill">{esc(s['tag'])}</span>
@@ -169,8 +188,9 @@ def main(spec_path, out):
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=1)
         for i, s in enumerate(spec['slides'], 1):
+            THEME[0] = s.get('theme') or spec.get('theme', 'glass')
             body = KINDS[s['type']](spec, s, photo_uri(spec, s['photo'], cache), i, n)
-            pg.set_content(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{body}</body></html>')
+            pg.set_content(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body class="{THEME[0]}">{body}</body></html>')
             pg.evaluate('document.fonts.ready'); f = os.path.join(out, f'{i:02d}-{s["type"]}.png')
             pg.screenshot(path=f); print(f)
         b.close()

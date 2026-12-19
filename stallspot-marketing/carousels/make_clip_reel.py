@@ -7,6 +7,8 @@ Footage: Pexels (free licence: commercial use, no attribution required, no selli
 libraries only, never clips taken from YouTube or other people's posts. Each shot is cropped to vertical, lightly
 graded, overlaid with a text layer rendered in the carousel identity (logo straight on the image, Plus Jakarta Sans,
 brand yellow), then shots are joined with short cross-fades. Every frame carries "Representative footage".
+Instagram Reels safe zone: nothing important in the top 270 px (Reels header) or the bottom 670 px (caption, buttons,
+audio), 65 px+ from the sides: the logo sits at y 290 and the text block ends 720 px above the bottom.
 No audio: add trending audio in Instagram when posting. Clips are cached in out/.clips (git-ignored).
 
 Spec: {"series", "caption", "source", "clips": {key: {url, by, page}}, "shots": [...]}
@@ -23,15 +25,15 @@ def overlay_html(spec, s):
     eb = f'<div class="label" style="font-size:24px;margin-bottom:18px"><i></i>{G.esc(s["eyebrow"])}</div>' if s.get('eyebrow') else ''
     sub = f'<div style="font-size:50px;line-height:1.25;color:#fff;margin-top:18px;font-weight:700;font-family:"Plus Jakarta Sans";letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.5)">{G.esc(s["sub"])}</div>' if s.get('sub') else ''
     centre = s.get('align') == 'center'
-    block = (f'<div style="position:absolute;left:64px;right:64px;{"top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center" if centre else "bottom:300px"}">'
+    block = (f'<div style="position:absolute;left:64px;right:64px;{"top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center" if centre else "bottom:720px"}">'
              f'{eb}{title}{sub}</div>') if (title or eb or sub) else ''
     return (f'<!doctype html><html><head><meta charset="utf-8"><style>{G.CSS} html,body{{width:{W}px;height:{H}px;background:transparent}}'
             '.label{color:#fff}</style></head><body style="background:transparent">'
-            '<div style="position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,rgba(10,12,20,.55),rgba(10,12,20,0))"></div>'
+            '<div style="position:absolute;left:0;right:0;top:0;height:560px;background:linear-gradient(180deg,rgba(10,12,20,.55),rgba(10,12,20,0))"></div>'
             f'<div style="position:absolute;left:0;right:0;bottom:0;height:{1100 if centre else 900}px;background:linear-gradient(0deg,rgba(10,12,20,.78),rgba(10,12,20,.35) 55%,rgba(10,12,20,0))"></div>'
-            f'<div class="top" style="top:72px"><div style="position:relative"><div style="position:absolute;left:-90px;top:-70px;width:420px;height:230px;background:radial-gradient(closest-side,rgba(10,12,20,.5),rgba(10,12,20,.25) 55%,rgba(10,12,20,0))"></div>'
-            f'<div style="position:relative">{G.logo(78)}</div></div><div class="label"><i></i>{G.esc(spec["series"])}</div></div>'
-            f'<div class="rep" style="top:168px;right:60px">Representative footage</div>{block}</body></html>')
+            f'<div class="top" style="top:290px"><div style="position:relative"><div style="position:absolute;left:-90px;top:-70px;width:420px;height:230px;background:radial-gradient(closest-side,rgba(10,12,20,.5),rgba(10,12,20,.25) 55%,rgba(10,12,20,0))"></div>'
+            f'<div style="position:relative">{G.logo(78)}</div><div class="label" style="position:relative;margin-top:14px;font-size:20px"><i></i>{G.esc(spec["series"])}</div></div></div>'
+            f'<div class="rep" style="top:300px;right:72px">Representative footage</div>{block}</body></html>')
 
 
 def fetch(spec, key, cache):
