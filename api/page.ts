@@ -49,7 +49,7 @@ export async function GET(request: Request): Promise<Response> {
     // Database slow or down: serve the plain app (it shows its own error and retry), and don't cache it for long.
     return new Response(getShell(), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, s-maxage=30' } })
   }
-  const html = renderShell(getShell(), meta, origin, process.env.GOOGLE_SITE_VERIFICATION)
+  const html = renderShell(getShell(), meta, origin)
   return new Response(html, {
     status: meta.status,
     headers: {

@@ -36,11 +36,10 @@ describe('seo', () => {
     expect(brandMeta(null, 'x', O).status).toBe(404)
   })
   it('writes tags and readable content into the shell, escaped', () => {
-    const h = renderShell(shell, eventMeta({ ...ev, title: 'A <b> & "c"' }, O, ''), O, 'tok')
+    const h = renderShell(shell, eventMeta({ ...ev, title: 'A <b> & "c"' }, O, ''), O)
     expect(h).toContain('<title>A &lt;b&gt; &amp; &quot;c&quot; · StallSpot</title>')
     expect(h).toContain('<link rel="canonical" href="https://stallspot.in/e/wow-flea-pune-d416a" />')
     expect(h).toContain('application/ld+json')
-    expect(h).toContain('google-site-verification')
     expect(h).toContain('<div id="root"><main class="page ssr-seed"><h1>')
     expect(h).not.toContain('og:image:width')
   })

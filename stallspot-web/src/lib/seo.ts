@@ -128,7 +128,7 @@ const attr = (html: string, re: RegExp, value: string) => html.replace(re, (_m, 
 
 /** Writes the page's tags and a readable copy of its main content into the built index.html. React replaces
     the copy when it starts, so visitors see the app as before; crawlers and link previews see the page. */
-export function renderShell(shell: string, m: PageMeta, origin: string, verification?: string): string {
+export function renderShell(shell: string, m: PageMeta, origin: string): string {
   let h = shell.replace(/<title>[^<]*<\/title>/, `<title>${esc(m.title)}</title>`)
   h = attr(h, /(<meta name="description" content=")[^"]*(")/, m.description)
   h = attr(h, /(<meta property="og:title" content=")[^"]*(")/, m.title)
@@ -138,7 +138,6 @@ export function renderShell(shell: string, m: PageMeta, origin: string, verifica
   const head = [
     m.canonical ? `<link rel="canonical" href="${esc(m.canonical)}" />` : '',
     m.index ? '' : '<meta name="robots" content="noindex" />',
-    verification ? `<meta name="google-site-verification" content="${esc(verification)}" />` : '',
     m.jsonLd ? `<script type="application/ld+json">${JSON.stringify(m.jsonLd).replace(/</g, '\\u003c')}</script>` : '',
   ].filter(Boolean).join('\n    ')
   if (head) h = h.replace('</head>', `    ${head}\n  </head>`)
