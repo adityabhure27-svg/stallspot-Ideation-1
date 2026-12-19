@@ -117,7 +117,8 @@ export function EventCard({ e }: { e: DiscoverRow }) {
 }
 
 function Rail({ title, sub, rows, more, loading, error, reload, empty, hideEmpty, tour }: { title: string; sub?: string; rows: DiscoverRow[] | null; more: string; loading: boolean; error: string | null; reload: () => void; empty: string; hideEmpty?: boolean; tour?: string }) {
-  if (hideEmpty && rows && rows.length === 0) return null
+  // A row that hides when empty also waits for its results, so the page doesn't jump (and Back keeps your place)
+  if (hideEmpty && (!rows || rows.length === 0) && !error) return null
   return (
     <section className="stack" aria-label={title} data-tour={tour}>
       <div className="section-head"><div><h2>{title}</h2>{sub && <p className="muted small">{sub}</p>}</div><Link to={more} className="btn btn-ghost">See all <Icon name="arrow" size={18} /></Link></div>
