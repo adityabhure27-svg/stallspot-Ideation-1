@@ -1,7 +1,7 @@
 {
   "series": "Delhi NCR Market Guide",
   "caption": "Delhi NCR market guide: 19 to 28 December.\n9 markets are on across New Delhi, Gurugram and Noida over the next ten days, from Dastkar's Winter Mela in Chhatarpur to a Christmas carnival on a farm in Noida.\nTwo of them share JLN Stadium this weekend (Gate 1 and Gate 14), and Desi Oon Bazaar ends on Sunday.\nSave this for the weekend and send it to whoever you're going with.\n\nDates and entry as published by the organisers. Photos are representative.\n\n#delhimarkets #delhievents #thingstodoindelhi #delhincr #gurugram #noida #fleamarket #christmasmarket",
-  "source": "Buzz market tracker (Supabase tvzgaauegzwntpvmdhdr, public.buzz_events), queried 19 Dec 2026: India, New Delhi / Gurugram / Noida / Faridabad. Dated events open on any day 19-28 Dec 2026 = 9 (New Delhi 6, Gurugram 2, Noida 1). Recurring: Banjara Market, Gurugram, daily, free. Upcoming: Surajkund International Crafts Mela, 1-14 Feb 2027. Names, venues, dates and entry copied from the rows; each row's source link is in the tracker. Photos: free Unsplash licence, representative only (not of these events), credited on each slide.",
+  "source": "Buzz market tracker (Supabase tvzgaauegzwntpvmdhdr, public.buzz_events), queried 19 Dec 2026: India, New Delhi / Gurugram / Noida / Faridabad. Dated events open on any day 19-28 Dec 2026 = 9 (New Delhi 6, Gurugram 2, Noida 1). Recurring: Banjara Market, Gurugram, daily, free. Upcoming: Surajkund International Crafts Mela, 1-14 Feb 2027. Names, venues, dates and entry copied from the rows; each row's source link is in the tracker. Photos: free Unsplash licence, representative only (not of these events), labelled \"Representative photo\" on each slide (library and photographer kept here, not on the post).",
   "photos": {
     "cover": {
       "id": "photo-1760782065835-a6a5e06509c3",
@@ -49,7 +49,7 @@
       "type": "cover",
       "photo": "textile",
       "kicker": "Market guide",
-      "title": "What's on in <em>Delhi NCR</em>",
+      "title": "What's on in <mark style=\"white-space:nowrap\">Delhi NCR</mark>",
       "dates": "19 – 28 December 2026",
       "facts": [
         [
@@ -210,7 +210,7 @@
     },
     {
       "type": "notes",
-      "photo": "cover",
+      "photo": "lamps",
       "title": "Good to know",
       "items": [
         [
@@ -232,5 +232,6 @@
       ],
       "close": "Save this for the weekend."
     }
-  ]
+  ],
+  "series_short": "Market guide"
 }

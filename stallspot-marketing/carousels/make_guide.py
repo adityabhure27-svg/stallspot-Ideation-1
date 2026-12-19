@@ -2,13 +2,14 @@
 
 Usage:  python3 make_guide.py spec.json OUT_DIR
 
-Editorial "knowledge post" look (owner, 19 Dec 2026): real photography, serif headlines, paper tones, no cartoons,
-no launch lines, no website plugs. One city per post; facts only from the Buzz market tracker.
-Photos: free-licence Unsplash only, labelled "Representative photo" with the photographer's name on every slide.
+Knowledge-post look in StallSpot's identity (owner, 19 Dec 2026): real photography under frosted-glass cards, the StallSpot
+logo (stallspot-web/public/brand), brand yellow/red/coral with navy ink, Plus Jakarta Sans + Inter. No cartoons, no launch
+lines, no website plugs, no photo-library names on the slides. One city per post; facts only from the Buzz market tracker.
+Photos: free-licence Unsplash only (source kept in the spec, not shown), labelled "Representative photo" on the slide.
 They are downloaded into OUT_DIR/../.photos (git-ignored) from images.unsplash.com by id.
-Fonts: DM Serif Display (Google Fonts, OFL) in ~/.fonts, Inter.
+Fonts in ~/.fonts: Plus Jakarta Sans (Google Fonts, OFL, raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/), Inter.
 
-Spec: {"series", "caption", "source", "photos": {key: {id, by, page}}, "slides": [...]}   (titles may use <em>)
+Spec: {"series", "series_short", "caption", "source", "photos": {key: {id, by, page}}, "slides": [...]}   (cover/list titles may use <mark>)
   cover   {photo, kicker, title, dates, facts: [[number, label], ...]}
   list    {photo, kicker, title, groups: [{label, rows: [[name, place, entry], ...]}]}
   feature {photo, tag, title, sub?, rows: [[label, value], ...]}
@@ -17,23 +18,37 @@ Spec: {"series", "caption", "source", "photos": {key: {id, by, page}}, "slides":
 import base64, html, json, os, subprocess, sys
 
 W, H = 1080, 1350
+BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'stallspot-web', 'public', 'brand')
 CSS = """
-:root{--ink:#16130F;--ink2:#5E564C;--paper:#F3EDE2;--rule:#D9CFBF;--gold:#E2A43B;--rust:#A8492A}
+:root{--ink:#10172A;--ink2:#4B5568;--y:#FECF03;--ysoft:#FFF3B0;--red:#DE252D;--redink:#B01D24;--coral:#FF8A65;--cream:#FFF7ED;
+      --glass:rgba(255,255,255,.70);--glass2:rgba(255,255,255,.86);--gb:rgba(255,255,255,.9)}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:1080px;height:1350px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Inter,sans-serif}
-.serif{font-family:'DM Serif Display',serif;font-weight:400}
-em{font-style:italic;color:var(--gold)}
-.ph{position:absolute;left:0;top:0;width:1080px;background-size:cover;background-position:center}
-.credit{position:absolute;right:28px;font-size:17px;letter-spacing:.02em;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.5)}
-.foot{position:absolute;left:64px;right:64px;bottom:44px;display:flex;justify-content:space-between;font-size:19px;
-      letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);font-weight:600}
-.kick{font-size:22px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
-.tag{display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;font-size:22px;letter-spacing:.16em;
-     text-transform:uppercase;padding:12px 22px;border-radius:4px}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--cream);color:var(--ink);font-family:Inter,sans-serif}
+.h{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.02em}
+mark{background:linear-gradient(180deg,transparent 58%,var(--y) 58%);color:inherit;padding:0 6px;border-radius:4px}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.blur{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(26px) saturate(130%)}
+.wash{position:absolute;inset:0;background:radial-gradient(700px 520px at 92% 6%,rgba(254,207,3,.38),transparent 70%),
+      radial-gradient(640px 520px at 0% 100%,rgba(255,138,101,.34),transparent 70%)}
+.glass{background:var(--glass);border:1.5px solid var(--gb);border-radius:40px;
+       box-shadow:0 24px 60px rgba(16,23,42,.22),inset 0 1px 0 rgba(255,255,255,.9);
+       -webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%)}
+.glass2{background:var(--glass2)}
+.chip{display:inline-flex;align-items:center;gap:14px;padding:14px 24px;border-radius:999px}
+.pill{display:inline-block;background:var(--y);color:var(--ink);font-family:'Plus Jakarta Sans';font-weight:800;font-size:24px;
+      padding:10px 22px;border-radius:999px;letter-spacing:.01em}
+.eyebrow{font-family:'Plus Jakarta Sans';font-weight:800;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--redink)}
+.rep{position:absolute;font-size:16px;color:rgba(255,255,255,.88);text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.top{position:absolute;left:56px;right:56px;top:52px;display:flex;justify-content:space-between;align-items:center}
+.foot{position:absolute;left:56px;right:56px;bottom:44px;display:flex;justify-content:space-between;align-items:center}
+.foot .chip{font-family:'Plus Jakarta Sans';font-weight:700;font-size:20px;color:var(--ink)}
 """
 
 
 def esc(s): return html.escape(str(s), quote=False)
+
+
+def img_uri(f, mime): return f'data:{mime};base64,' + base64.b64encode(open(f, 'rb').read()).decode()
 
 
 def photo_uri(spec, key, cache):
@@ -41,76 +56,83 @@ def photo_uri(spec, key, cache):
     if not os.path.exists(f):
         os.makedirs(cache, exist_ok=True)
         subprocess.run(['curl', '-sSfL', '-m', '90', '-o', f, f"https://images.unsplash.com/{p['id']}?fm=jpg&q=85&w=1600"], check=True)
-    return 'data:image/jpeg;base64,' + base64.b64encode(open(f, 'rb').read()).decode()
+    return img_uri(f, 'image/jpeg')
 
 
-def credit(spec, key): return f"Representative photo · {esc(spec['photos'][key]['by'])} / Unsplash"
+LOGO = None
+def logo(h=64):
+    global LOGO
+    LOGO = LOGO or img_uri(os.path.join(BRAND, 'stallspot-logo-light.png'), 'image/png')
+    return f'<img src="{LOGO}" style="height:{h}px;display:block">'
 
 
-def foot(spec, i, n, dark=False):
-    c = ' style="color:rgba(255,255,255,.78)"' if dark else ''
-    return f'<div class="foot"{c}><span>{esc(spec["series"])}</span><span>{i:02d} / {n:02d}</span></div>'
+def top(spec, s):
+    return f'<div class="top"><div class="glass chip" style="padding:8px 26px 10px">{logo(58)}</div>' \
+           f'<div class="glass chip eyebrow" style="font-size:20px">{esc(s.get("kicker") or spec["series_short"])}</div></div>'
+
+
+def foot(spec, i, n):
+    return f'<div class="foot"><div class="glass chip">{esc(spec["series"])}</div><div class="glass chip">{i} / {n}</div></div>'
+
+
+def rep(top_px, right=60): return f'<div class="rep" style="top:{top_px}px;right:{right}px">Representative photo</div>'
 
 
 def cover(spec, s, uri, i, n):
-    facts = ''.join(f'<div style="flex:1;border-top:2px solid rgba(255,255,255,.5);padding-top:18px">'
-                    f'<div class="serif" style="font-size:92px;line-height:1;color:var(--gold)">{esc(a)}</div>'
-                    f'<div style="font-size:26px;line-height:1.3;margin-top:8px;color:#fff;max-width:440px">{esc(b)}</div></div>'
-                    for a, b in s['facts'])
-    return f'''<div class="ph" style="height:1350px;background-image:url({uri})"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,11,8,.55) 0%,rgba(14,11,8,.05) 30%,rgba(14,11,8,.35) 52%,rgba(14,11,8,.92) 78%,rgba(14,11,8,.96) 100%)"></div>
-<div style="position:absolute;left:64px;top:64px;right:64px;display:flex;justify-content:space-between;color:#fff">
-  <span class="kick">{esc(s['kicker'])}</span><span class="kick" style="opacity:.8">{esc(s['dates'])}</span></div>
-<div style="position:absolute;left:64px;right:64px;bottom:150px;color:#fff">
-  <div class="serif" style="font-size:132px;line-height:.98;letter-spacing:-.01em">{s['title']}</div>
-  <div style="display:flex;gap:48px;margin-top:48px">{facts}</div></div>
-<div class="credit" style="top:118px">{credit(spec, s['photo'])}</div>
-{foot(spec, i, n, dark=True)}'''
+    facts = ''.join(f'<div class="glass glass2" style="flex:1;border-radius:28px;padding:22px 26px">'
+                    f'<div class="h" style="font-size:84px;line-height:1;color:var(--red)">{esc(a)}</div>'
+                    f'<div style="font-size:25px;line-height:1.3;margin-top:6px;font-weight:600">{esc(b)}</div></div>' for a, b in s['facts'])
+    return f'''<div class="bg" style="background-image:url({uri})"></div><div class="wash"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.15),rgba(16,23,42,0) 30%,rgba(16,23,42,.25))"></div>
+{top(spec, s)}{rep(150)}
+<div class="glass" style="position:absolute;left:56px;right:56px;bottom:124px;padding:44px 44px 40px">
+  <div class="eyebrow">{esc(s['dates'])}</div>
+  <div class="h" style="font-size:100px;line-height:1.02;margin-top:14px">{s['title']}</div>
+  <div style="display:flex;gap:22px;margin-top:32px">{facts}</div></div>
+{foot(spec, i, n)}'''
 
 
 def list_(spec, s, uri, i, n):
     groups = ''
     for g in s['groups']:
-        rows = ''.join(f'''<div style="display:flex;align-items:baseline;gap:24px;padding:14px 0;border-bottom:1px solid var(--rule)">
-  <div style="flex:1"><div style="font-size:29px;font-weight:700;line-height:1.2">{esc(a)}</div>
-  <div style="font-size:22px;color:var(--ink2);margin-top:4px">{esc(b)}</div></div>
-  <div style="font-size:22px;font-weight:600;color:var(--rust);white-space:nowrap">{esc(c)}</div></div>''' for a, b, c in g['rows'])
-        groups += f'<div style="margin-top:22px"><div class="kick" style="font-size:18px;color:var(--rust)">{esc(g["label"])}</div>{rows}</div>'
-    return f'''<div class="ph" style="height:330px;background-image:url({uri})"></div>
-<div style="position:absolute;left:0;top:0;width:1080px;height:330px;background:linear-gradient(180deg,rgba(14,11,8,.35),rgba(14,11,8,.0) 40%,rgba(14,11,8,.45))"></div>
-<div class="credit" style="top:290px">{credit(spec, s['photo'])}</div>
-<div style="position:absolute;left:64px;top:56px;color:#fff" class="kick">{esc(s['kicker'])}</div>
-<div style="position:absolute;left:64px;right:64px;top:362px">
-  <div class="serif" style="font-size:74px;line-height:1">{esc(s['title'])}</div>{groups}</div>
+        rows = ''.join(f'''<div style="display:flex;align-items:center;gap:20px;padding:18px 0;border-top:1px solid rgba(16,23,42,.08)">
+  <div style="flex:1"><div class="h" style="font-size:31px;font-weight:700;letter-spacing:-.01em;line-height:1.2">{esc(a)}</div>
+  <div style="font-size:23px;color:var(--ink2);margin-top:4px">{esc(b)}</div></div>
+  <div style="font-size:23px;font-weight:700;color:var(--redink);white-space:nowrap">{esc(c)}</div></div>''' for a, b, c in g['rows'])
+        groups += f'<div style="margin-top:28px"><span class="pill" style="font-size:20px;padding:8px 18px;margin-bottom:10px">{esc(g["label"])}</span>{rows}</div>'
+    return f'''<div class="blur" style="background-image:url({uri})"></div><div class="wash"></div>
+{top(spec, s)}
+<div class="glass" style="position:absolute;left:56px;right:56px;top:160px;bottom:124px;padding:40px 44px">
+  <div class="h" style="font-size:70px;line-height:1">{s['title']}</div>{groups}</div>
 {foot(spec, i, n)}'''
 
 
 def feature(spec, s, uri, i, n):
-    rows = ''.join(f'''<div style="display:flex;gap:28px;padding:18px 0;border-top:1px solid var(--rule)">
-  <div class="kick" style="width:130px;font-size:19px;color:var(--rust);padding-top:7px">{esc(a)}</div>
-  <div style="flex:1;font-size:31px;line-height:1.3;font-weight:500">{esc(b)}</div></div>''' for a, b in s['rows'])
-    sub = f'<div class="serif" style="font-size:40px;font-style:italic;color:var(--ink2);margin-top:6px">{esc(s["sub"])}</div>' if s.get('sub') else ''
-    return f'''<div class="ph" style="height:780px;background-image:url({uri})"></div>
-<div style="position:absolute;left:0;top:0;width:1080px;height:780px;background:linear-gradient(180deg,rgba(14,11,8,.25),rgba(14,11,8,0) 35%,rgba(14,11,8,0) 70%,rgba(14,11,8,.5))"></div>
-<div style="position:absolute;left:64px;top:700px"><span class="tag">{esc(s['tag'])}</span></div>
-<div class="credit" style="top:740px">{credit(spec, s['photo'])}</div>
-<div style="position:absolute;left:64px;right:64px;top:826px">
-  <div class="serif" style="font-size:80px;line-height:1.0">{esc(s['title'])}</div>{sub}
-  <div style="margin-top:30px">{rows}</div></div>
+    rows = ''.join(f'''<div style="display:flex;gap:24px;padding:16px 0;border-top:1px solid rgba(16,23,42,.09)">
+  <div class="eyebrow" style="width:120px;font-size:18px;padding-top:6px">{esc(a)}</div>
+  <div style="flex:1;font-size:29px;line-height:1.3;font-weight:600">{esc(b)}</div></div>''' for a, b in s['rows'])
+    sub = f'<div style="font-size:30px;color:var(--ink2);margin-top:8px;font-weight:600">{esc(s["sub"])}</div>' if s.get('sub') else ''
+    return f'''<div class="bg" style="background-image:url({uri})"></div><div class="wash" style="opacity:.7"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.2),rgba(16,23,42,0) 25%,rgba(16,23,42,.1) 55%,rgba(16,23,42,.35))"></div>
+{top(spec, s)}{rep(150)}
+<div class="glass" style="position:absolute;left:56px;right:56px;bottom:124px;padding:40px 44px 26px">
+  <span class="pill">{esc(s['tag'])}</span>
+  <div class="h" style="font-size:72px;line-height:1.02;margin-top:20px">{esc(s['title'])}</div>{sub}
+  <div style="margin-top:22px">{rows}</div></div>
 {foot(spec, i, n)}'''
 
 
 def notes(spec, s, uri, i, n):
-    items = ''.join(f'''<div style="display:flex;gap:30px;padding:26px 0;border-top:1px solid var(--rule)">
-  <div class="serif" style="font-size:58px;line-height:.9;color:var(--gold);width:56px">{k + 1}</div>
-  <div style="flex:1"><div style="font-size:31px;font-weight:700">{esc(a)}</div>
-  <div style="font-size:26px;line-height:1.38;color:var(--ink2);margin-top:6px">{esc(b)}</div></div></div>'''
+    items = ''.join(f'''<div class="glass glass2" style="display:flex;gap:24px;align-items:flex-start;border-radius:30px;padding:32px 32px;margin-top:22px">
+  <div class="h" style="flex:none;width:58px;height:58px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:30px">{k + 1}</div>
+  <div style="flex:1"><div class="h" style="font-size:33px;font-weight:800;letter-spacing:-.01em">{esc(a)}</div>
+  <div style="font-size:26px;line-height:1.4;color:var(--ink2);margin-top:4px">{esc(b)}</div></div></div>'''
                     for k, (a, b) in enumerate(s['items']))
-    close = f'<div class="serif" style="font-size:46px;font-style:italic;color:var(--rust);border-top:1px solid var(--rule);padding-top:28px">{esc(s["close"])}</div>' if s.get('close') else ''
-    return f'''<div class="ph" style="height:300px;background-image:url({uri});background-position:center 12%"></div>
-<div class="credit" style="top:262px">{credit(spec, s['photo'])}</div>
-<div style="position:absolute;left:64px;right:64px;top:350px">
-  <div class="serif" style="font-size:86px;line-height:1;margin-bottom:26px">{esc(s['title'])}</div>{items}{close}</div>
+    close = f'<div style="text-align:center;margin-top:40px"><span class="pill" style="font-size:32px;padding:16px 34px;box-shadow:0 14px 34px rgba(16,23,42,.25)">{esc(s["close"])}</span></div>' if s.get('close') else ''
+    return f'''<div class="blur" style="background-image:url({uri})"></div><div class="wash"></div>
+{top(spec, s)}
+<div style="position:absolute;left:56px;right:56px;top:176px">
+  <div class="h" style="font-size:88px;line-height:1;color:#fff;text-shadow:0 4px 24px rgba(16,23,42,.45)">{esc(s['title'])}</div>{items}{close}</div>
 {foot(spec, i, n)}'''
 
 
