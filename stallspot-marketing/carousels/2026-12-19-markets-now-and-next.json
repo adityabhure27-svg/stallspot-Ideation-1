@@ -1,0 +1,156 @@
+{
+  "caption": "Where's the market this weekend? 22 markets are open across 11 Indian cities on 19-20 Dec, and 39 run over the next 3 weeks.\nSwipe for this weekend, Christmas and New Year picks. Save this for later!\nDates as published by organisers; check their page for timings and entry before you go.\nStallSpot launches 23 Dec. Follow for India's market calendar.\n\n#fleamarket #christmasmarket #popupmarket #weekendplans #homegrownbrands #smallbusinessindia #indianmarkets #stallspot",
+  "source": "Buzz market tracker (Supabase tvzgaauegzwntpvmdhdr, public.buzz_events), queried 19 Dec 2026: country India, kind=dated, open on any day 19 Dec 2026-9 Jan 2027 = 39 events in 13 cities; open on 19 or 20 Dec = 22 events in 11 cities (Ahmedabad, Bengaluru, Chennai, Gurugram, Hyderabad, Jaipur, Margao Goa, Mumbai, New Delhi, Noida, Pune); open on any day 24-27 Dec = 18 events in 10 cities. Recurring markets not counted. Every row below is copied from the tracker (name, venue/area, dates). Dates as published by organisers. Spotu is StallSpot's cartoon mascot.",
+  "slides": [
+    {
+      "type": "cover",
+      "kicker": "India's market calendar",
+      "title": "Where's the *market* this weekend?",
+      "stat": "22",
+      "stat_label": "markets this weekend, in 11 cities"
+    },
+    {
+      "type": "list",
+      "heading": "On this *weekend*",
+      "sub": "Sat 19 - Sun 20 Dec",
+      "rows": [
+        [
+          "Bhimthadi Jatra",
+          "Shivajinagar, Pune",
+          "to 20 Dec"
+        ],
+        [
+          "Boho Bazaar, Christmas Edition",
+          "JLN Stadium, New Delhi",
+          "19-20 Dec"
+        ],
+        [
+          "Madras Mela",
+          "Madhavaram, Chennai",
+          "20 Dec"
+        ],
+        [
+          "Sunday Soul Sante, Christmas Edition",
+          "Manyata, Bengaluru",
+          "20 Dec"
+        ],
+        [
+          "Urban Flea: Nomad of Winter",
+          "RK Farm, Ahmedabad",
+          "to 20 Dec"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "heading": "On for *weeks*",
+      "sub": "Long runs you can still catch",
+      "rows": [
+        [
+          "Winter Utsav Mela",
+          "Necklace Road, Hyderabad",
+          "to 18 Jan"
+        ],
+        [
+          "THE SOUQ",
+          "Ravindra Bhavan, Margao, Goa",
+          "to 3 Jan"
+        ],
+        [
+          "Dastkar: The Winter Mela",
+          "Chhatarpur, New Delhi",
+          "to 28 Dec"
+        ],
+        [
+          "Christmas Market at Ranch",
+          "Big Banyan Vineyard, Bengaluru",
+          "to 27 Dec"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "heading": "*Christmas* weekend",
+      "sub": "18 markets open 24-27 Dec, in 10 cities",
+      "rows": [
+        [
+          "The Winter Flea",
+          "BM Birla Auditorium, Jaipur",
+          "24-26 Dec"
+        ],
+        [
+          "Marudhar Mela",
+          "Kolkata",
+          "24-31 Dec"
+        ],
+        [
+          "Mumbai Christmas Carnival",
+          "Parel, Mumbai",
+          "25-27 Dec"
+        ],
+        [
+          "Korean Christmas Flea",
+          "Aundh, Pune",
+          "25 Dec"
+        ],
+        [
+          "The Holiday Market",
+          "Jayamahal Palace Hotel, Bengaluru",
+          "26-27 Dec"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "heading": "New Year & *beyond*",
+      "sub": "Plan ahead",
+      "rows": [
+        [
+          "Street & Soul Bazaar",
+          "Mansarovar, Jaipur",
+          "23 Dec-4 Jan"
+        ],
+        [
+          "Numaish 2027",
+          "Nampally, Hyderabad",
+          "1 Jan-15 Feb"
+        ],
+        [
+          "The Glow Edit",
+          "Royapettah, Chennai",
+          "2 Jan"
+        ],
+        [
+          "Kukdukoo Fest",
+          "Tellapur, Hyderabad",
+          "9-10 Jan"
+        ]
+      ]
+    },
+    {
+      "type": "tip",
+      "heading": "Selling at *one*?",
+      "items": [
+        [
+          "Stall size",
+          "and what's included: table, power, lights"
+        ],
+        [
+          "Setup time",
+          "when you can get in, and when to pack up"
+        ],
+        [
+          "Refund terms",
+          "in writing, before you pay"
+        ]
+      ],
+      "note": "Ask the organiser these 3 things first"
+    },
+    {
+      "type": "cta",
+      "line": "Launching 23 Dec. Follow for India's market calendar",
+      "url": "stallspot.in",
+      "save": "Save this. Share it with your market buddy!"
+    }
+  ]
+}
