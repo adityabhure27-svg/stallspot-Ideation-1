@@ -1,0 +1,118 @@
+{
+  "series": "Stall Notes",
+  "series_short": "Stall Notes",
+  "caption": "Market day tomorrow? Here's a packing list so nothing gets left at home 🧺\nSave it, and send it to a friend who's setting up their first stall.\n\n#stallnotes #vendorlife #fleamarket #smallbusinessindia #popupmarket #homegrownbrands",
+  "source": "Advice post for vendors: general practice checklist, no statistics, no named people, events or brands. Photos: free Unsplash licence, representative only.",
+  "photos": {
+    "cover": {
+      "id": "photo-1783070185188-ee2a182c883d",
+      "by": "Purva",
+      "page": "https://unsplash.com/photos/1xZTM1X-Bd4"
+    },
+    "jewel": {
+      "id": "photo-1790242693659-318c6fdd1039",
+      "by": "Siavash Keshmiri",
+      "page": "https://unsplash.com/photos/gAAxHQqPGTs"
+    },
+    "bag": {
+      "id": "photo-1534409040788-5d4110a2213f",
+      "by": "Ibrahim Rifath",
+      "page": "https://unsplash.com/photos/LnA8uVJHCPs"
+    },
+    "outdoor": {
+      "id": "photo-1780334490909-f2deaed8d8cd",
+      "by": "Dominic Chasse",
+      "page": "https://unsplash.com/photos/qOMz0A0p5yw"
+    },
+    "rack": {
+      "id": "photo-1543726919-16f6f4adbf64",
+      "by": "Siddhant Ranjan Singh",
+      "page": "https://unsplash.com/photos/eSBRd3-Z5Yo"
+    }
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "photo": "cover",
+      "dates": "Stall Notes · for vendors",
+      "title": "Your market-day <mark style=\"white-space:nowrap\">packing list</mark>",
+      "lede": "Twelve things to pack the night before."
+    },
+    {
+      "type": "notes",
+      "photo": "jewel",
+      "title": "To set up",
+      "items": [
+        [
+          "Table cover and display stands",
+          "A clean cloth makes any table look like your stall."
+        ],
+        [
+          "Clips, tape and zip ties",
+          "For the banner, the cloth and anything that won't stay put."
+        ],
+        [
+          "Your banner or sign",
+          "So people can find you again, and tag you."
+        ],
+        [
+          "Extension board and a light",
+          "Only if the organiser gives you power. Ask first."
+        ]
+      ]
+    },
+    {
+      "type": "notes",
+      "photo": "bag",
+      "title": "To sell",
+      "items": [
+        [
+          "Price tags or a price board",
+          "Fewer \"how much?\" questions, more time to talk."
+        ],
+        [
+          "Printed UPI QR",
+          "Plus a power bank, so your phone lasts the day."
+        ],
+        [
+          "Change in small notes",
+          "For the buyers who still pay in cash."
+        ],
+        [
+          "Bags for buyers",
+          "Paper or cloth, sized for what you sell."
+        ]
+      ]
+    },
+    {
+      "type": "notes",
+      "photo": "outdoor",
+      "title": "For you",
+      "items": [
+        [
+          "Water and snacks",
+          "Stepping away is hard when the stall is busy."
+        ],
+        [
+          "A chair or stool",
+          "Market days are long."
+        ],
+        [
+          "A notebook",
+          "Jot down what sold, what people asked for, and at what price."
+        ],
+        [
+          "Cards with your handle",
+          "For the people who want to buy later."
+        ]
+      ]
+    },
+    {
+      "type": "story",
+      "photo": "rack",
+      "tag": "One more tip",
+      "title": "Do a test setup at home",
+      "body": "Lay out your table once before the day. You'll know how much space you need and where everything goes, and setup goes faster."
+    }
+  ]
+}
