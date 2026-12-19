@@ -343,6 +343,15 @@ html.touring body { padding-bottom: 60vh }
 
 /* StallSpot Original badge (cards and event page) */
 .original-tag { position: absolute; left: 10px; bottom: 10px; z-index: 1; background: #10172A; color: #FECF03; font-weight: 700 }
+/* Hosted vs listed (migration 3500): bookable events carry a bright ribbon; listed markets a plain one. */
+.book-tag { position: absolute; left: 10px; bottom: 10px; z-index: 1; background: #FECF03; color: #10172A; font-weight: 800 }
+.listed-tag { position: absolute; left: 10px; bottom: 10px; z-index: 1; background: rgba(255,255,255,.92); color: #374151; font-weight: 600 }
+.verified { display: inline-flex; align-items: center; gap: 4px; color: #1E5A4C; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.stalls-left { margin: 4px 0 0; color: #1E5A4C; font-weight: 600 }
+.stalls-left.few { color: #B01D24 }
+.city-strip .linklike { min-height: 40px; padding: 0 4px }
+.hvl-row { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid rgba(16,23,42,.08) }
+.book-inline { background: #FECF03; color: #10172A; font-weight: 800 }
 .original-inline { background: #10172A; color: #FECF03; font-weight: 700 }
 /* Home: "Grow beyond your stall" row; sideways scroll on phones, a grid from tablet up */
 .grow-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 78%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; overscroll-behavior-x: contain }
