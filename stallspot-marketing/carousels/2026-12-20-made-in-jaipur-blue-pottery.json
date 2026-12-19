@@ -1,0 +1,122 @@
+{
+  "series": "Made in Jaipur",
+  "series_short": "Made in Jaipur",
+  "caption": "Jaipur's famous blue pottery has no clay in it at all 💙\nWhat it's made of, how it gets that blue, and the painter who brought it back. Swipe through.\n\n#jaipur #bluepottery #jaipurbluepottery #madeinindia #rajasthan #handmade",
+  "source": "Blue Pottery of Jaipur. Dough of quartz stone powder, powdered glass, multani mitti (fuller's earth), borax, gum and water, no clay (nabard.org/gi/blue-pottery-of-jaipur.aspx; en.wikipedia.org/wiki/Blue_pottery_of_Jaipur). Decoration: cobalt oxide with edible gum for the blue, other metal oxides for other colours (NABARD); natural oxide colours blue, green, yellow, brown; glaze of powdered glass; kiln-fired at 800-850 C (handicrafts.nic.in Blue Pottery page). Steps: moulding, rolling, flattening, drying, shaping, polishing (NABARD). Origin: Turko-Persian technique (NABARD); introduced by the Mughals, brought to Jaipur by the ruling Maharaja (handicrafts.nic.in); had all but vanished from Jaipur by the 1950s and was revived by muralist and painter Kripal Singh Shekhawat (Wikipedia). GI: registered GI craft with artisans registered as authorised users (NABARD; NABARD gives 2006, not confirmed elsewhere, so no year on the post). All read 20 Dec 2026. Photos: Pexels free licence, representative only (the painting photo is not stated to be from Jaipur).",
+  "photos": {
+    "cover": {
+      "id": "pexels-13575099",
+      "url": "https://images.pexels.com/photos/13575099/pexels-photo-13575099.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "by": "pramodtiwari (Pexels)",
+      "page": "https://www.pexels.com/photo/coloured-pattern-pottery-13575099/"
+    },
+    "kitchen": {
+      "id": "pexels-10583859",
+      "url": "https://images.pexels.com/photos/10583859/pexels-photo-10583859.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "by": "antaraphotoshoots (Pexels)",
+      "page": "https://www.pexels.com/photo/a-photo-of-ceramic-kitchenware-10583859/"
+    },
+    "paint": {
+      "id": "pexels-33575396",
+      "url": "https://images.pexels.com/photos/33575396/pexels-photo-33575396.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "by": "drmkhawarnazir (Pexels)",
+      "page": "https://www.pexels.com/photo/craftsman-painting-blue-patterned-ceramic-horse-33575396/"
+    },
+    "plates": {
+      "id": "pexels-10589446",
+      "url": "https://images.pexels.com/photos/10589446/pexels-photo-10589446.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "by": "antaraphotoshoots (Pexels)",
+      "page": "https://www.pexels.com/photo/stacks-of-ceramic-plates-10589446/"
+    },
+    "palace": {
+      "id": "pexels-19195961",
+      "url": "https://images.pexels.com/photos/19195961/pexels-photo-19195961.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "by": "axp-photography (Pexels)",
+      "page": "https://www.pexels.com/photo/blue-walls-in-the-city-palace-in-jaipur-19195961/"
+    },
+    "vases": {
+      "id": "pexels-10526670",
+      "url": "https://images.pexels.com/photos/10526670/pexels-photo-10526670.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "by": "antaraphotoshoots (Pexels)",
+      "page": "https://www.pexels.com/photo/colorful-ceramic-items-on-a-stall-10526670/"
+    },
+    "jars": {
+      "id": "pexels-10589416",
+      "url": "https://images.pexels.com/photos/10589416/pexels-photo-10589416.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "by": "antaraphotoshoots (Pexels)",
+      "page": "https://www.pexels.com/photo/rows-of-colorful-ceramic-jars-near-the-brick-wall-10589416/"
+    }
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "photo": "cover",
+      "dates": "Made in Jaipur",
+      "title": "Jaipur's <mark style=\"white-space:nowrap\">blue pottery</mark>",
+      "lede": "The pottery that's made without any clay."
+    },
+    {
+      "type": "story",
+      "photo": "kitchen",
+      "tag": "The surprise",
+      "title": "Pottery, without clay",
+      "body": "The dough is quartz stone powder, powdered glass, multani mitti (fuller's earth), borax, gum and water."
+    },
+    {
+      "type": "story",
+      "photo": "paint",
+      "tag": "That blue",
+      "title": "Painted by hand",
+      "body": "The signature blue comes from cobalt oxide mixed with gum. Other oxides add green, yellow and brown."
+    },
+    {
+      "type": "notes",
+      "photo": "plates",
+      "title": "How a piece is made",
+      "items": [
+        [
+          "Shape",
+          "The dough is moulded, rolled and shaped, then dried and polished."
+        ],
+        [
+          "Paint",
+          "Designs are brushed on with oxide colours."
+        ],
+        [
+          "Glaze and fire",
+          "A glaze of powdered glass, then the kiln at 800–850°C for the glossy finish."
+        ]
+      ]
+    },
+    {
+      "type": "story",
+      "photo": "palace",
+      "tag": "Its story",
+      "title": "Turko-Persian roots, Jaipur revival",
+      "body": "The technique came to India with the Mughals and reached Jaipur through its Maharaja. By the 1950s it had nearly vanished, until painter Kripal Singh Shekhawat revived it."
+    },
+    {
+      "type": "story",
+      "photo": "vases",
+      "tag": "GI-registered",
+      "title": "A protected craft",
+      "body": "Blue Pottery of Jaipur is a registered Geographical Indication, and local artisans are registered as its authorised users."
+    },
+    {
+      "type": "notes",
+      "photo": "jars",
+      "title": "Buying a piece?",
+      "items": [
+        [
+          "Ask about the GI",
+          "Ask the seller if the piece is from a registered authorised user."
+        ],
+        [
+          "Know what you're holding",
+          "Quartz and glass, not clay, finished with a glossy glaze."
+        ]
+      ],
+      "close": "Save this for your next Jaipur trip."
+    }
+  ]
+}

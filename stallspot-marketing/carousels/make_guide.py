@@ -5,7 +5,7 @@ Usage:  python3 make_guide.py spec.json OUT_DIR
 Knowledge-post look in StallSpot's identity (owner, 19 Dec 2026): real photography under frosted-glass cards, the StallSpot
 logo (stallspot-web/public/brand/stallspot-logo-dark.png: white "stall", placed straight on the photo, never in a box), brand yellow/red/coral with navy ink, Plus Jakarta Sans + Inter. No cartoons, no launch
 lines, no website plugs, no photo-library names on the slides. One city per post; facts only from the Buzz market tracker.
-Photos: free-licence Unsplash only (source kept in the spec, not shown), labelled "Representative photo" on the slide.
+Photos: free-licence Unsplash or Pexels only (Pexels: give "url" = images.pexels.com/photos/ID/pexels-photo-ID.jpeg?w=1600) (source kept in the spec, not shown), labelled "Representative photo" on the slide.
 They are downloaded into OUT_DIR/../.photos (git-ignored) from images.unsplash.com by id.
 Fonts in ~/.fonts: Plus Jakarta Sans (Google Fonts, OFL, raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/), Inter.
 
@@ -59,7 +59,8 @@ def photo_uri(spec, key, cache):
     p = spec['photos'][key]; f = os.path.join(cache, p['id'] + '.jpg')
     if not os.path.exists(f):
         os.makedirs(cache, exist_ok=True)
-        subprocess.run(['curl', '-sSfL', '-m', '90', '-o', f, f"https://images.unsplash.com/{p['id']}?fm=jpg&q=85&w=1600"], check=True)
+        url = p.get('url') or f"https://images.unsplash.com/{p['id']}?fm=jpg&q=85&w=1600"
+        subprocess.run(['curl', '-sSfL', '-m', '90', '-o', f, url], check=True)
     return img_uri(f, 'image/jpeg')
 
 
