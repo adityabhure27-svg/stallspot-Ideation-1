@@ -1,0 +1,85 @@
+{
+  "series": "Hyderabad Market Guide",
+  "series_short": "Market guide",
+  "caption": "What's on in Hyderabad, 20 Dec – 10 Jan 🗓️\n5 markets, from a kids' Christmas market this Sunday to the 86th Numaish opening on 1 Jan. Swipe for details.\nDates as published by organisers.\n\n#hyderabadmarkets #hyderabadevents #thingstodoinhyderabad #hyderabad #numaish #fleamarket",
+  "source": "Buzz market tracker (Supabase tvzgaauegzwntpvmdhdr, public.buzz_events), queried 19 Dec 2026: India, Hyderabad. Dated events open on any day 20 Dec 2026 - 10 Jan 2027 = 5 (Winter Utsav Mela 8 Dec-18 Jan, The Mirror Affair x The Auram Tatva 19-20 Dec, LITTLEPRENEURS 20 Dec, Numaish 2027 (86th All India Industrial Exhibition) 1 Jan-15 Feb, Kukdukoo Fest 9-10 Jan); 2 on Sun 20 Dec. No recurring Hyderabad rows. Bengaluru (next in rotation) skipped: only 3 confirmed markets. Names, venues, dates and entry copied from the rows. Photos: free Unsplash licence, representative only, labelled \"Representative photo\" on each slide (library and photographer kept here, not on the post).",
+  "photos": {
+    "cover":      {"id": "photo-1589820745312-e04227bf8843", "by": "Aman Upadhyay", "page": "https://unsplash.com/photos/MAPDhj6xlFw"},
+    "charminar":  {"id": "photo-1787043940937-4c6f89b92bdf", "by": "Mr Cool Hitman", "page": "https://unsplash.com/photos/cTnej_Mn3zA"},
+    "wheel":      {"id": "photo-1570801439301-0dfe93bb841c", "by": "Vishu Kochhar", "page": "https://unsplash.com/photos/5NFFKmswd5k"},
+    "bangles":    {"id": "photo-1761721133695-e7558dce99c4", "by": "Ashwin Prem", "page": "https://unsplash.com/photos/eGDaaDyt-ts"},
+    "pinwheel":   {"id": "photo-1760870259950-6ab4ba07483f", "by": "Rahul Mishra", "page": "https://unsplash.com/photos/Ss-FPpphon0"},
+    "chandelier": {"id": "photo-1640216108627-b76dfc3171bf", "by": "Shubham Sharma", "page": "https://unsplash.com/photos/sPtC-IgpT6I"},
+    "dolls":      {"id": "photo-1779384027896-3c78d80e230b", "by": "atelierbyvineeth", "page": "https://unsplash.com/photos/66vpsguYJzk"},
+    "bangles2":   {"id": "photo-1709456533985-254ebb7b00db", "by": "Harshal More", "page": "https://unsplash.com/photos/rF035cBVfjc"}
+  },
+  "slides": [
+    {
+      "type": "cover", "photo": "cover",
+      "dates": "20 Dec 2026 – 10 Jan 2027",
+      "title": "What's on in <mark style=\"white-space:nowrap\">Hyderabad</mark>",
+      "facts": [["5", "markets till 10 Jan"], ["86th", "Numaish, from 1 Jan"]]
+    },
+    {
+      "type": "list", "photo": "charminar",
+      "kicker": "Coming up",
+      "title": "5 markets, <mark>3 weeks</mark>",
+      "groups": [
+        {"label": "Sunday 20 Dec", "rows": [
+          ["The Mirror Affair x The Auram Tatva", "Pradhan Conventions, Financial District", "Last day"],
+          ["LITTLEPRENEURS, Kids Market", "T-Works, Silpa Gram Craft Village", "20 Dec"]
+        ]},
+        {"label": "On now", "rows": [
+          ["Winter Utsav Mela", "People's Plaza Ground, Necklace Road", "Till 18 Jan"]
+        ]},
+        {"label": "January", "rows": [
+          ["Numaish 2027", "Nampally Exhibition Grounds", "1 Jan – 15 Feb"],
+          ["Kukdukoo Fest", "Meru International School, Tellapur", "9–10 Jan"]
+        ]}
+      ]
+    },
+    {
+      "type": "feature", "photo": "wheel",
+      "tag": "From 1 Jan",
+      "title": "Numaish 2027",
+      "sub": "86th All India Industrial Exhibition",
+      "rows": [["When", "1 January – 15 February 2027"], ["Where", "Nampally Exhibition Grounds"]]
+    },
+    {
+      "type": "feature", "photo": "bangles",
+      "tag": "On till 18 Jan",
+      "title": "Winter Utsav Mela",
+      "rows": [["When", "8 December – 18 January"], ["Where", "People's Plaza Ground, Necklace Road"], ["Entry", "₹150 per person"]]
+    },
+    {
+      "type": "feature", "photo": "pinwheel",
+      "tag": "Sunday 20 Dec",
+      "title": "LITTLEPRENEURS",
+      "sub": "Christmas Edition Kids Market",
+      "rows": [["When", "Sunday, 20 December"], ["Where", "T-Works, Silpa Gram Craft Village, Rai Durg"]]
+    },
+    {
+      "type": "feature", "photo": "chandelier",
+      "tag": "Last day: 20 Dec",
+      "title": "The Mirror Affair x The Auram Tatva",
+      "rows": [["When", "19 – 20 December"], ["Where", "Pradhan Conventions, Financial District"]]
+    },
+    {
+      "type": "feature", "photo": "dolls",
+      "tag": "9 – 10 Jan",
+      "title": "Kukdukoo Fest",
+      "rows": [["When", "9 – 10 January 2027"], ["Where", "Meru International School, Tellapur"], ["Entry", "₹599 – 999"]]
+    },
+    {
+      "type": "notes", "photo": "bangles2",
+      "title": "Good to know",
+      "items": [
+        ["Sunday double", "Two markets on 20 Dec: Financial District and the Silpa Gram Craft Village, Rai Durg."],
+        ["The long run", "Winter Utsav Mela on Necklace Road is on till 18 Jan, ₹150 per person."],
+        ["Numaish opens 1 Jan", "The 86th edition runs till 15 Feb at the Nampally Exhibition Grounds."],
+        ["Check before you go", "Timings and entry can change. The organiser's page has the latest."]
+      ],
+      "close": "Save this for the weekend."
+    }
+  ]
+}
