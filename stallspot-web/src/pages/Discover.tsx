@@ -15,14 +15,14 @@ import { Button, Empty, ErrorNote, useAsync, useTitle, useToast } from '../ui'
 export type DiscoverRow = {
   id: string; slug: string; title: string; city: string | null; venue_name: string | null; starts_at: string; ends_at: string | null; timezone: string
   category: string; operating_mode: keyof typeof MODE; status: string; pricing_display: string | null; cover_image_path: string | null
-  organizer_name: string | null; min_price: number | null; published_at: string | null; is_saved: boolean; is_original: boolean; capacity: number | null; listing_only?: boolean; total_count: number
+  organizer_name: string | null; min_price: number | null; published_at: string | null; is_saved: boolean; is_original: boolean; capacity: number | null; listing_only?: boolean; stalls_left?: number | null; total_count: number
 }
-type Query = { q?: string; city?: string; cities?: string[]; category?: string; from?: string; to?: string; sort?: 'soonest' | 'newest'; saved?: boolean; original?: boolean; limit?: number; offset?: number }
+type Query = { q?: string; city?: string; cities?: string[]; category?: string; from?: string; to?: string; sort?: 'soonest' | 'newest'; saved?: boolean; original?: boolean; hosted?: boolean; limit?: number; offset?: number }
 
 export async function discover(p: Query): Promise<DiscoverRow[]> {
   const res = await supabase.rpc('discover_events', {
     p_q: likeText(p.q), p_city: likeText(p.city), p_category: p.category || undefined, p_from: p.from || undefined, p_to: p.to || undefined,
-    p_sort: p.sort ?? 'soonest', p_saved_only: p.saved ?? false, ...(p.original ? { p_original: true } : {}), p_limit: p.limit ?? 12, p_offset: p.offset ?? 0, ...(p.cities?.length ? { p_cities: p.cities } : {}),
+    p_sort: p.sort ?? 'soonest', p_saved_only: p.saved ?? false, ...(p.original ? { p_original: true } : {}), ...(p.hosted !== undefined ? { p_hosted: p.hosted } : {}), p_limit: p.limit ?? 12, p_offset: p.offset ?? 0, ...(p.cities?.length ? { p_cities: p.cities } : {}),
   })
   const rows = must(res) as unknown as DiscoverRow[]
   // Gather meetups have their own page and stay out of event cards (the database does this too, from migration 2600)
@@ -87,13 +87,17 @@ export function Cover({ row, wide = false }: { row: { id: string; category?: str
 
 export function EventCard({ e }: { e: DiscoverRow }) {
   const cat = catOf(e.category)
-  const price = e.listing_only ? 'Book via organizer' : e.category === 'meetup' ? 'Free · RSVP' : e.min_price != null ? `Stalls from ₹${Number(e.min_price).toLocaleString('en-IN')}` : e.pricing_display
+  const price = e.listing_only ? null : e.category === 'meetup' ? 'Free · RSVP' : e.min_price != null ? `Stalls from ₹${Number(e.min_price).toLocaleString('en-IN')}` : e.pricing_display
+  // Hosted = an approved (verified) organizer takes stall requests on StallSpot. Listed = StallSpot copied public facts; book with the organizer.
+  const bookable = !e.listing_only && e.category !== 'meetup' && e.operating_mode !== 'lead_generation'
   return (
     <article className="card ev-card" style={{ position: 'relative' }}>
       <div className="ev-cover">
         <Cover row={e} />
         <span className="badge tag" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span>
-        {e.is_original && <span className="badge original-tag">StallSpot Original</span>}
+        {e.is_original ? <span className="badge original-tag">StallSpot Original</span>
+          : e.listing_only ? <span className="badge listed-tag">Listed · info only</span>
+          : bookable ? <span className="badge book-tag">Book on StallSpot</span> : null}
         <SaveButton row={e} />
       </div>
       <div className="ev-body">
@@ -102,17 +106,20 @@ export function EventCard({ e }: { e: DiscoverRow }) {
         <p className="ev-meta"><Icon name="pin" size={16} />{[e.venue_name, e.city].filter(Boolean).join(', ') || 'Venue to be announced'}</p>
         <div style={{ flex: 1 }} />
         <div className="row between small" style={{ marginTop: 6 }}>
-          <span className="muted">{e.listing_only ? 'Listed by StallSpot' : e.organizer_name ? `By ${e.organizer_name}` : ''}</span>
+          {e.listing_only ? <span className="muted">Book with the organizer</span>
+            : <span className="verified">{e.organizer_name && <><Icon name="shield" size={14} />Verified · {e.organizer_name}</>}</span>}
           {price && <strong>{price}</strong>}
         </div>
+        {bookable && e.stalls_left != null && <p className={`small stalls-left ${e.stalls_left <= 5 ? 'few' : ''}`}>{e.stalls_left === 0 ? 'All stalls taken · join the waitlist on the event page' : `${e.stalls_left} stall${e.stalls_left === 1 ? '' : 's'} left`}</p>}
       </div>
     </article>
   )
 }
 
-function Rail({ title, sub, rows, more, loading, error, reload, empty }: { title: string; sub?: string; rows: DiscoverRow[] | null; more: string; loading: boolean; error: string | null; reload: () => void; empty: string }) {
+function Rail({ title, sub, rows, more, loading, error, reload, empty, hideEmpty, tour }: { title: string; sub?: string; rows: DiscoverRow[] | null; more: string; loading: boolean; error: string | null; reload: () => void; empty: string; hideEmpty?: boolean; tour?: string }) {
+  if (hideEmpty && rows && rows.length === 0) return null
   return (
-    <section className="stack" aria-label={title}>
+    <section className="stack" aria-label={title} data-tour={tour}>
       <div className="section-head"><div><h2>{title}</h2>{sub && <p className="muted small">{sub}</p>}</div><Link to={more} className="btn btn-ghost">See all <Icon name="arrow" size={18} /></Link></div>
       <ErrorNote error={error} onRetry={reload} />
       {loading && !rows && <div className="rail">{[0, 1, 2, 3].map(i => <div key={i} className="skeleton" />)}</div>}
@@ -232,7 +239,8 @@ export function Home() {
   const inCity = region?.cities
   const cityQ = useAsync(cities, [])
   const cityList = (cityQ.data ?? []).map(c => c.city)
-  const near = useAsync(() => discover({ cities: inCity, limit: 8 }), [city])
+  const hosted = useAsync(() => discover({ cities: inCity, hosted: true, limit: 8 }), [city])
+  const near = useAsync(() => discover({ cities: inCity, hosted: false, limit: 8 }), [city])
   const wk = dateWindow('weekend')
   const weekend = useAsync(() => discover({ ...wk, cities: inCity, limit: 8 }), [city])
   const fresh = useAsync(() => discover({ sort: 'newest', cities: inCity, limit: 8 }), [city])
@@ -252,12 +260,15 @@ export function Home() {
 
         <section className="stack" aria-label="Categories" data-tour="categories"><h2>Explore by category</h2><CategoryGrid /></section>
 
+        <Rail tour="bookable" title={`Book a stall on StallSpot${where}`} sub="Verified organizers. See the stall map, request a stall and pay the organizer directly." rows={hosted.data} loading={hosted.loading}
+          error={hosted.error} reload={hosted.reload} more="/explore?hosted=1" empty="" hideEmpty />
+
         <section className="stack" data-tour="soon">
           <div className="section-head">
-            <div><h2>{city ? `Happening in ${city}` : 'Happening soon'}</h2><p className="muted small">{city ? 'Upcoming events in your city.' : mine === ALL_INDIA ? 'Upcoming events across India.' : 'Pick your city to see what’s on near you.'}</p></div>
+            <div><h2>{city ? `More markets in ${city}` : 'More markets'}</h2><p className="muted small">{city || mine === ALL_INDIA ? 'Listed by StallSpot from organizers’ public pages: dates and places only. Book these stalls with the organizer.' : 'Pick your city to see what’s on near you.'}</p></div>
             <div className="row">
               <button type="button" className="btn" onClick={openCityPicker}><Icon name="pin" size={18} />{city ? 'Change city' : 'Choose city'}</button>
-              <Link to="/explore" className="btn btn-ghost">See all <Icon name="arrow" size={18} /></Link>
+              <Link to="/explore?hosted=0" className="btn btn-ghost">See all <Icon name="arrow" size={18} /></Link>
             </div>
           </div>
           <ErrorNote error={near.error} onRetry={near.reload} />
@@ -325,6 +336,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const [sp, setSp] = useSearchParams()
   const { session } = useSession()
   const q = sp.get('q') ?? '', city = sp.get('city') ?? '', category = sp.get('category') ?? '', date = sp.get('date') ?? '', originals = sp.get('originals') === '1'
+  const hostedParam = sp.get('hosted'), hostedOnly = hostedParam === '1' ? true : hostedParam === '0' ? false : undefined
   const india = sp.get('india') === '1'
   const mine = useMyCity()
   // Your city applies unless the link names a city, asks for all of India, or this is the Saved list.
@@ -340,14 +352,14 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const load = async (offset: number) => {
     setBusy(true); setError(null)
     try {
-      const r = await discover({ q, city, cities: region?.cities, category, ...dateWindow(date), sort, saved: savedOnly, original: originals, limit: PAGE, offset })
+      const r = await discover({ q, city, cities: region?.cities, category, ...dateWindow(date), sort, saved: savedOnly, original: originals, hosted: savedOnly ? undefined : hostedOnly, limit: PAGE, offset })
       setRows(prev => (offset === 0 ? r : [...(prev ?? []), ...r])); setTotal(r[0]?.total_count ?? (offset === 0 ? 0 : total))
     } catch (e) { setError(friendlyError(e)) } finally { setBusy(false) }
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { setRows(null); load(0) }, [q, city, category, date, sort, savedOnly, originals, session?.user.id, region?.name])
+  useEffect(() => { setRows(null); load(0) }, [q, city, category, date, sort, savedOnly, originals, hostedParam, session?.user.id, region?.name])
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); setSp(n, { replace: true }) }
-  const active = [originals && 'StallSpot Originals', q && `“${q}”`, city, category && catOf(category).label, date && { today: 'Today', weekend: 'This weekend', month: 'Next 30 days' }[date]].filter(Boolean)
+  const active = [hostedOnly === true && 'Bookable on StallSpot', hostedOnly === false && 'Listed markets', originals && 'StallSpot Originals', q && `“${q}”`, city, category && catOf(category).label, date && { today: 'Today', weekend: 'This weekend', month: 'Next 30 days' }[date]].filter(Boolean)
 
   if (savedOnly && !session) return <div className="page"><Empty title="Sign in to see saved events">Save events you like and find them here later.</Empty><Link to="/signin?next=/saved" className="btn btn-primary" style={{ alignSelf: 'center' }}>Sign in</Link></div>
   return (
@@ -369,6 +381,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
         {!savedOnly && (
           <div className="pill-row" role="group" aria-label="Category">
             <button className={`pill ${!category ? 'on' : ''}`} aria-pressed={!category} onClick={() => set('category', '')}>All</button>
+            <button className={`pill ${hostedOnly === true ? 'on' : ''}`} aria-pressed={hostedOnly === true} onClick={() => set('hosted', hostedOnly === true ? '' : '1')} data-tour="bookable-filter">Bookable on StallSpot</button>
             <button className={`pill ${originals ? 'on' : ''}`} aria-pressed={originals} onClick={() => set('originals', originals ? '' : '1')}>StallSpot Originals</button>
             {CATEGORIES.filter(c => c.key !== 'meetup').map(c => <button key={c.key} className={`pill ${category === c.key ? 'on' : ''}`} aria-pressed={category === c.key} onClick={() => set('category', c.key)}>{c.label}</button>)}
           </div>
@@ -386,8 +399,15 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
         {rows && rows.length === 0 && (savedOnly
           ? <Empty title="No saved events yet.">Tap the heart on any event to keep it here.</Empty>
           : <Empty title="No events match these filters.">Try a different city, date or category.</Empty>)}
-        {!savedOnly && <p className="caption">Events are ordered by {sort === 'newest' ? 'when they were announced' : 'start date'} and your filters. No organizer pays for placement.</p>}
-        {rows && rows.length > 0 && <section aria-labelledby="results-h"><h2 id="results-h" className="sr-only">{savedOnly ? 'Your saved events' : 'Matching events'}</h2><div className="grid">{rows.map(e => <EventCard key={e.id} e={e} />)}</div></section>}
+        {!savedOnly && <p className="caption">Events you can book on StallSpot come first, then markets StallSpot lists from public pages; each group is ordered by {sort === 'newest' ? 'when it was announced' : 'start date'}. No organizer pays for placement.</p>}
+        {rows && rows.length > 0 && (savedOnly
+          ? <section aria-labelledby="results-h"><h2 id="results-h" className="sr-only">Your saved events</h2><div className="grid">{rows.map(e => <EventCard key={e.id} e={e} />)}</div></section>
+          : <>
+            {rows.some(e => !e.listing_only) && <section aria-labelledby="hosted-h" className="stack"><h2 id="hosted-h">Book on StallSpot</h2><p className="small muted" style={{ margin: 0 }}>Verified organizers: live stall map, request a stall here, pay the organizer directly. <Link to="/help#hosted-vs-listed">Why this matters</Link></p>
+              <div className="grid">{rows.filter(e => !e.listing_only).map(e => <EventCard key={e.id} e={e} />)}</div></section>}
+            {rows.some(e => e.listing_only) && <section aria-labelledby="listed-h" className="stack"><h2 id="listed-h">More markets{city ? ` in ${city}` : region ? ` in ${region.name}` : ''}</h2><p className="small muted" style={{ margin: 0 }}>Listed by StallSpot from organizers’ public pages: dates and places only. Book these stalls with the organizer. <Link to="/help#listed">What “listed” means</Link></p>
+              <div className="grid">{rows.filter(e => e.listing_only).map(e => <EventCard key={e.id} e={e} />)}</div></section>}
+          </>)}
         {rows && rows.length < total && <Button busy={busy} onClick={() => load(rows.length)} style={{ alignSelf: 'center' }}>Load more events</Button>}
         {savedOnly && <Link to="/explore" className="btn" style={{ alignSelf: 'center' }}>Explore events</Link>}
       </div>

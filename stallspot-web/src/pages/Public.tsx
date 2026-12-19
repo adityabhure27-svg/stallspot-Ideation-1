@@ -11,6 +11,7 @@ import { ReportEvent, SellerCard } from './Legal'
 import { QuickJoin, savePending, takePending } from '../components/QuickJoin'
 import { BrandLogo, Icon } from '../components/Brand'
 import { catOf } from '../lib/categories'
+import { HostVsListed } from '../components/HostVsListed'
 import { eventSummary, THIN_DESCRIPTION, type SeoEvent } from '../lib/seo'
 import { Cover, SaveButton } from './Discover'
 import { NewPasswordForm } from '../components/Password'
@@ -21,7 +22,7 @@ async function loadEvent(slug: string, uid?: string) {
   const ev = maybe(await supabase.from('events').select('*').eq('slug', slug).maybeSingle())
   if (!ev) return null
   const [org, cats, saved] = await Promise.all([
-    ev.organizer_id ? supabase.from('organizer_profiles').select('display_name,city,host_type').eq('id', ev.organizer_id).maybeSingle() : Promise.resolve({ data: null }),  // listed markets have no organizer
+    ev.organizer_id ? supabase.from('organizer_profiles').select('display_name,city,host_type,status').eq('id', ev.organizer_id).maybeSingle() : Promise.resolve({ data: null }),  // listed markets have no organizer
     supabase.from('event_categories').select('*').eq('event_id', ev.id).order('sort_order'),
     uid ? supabase.from('saved_events').select('event_id').eq('event_id', ev.id).eq('user_id', uid).maybeSingle() : Promise.resolve({ data: null }),
   ])
@@ -141,6 +142,10 @@ export function EventPage() {
               {!stallFirst && <><span className="badge" style={{ background: cat.bg, color: cat.fg }}>{cat.label}</span><Badge tone="info">{isMeetup ? 'Free · RSVP' : JOIN_HOW[ev.operating_mode]}</Badge></>}
               {ev.status === 'registration_closed' && <Badge tone="warn">Vendor registration closed</Badge>}{ev.status === 'ongoing' && <Badge tone="good">Happening now</Badge>}</div>}
             <h1>{ev.title}</h1>
+            {org?.status === 'approved' && <p className="row small" style={{ margin: 0, flexWrap: 'wrap', gap: 8 }} data-tour="event-hosted">
+              {!isMeetup && ev.operating_mode !== 'lead_generation' && <span className="badge book-inline">Book on StallSpot</span>}
+              <span className="verified" style={{ whiteSpace: 'normal' }}><Icon name="shield" size={14} />Verified organizer · {org.display_name}</span>
+              <Link to="/help#hosted-vs-listed" className="small">What this means</Link></p>}
             <div className="facts">
               <div className="fact"><Icon name="calendar" /><span>{when(ev.starts_at, ev.ends_at, ev.timezone)}</span></div>
               <div className="fact"><Icon name="pin" /><span>{place || 'Venue to be announced'}{mapsUrl && <> · <a href={mapsUrl} target="_blank" rel="noreferrer">Directions</a></>}</span></div>
@@ -611,7 +616,7 @@ export function Start() {
           <ErrorNote error={a.error} /><Button variant="primary" busy={a.busy === 'o'} style={{ alignSelf: 'flex-start' }}>Apply as organizer</Button>
         </form></Card>
       )}
-      {tab === 'organizer' && <PlanPrices />}
+      {tab === 'organizer' && <><HostVsListed /><PlanPrices /></>}
     </div>
   )
 }

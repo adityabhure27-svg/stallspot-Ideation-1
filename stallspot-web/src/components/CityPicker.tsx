@@ -55,7 +55,7 @@ export function CityPicker() {
     <div className="city-picker-back" onClick={e => { if (e.target === e.currentTarget) choose(mine ?? ALL_INDIA) }}>
       <div className="city-picker" role="dialog" aria-modal="true" aria-labelledby="city-h">
         <div className="row between"><h2 id="city-h">{!mine ? 'Where are you?' : onEntry ? 'Still in this city?' : 'Change your city'}</h2>
-          <button type="button" className="btn btn-ghost" aria-label="Close" onClick={() => choose(mine ?? ALL_INDIA)}>✕</button></div>
+          <button type="button" className="btn btn-ghost" aria-label="Close" style={{ minWidth: 44 }} onClick={() => choose(mine ?? ALL_INDIA)}>✕</button></div>
         <p className="small muted" style={{ margin: 0 }}>We’ll show markets and events in your city first. You can change it any time from the top of the page.</p>
         {mine && onEntry && <button type="button" className="btn btn-primary" onClick={() => choose(mine)} style={{ alignSelf: 'flex-start' }}><Icon name="pin" size={18} />Continue with {mine === ALL_INDIA ? 'all of India' : (regionFor(mine)?.name ?? mine)}</button>}
         <input type="search" aria-label="Search for your city" placeholder="Search for your city" value={q} onChange={e => setQ(e.target.value)} autoFocus={!mine} />

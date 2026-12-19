@@ -4,6 +4,7 @@ import { rpc } from '../lib/api'
 import { useSession } from '../lib/session'
 import { when } from '../lib/labels'
 import { BrandLogo } from '../components/Brand'
+import { HostVsListed } from '../components/HostVsListed'
 import { catOf } from '../lib/categories'
 import { Badge, Button, Card, ConfirmButton, ErrorNote, Loading, Note, useAction, useAsync, useTitle } from '../ui'
 
@@ -92,6 +93,7 @@ export function ClaimPage() {
         <p className="small muted">Counts only: we never show you who looked, and vendors’ names and numbers stay private until they apply to you.</p>
       </Card>}
 
+      <HostVsListed title="What changes if you host it here" />
       <Card>
         <h2>Your answer</h2>
         <div className="claim-choices">

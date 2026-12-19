@@ -3362,6 +3362,7 @@ export type Database = {
           p_cities?: string[]
           p_city?: string
           p_from?: string
+          p_hosted?: boolean
           p_limit?: number
           p_offset?: number
           p_original?: boolean
@@ -3386,6 +3387,7 @@ export type Database = {
           pricing_display: string
           published_at: string
           slug: string
+          stalls_left: number
           starts_at: string
           status: Database["public"]["Enums"]["event_status"]
           timezone: string
