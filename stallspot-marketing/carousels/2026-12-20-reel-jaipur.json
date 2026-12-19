@@ -1,0 +1,63 @@
+{
+  "series": "Jaipur Market Guide",
+  "caption": "Jaipur, Christmas to New Year 🌙\n3 markets from 23 Dec to 4 Jan, all open on 25 and 26 Dec. Details in our Jaipur market guide post.\nDates as published by organisers.\n\n#jaipur #pinkcity #hawamahal #jaipurdiaries #christmasmarket #rajasthan",
+  "source": "Facts from the Buzz market tracker, as in 2026-12-20-jaipur-guide.json: 3 Jaipur markets open 23 Dec 2026-4 Jan 2027 (Street & Soul Bazaar, The Winter Flea 2026, Royal Food Expo & Night Carnival); all 3 open on 25 and 26 Dec (computed). Footage: Pexels free licence, representative only: Hawa Mahal low angle and Hawa Mahal at night by Abhishek Shekhawat (16646786, 18063283), Patrika Gate by Dario Fernandez Ruz (6877251), street sitar player by Anil Sharma (31030028; tags say Jaipur/Amer, not confirmed). Left out: 'Jaipur street market at dusk' (37056813), a shop sign in shot names Ujjain; 'hand-painted pottery' (35310629), tagged Kolkata.",
+  "clips": {
+    "jp-hawa": {
+      "url": "https://videos.pexels.com/video-files/16646786/16646786-hd_1080_1920_30fps.mp4",
+      "by": "Abhishek Shekhawat",
+      "page": "https://www.pexels.com/video/low-angle-view-of-hawa-mahal-palace-in-jaipur-india-16646786/"
+    },
+    "jp-patrika": {
+      "url": "https://videos.pexels.com/video-files/6877251/6877251-hd_1920_1080_30fps.mp4",
+      "by": "Dario Fernandez Ruz",
+      "page": "https://www.pexels.com/video/low-angle-shot-of-patrika-gate-6877251/"
+    },
+    "jp-sitar": {
+      "url": "https://videos.pexels.com/video-files/31030028/13262336_1080_1920_60fps.mp4",
+      "by": "Anil Sharma",
+      "page": "https://www.pexels.com/video/traditional-indian-sitar-player-on-street-31030028/"
+    },
+    "jp-night": {
+      "url": "https://videos.pexels.com/video-files/18063283/18063283-uhd_1440_2560_60fps.mp4",
+      "by": "Abhishek Shekhawat",
+      "page": "https://www.pexels.com/video/hawamahal-at-night-18063283/"
+    }
+  },
+  "shots": [
+    {
+      "clip": "jp-hawa",
+      "start": 0.5,
+      "seconds": 4.2,
+      "eyebrow": "The Pink City",
+      "title": "<mark>Jaipur</mark>",
+      "size": 120
+    },
+    {
+      "clip": "jp-patrika",
+      "start": 0.5,
+      "seconds": 3.8,
+      "sub": "Christmas to New Year, 3 markets."
+    },
+    {
+      "clip": "jp-sitar",
+      "start": 6,
+      "seconds": 3.8,
+      "sub": "From 23 Dec to 4 Jan."
+    },
+    {
+      "clip": "jp-night",
+      "start": 1,
+      "seconds": 3.8,
+      "sub": "All three are open on 25 and 26 Dec."
+    },
+    {
+      "clip": "jp-night",
+      "start": 11,
+      "seconds": 4.6,
+      "eyebrow": "Christmas to New Year",
+      "title": "See you at the <mark>market</mark>",
+      "size": 104
+    }
+  ]
+}
