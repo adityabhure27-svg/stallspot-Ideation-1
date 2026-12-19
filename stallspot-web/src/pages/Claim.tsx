@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { rpc } from '../lib/api'
 import { useSession } from '../lib/session'
 import { when } from '../lib/labels'
-import { BrandLogo, catOf } from '../components/Brand'
+import { BrandLogo } from '../components/Brand'
+import { catOf } from '../lib/categories'
 import { Badge, Button, Card, ConfirmButton, ErrorNote, Loading, Note, useAction, useAsync, useTitle } from '../ui'
 
 /**

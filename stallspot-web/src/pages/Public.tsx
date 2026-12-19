@@ -9,7 +9,9 @@ import { StallPicker } from '../components/StallPicker'
 import { ConsentBox, consentMeta } from '../components/Consent'
 import { ReportEvent, SellerCard } from './Legal'
 import { QuickJoin, savePending, takePending } from '../components/QuickJoin'
-import { BrandLogo, catOf, Icon } from '../components/Brand'
+import { BrandLogo, Icon } from '../components/Brand'
+import { catOf } from '../lib/categories'
+import { eventSummary, THIN_DESCRIPTION, type SeoEvent } from '../lib/seo'
 import { Cover, SaveButton } from './Discover'
 import { NewPasswordForm } from '../components/Password'
 import { Badge, Button, Card, ErrorNote, Field, Loading, Note, Pills, useAction, useAsync, useTitle } from '../ui'
@@ -24,6 +26,20 @@ async function loadEvent(slug: string, uid?: string) {
     uid ? supabase.from('saved_events').select('event_id').eq('event_id', ev.id).eq('user_id', uid).maybeSingle() : Promise.resolve({ data: null }),
   ])
   return { ev, org: org.data, cats: cats.data ?? [], isSaved: !!saved.data }
+}
+
+/** The organizer's description, led by a factual one-line summary when the description is short
+    (built only from the event's own fields, so visitors and search engines get a readable overview). */
+function About({ ev, heading }: { ev: object; heading: string }) {
+  const e = ev as SeoEvent
+  const desc = (e.description ?? '').trim()
+  return (
+    <Card>
+      <h2>{heading}</h2>
+      {desc.length < THIN_DESCRIPTION && <p>{eventSummary(e)}</p>}
+      {desc && <p style={{ whiteSpace: 'pre-line' }}>{desc}</p>}
+    </Card>
+  )
 }
 
 type Action = null | 'enquiry' | 'callback' | 'book'
@@ -149,7 +165,7 @@ export function EventPage() {
               setLeadMsg(`About stall ${st.code}${st.zone ? ` (${st.zone})` : ''}: `); setAction('callback')
             } : undefined} /></Card></div>}
             <div id="about" className="ev-anchor stack">
-              {ev.description && <Card><h2>About this event</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.description}</p></Card>}
+              <About ev={ev} heading="About this event" />
               <Card>
                 <h2>Details</h2>
                 <dl className="kv">
@@ -239,7 +255,7 @@ function ListedEvent({ ev, isSaved }: { ev: ListedEv; isSaved: boolean }) {
       </section>
       <div className="split ev-split">
         <div className="main stack">
-          {ev.description && <Card><h2>About this market</h2><p style={{ whiteSpace: 'pre-line' }}>{ev.description}</p></Card>}
+          <About ev={ev} heading="About this market" />
           <Card>
             <h2>Book a stall with the organizer</h2>
             {(ev.pricing_display || ev.booking_info) && <dl className="kv">

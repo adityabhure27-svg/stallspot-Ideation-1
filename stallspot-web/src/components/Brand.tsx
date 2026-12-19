@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { catOf } from '../lib/categories'
 
 /** The official StallSpot logo (owner-supplied master, Dec 2026). Never typed text.
  *  light = black/red/yellow for white & cream · dark = white/red/yellow for navy · original = black/red/white rays for yellow.
@@ -52,19 +53,6 @@ export function Icon({ name, size = 20, filled = false, label }: { name: keyof t
 }
 
 /* ---------- categories ---------- */
-export const CATEGORIES: { key: string; label: string; icon: string; bg: string; fg: string }[] = [
-  { key: 'flea_market', label: 'Flea Markets', icon: 'bag', bg: '#FFF3B0', fg: '#7A5B00' },
-  { key: 'food_festival', label: 'Food Festivals', icon: 'food', bg: '#FDE4E6', fg: '#B01D24' },
-  { key: 'art_craft', label: 'Art & Craft', icon: 'palette', bg: '#E2ECF8', fg: '#1D4E89' },
-  { key: 'music', label: 'Music', icon: 'music', bg: '#EFEAFB', fg: '#4B3592' },
-  { key: 'spiritual', label: 'Spiritual', icon: 'lotus', bg: '#FFE6DC', fg: '#8A3417' },
-  { key: 'exhibition', label: 'Exhibitions', icon: 'easel', bg: '#DDF0EA', fg: '#1E5A4C' },
-  { key: 'lifestyle', label: 'Lifestyle', icon: 'sparkle', bg: '#FFF0D9', fg: '#7A4A00' },
-  { key: 'corporate', label: 'Office & Cafeteria Days', icon: 'store', bg: '#E8F1EE', fg: '#1E5A4C' },
-  { key: 'meetup', label: 'Meetups', icon: 'users', bg: '#E6F0FF', fg: '#1D4E89' },
-  { key: 'other', label: 'Other', icon: 'grid', bg: '#F3F4F6', fg: '#374151' },
-]
-export const catOf = (k?: string | null) => CATEGORIES.find(c => c.key === k) ?? CATEGORIES[CATEGORIES.length - 1]
 
 /* ---------- branded cover art (used until an organizer uploads a photo) ---------- */
 const PALETTES = [

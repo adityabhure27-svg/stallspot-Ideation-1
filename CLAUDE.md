@@ -4,13 +4,14 @@ This is the existing StallSpot product. Never create a new project, repository, 
 
 ## Infrastructure (use what exists)
 - **GitHub:** `adityabhure27-svg/stallspot-Ideation-1`. `main` = production (protected). Development branch: `develop`. Ordinary changes never go straight to `main`.
-- **Vercel:** project `stallspot.in` (id `prj_Ka2xcerHGzQ9w7k5uZHgXOCTg7lo`, renamed from `stallspot-webv2` on 14 Dec 2026; team `adhi-designs`), root directory `stallspot-web`. Pushes to `develop` produce preview deployments; `main` produces production. Never replace the project.
+- **Vercel:** project `stallspot.in` (id `prj_Ka2xcerHGzQ9w7k5uZHgXOCTg7lo`, renamed from `stallspot-webv2` on 14 Dec 2026; team `adhi-designs`), built from the repo root by `vercel.json` (installs and builds `stallspot-web`, serves `stallspot-web/dist`). Pushes to `develop` produce preview deployments; `main` produces production. Never replace the project.
 - **Live site:** https://stallspot.in is served by this project's production (from `main`) since 14 Dec 2026, on the StallSpot Dev database below; `www.stallspot.in` redirects to it (308). Releases: the owner merges a PR `develop` → `main` on GitHub (base: main ← compare: develop).
 - **Supabase:** StallSpot Dev (`fyqdyvkrxywhzerdcunx`, Mumbai). Do not touch the live StallSpot project (`xsqpxdpcwfpjjxjlmdzi`) or its data unless the owner explicitly says so.
 - **Secrets:** only `VITE_SUPABASE_URL` and the publishable `VITE_SUPABASE_ANON_KEY` reach the browser, via Vercel env vars / local `.env` (git-ignored). Never commit `.env`. Never put the service-role key in frontend code.
 
 ## Layout
 - `stallspot-web/` — Vite + React 18 + TypeScript + supabase-js. Pages in `src/pages/` (Discover, Public, Vendor, Organizer, Staff, Admin), shell in `src/App.tsx`, tokens in `src/styles.css`, brand assets in `public/brand/` (official logo master: `stallspot-logo-master.jpg`). Generated DB types live only in `src/lib/database.types.ts`. Upload limits live in `UPLOADS` in `src/lib/api.ts` and must match the storage buckets in migration 0700.
+- `api/` — Vercel functions: `page.ts` writes each public page's title, description, preview image, canonical link and Event data into the HTML (real 404s for unknown addresses); `sitemap.ts` serves `/sitemap.xml` from the database. Shared logic in `stallspot-web/src/lib/seo.ts`. Routing in the root `vercel.json`.
 - `stallspot-backend/` — versioned migrations in `supabase/migrations/`, SQL tests in `tests/`, docs in `docs/`.
 
 ## Workflow for every request

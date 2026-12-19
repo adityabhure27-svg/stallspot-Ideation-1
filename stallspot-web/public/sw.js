@@ -16,7 +16,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(SHELL).then(c => c.put('/', copy)).catch(() => {}); return res
+      if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put('/', copy)).catch(() => {}) }
+      return res
     }).catch(async () => (await caches.match('/')) || (await caches.match('/offline.html'))))
     return
   }
