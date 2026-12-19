@@ -1,0 +1,166 @@
+{
+  "series": "Jaipur Market Guide",
+  "series_short": "Market guide",
+  "caption": "What's on in Jaipur, 23 Dec – 4 Jan 🗓️\n3 markets for Christmas and New Year, and all three are open on 25 and 26 Dec. Swipe for details.\nDates as published by organisers.\n\n#jaipurmarkets #jaipurevents #thingstodoinjaipur #jaipur #christmasmarket #fleamarket",
+  "source": "Buzz market tracker (Supabase tvzgaauegzwntpvmdhdr, public.buzz_events), queried 19 Dec 2026 for Day 2 (20 Dec): India, Jaipur, dated events open on any day from 20 Dec 2026 = 3 (Street & Soul Bazaar 23 Dec-4 Jan, VT Road Ground, Mansarovar; The Winter Flea 2026 24-26 Dec, BM Birla Auditorium, C-Scheme, from Rs 799; Royal Food Expo & Night Carnival - Grand Winter Flea 25 Dec-1 Jan, VT Ground, Mansarovar, stall Rs 12,000/sqm standard, Rs 14,000/sqm premium). All 3 open on 25 and 26 Dec (computed). No recurring Jaipur rows. Chennai, Bengaluru (3 each) and Kolkata (2) also below 4; Jaipur chosen for Day 2 because all its markets are still ahead. Names, venues, dates, entry and stall rates copied from the rows. Photos: free Unsplash licence, representative only.",
+  "photos": {
+    "cover": {
+      "id": "photo-1545126178-862cdb469409",
+      "by": "Kirti Kalla",
+      "page": "https://unsplash.com/photos/JRhvllDBhzs"
+    },
+    "entrance": {
+      "id": "photo-1766077683837-86a374a648d7",
+      "by": "Harshit Katiyar",
+      "page": "https://unsplash.com/photos/G5ElSIXPNSE"
+    },
+    "textile": {
+      "id": "photo-1763291966927-740c48e6afe5",
+      "by": "Harshit Katiyar",
+      "page": "https://unsplash.com/photos/BnD28_26kQo"
+    },
+    "lamps": {
+      "id": "photo-1519913974306-4c20d7349ee5",
+      "by": "Derek Story",
+      "page": "https://unsplash.com/photos/yEvzrtqDga8"
+    },
+    "food": {
+      "id": "photo-1788620644598-58fe1354bf2a",
+      "by": "Zoshua Colah",
+      "page": "https://unsplash.com/photos/ZAYgCcPoetQ"
+    },
+    "sandals": {
+      "id": "photo-1645944235766-54aade0e09bf",
+      "by": "Aashish Pareek",
+      "page": "https://unsplash.com/photos/VcMOjFD3k1E"
+    }
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "photo": "cover",
+      "dates": "23 Dec 2026 – 4 Jan 2027",
+      "title": "What's on in <mark style=\"white-space:nowrap\">Jaipur</mark>",
+      "facts": [
+        [
+          "3",
+          "markets, Christmas to New Year"
+        ],
+        [
+          "2",
+          "in Mansarovar"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "photo": "entrance",
+      "kicker": "Coming up",
+      "title": "Christmas to <mark>New Year</mark>",
+      "groups": [
+        {
+          "label": "From 23 Dec",
+          "rows": [
+            [
+              "Street & Soul Bazaar",
+              "VT Road Ground, Mansarovar",
+              "23 Dec – 4 Jan"
+            ]
+          ]
+        },
+        {
+          "label": "Christmas week",
+          "rows": [
+            [
+              "The Winter Flea 2026",
+              "BM Birla Auditorium, C-Scheme",
+              "24–26 Dec"
+            ],
+            [
+              "Royal Food Expo & Night Carnival",
+              "VT Ground, Mansarovar",
+              "25 Dec – 1 Jan"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "textile",
+      "tag": "From 23 Dec",
+      "title": "Street & Soul Bazaar",
+      "rows": [
+        [
+          "When",
+          "23 December – 4 January"
+        ],
+        [
+          "Where",
+          "VT Road Ground, Mansarovar"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "lamps",
+      "tag": "24 – 26 Dec",
+      "title": "The Winter Flea 2026",
+      "rows": [
+        [
+          "When",
+          "24 – 26 December"
+        ],
+        [
+          "Where",
+          "BM Birla Auditorium, C-Scheme"
+        ],
+        [
+          "Entry",
+          "From ₹799"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "food",
+      "tag": "25 Dec – 1 Jan",
+      "title": "Royal Food Expo & Night Carnival",
+      "sub": "Grand Winter Flea",
+      "rows": [
+        [
+          "When",
+          "25 December – 1 January"
+        ],
+        [
+          "Where",
+          "VT Ground, Mansarovar"
+        ]
+      ]
+    },
+    {
+      "type": "notes",
+      "photo": "sandals",
+      "title": "Good to know",
+      "items": [
+        [
+          "All three on Christmas",
+          "Every market here is open on 25 and 26 Dec."
+        ],
+        [
+          "Two in Mansarovar",
+          "Street & Soul Bazaar (VT Road Ground) and the Royal Food Expo (VT Ground) are both in Mansarovar."
+        ],
+        [
+          "Selling at one?",
+          "Royal Food Expo lists stalls at ₹12,000/sq m (standard) and ₹14,000/sq m (premium)."
+        ],
+        [
+          "Check before you go",
+          "Timings and entry can change. The organiser's page has the latest."
+        ]
+      ],
+      "close": "Save this for the holidays."
+    }
+  ]
+}
