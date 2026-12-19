@@ -1,0 +1,236 @@
+{
+  "series": "Delhi NCR Market Guide",
+  "caption": "Delhi NCR market guide: 19 to 28 December.\n9 markets are on across New Delhi, Gurugram and Noida over the next ten days, from Dastkar's Winter Mela in Chhatarpur to a Christmas carnival on a farm in Noida.\nTwo of them share JLN Stadium this weekend (Gate 1 and Gate 14), and Desi Oon Bazaar ends on Sunday.\nSave this for the weekend and send it to whoever you're going with.\n\nDates and entry as published by the organisers. Photos are representative.\n\n#delhimarkets #delhievents #thingstodoindelhi #delhincr #gurugram #noida #fleamarket #christmasmarket",
+  "source": "Buzz market tracker (Supabase tvzgaauegzwntpvmdhdr, public.buzz_events), queried 19 Dec 2026: India, New Delhi / Gurugram / Noida / Faridabad. Dated events open on any day 19-28 Dec 2026 = 9 (New Delhi 6, Gurugram 2, Noida 1). Recurring: Banjara Market, Gurugram, daily, free. Upcoming: Surajkund International Crafts Mela, 1-14 Feb 2027. Names, venues, dates and entry copied from the rows; each row's source link is in the tracker. Photos: free Unsplash licence, representative only (not of these events), credited on each slide.",
+  "photos": {
+    "cover": {
+      "id": "photo-1760782065835-a6a5e06509c3",
+      "by": "Zoshua Colah",
+      "page": "https://unsplash.com/photos/Ha03VS7mgmo"
+    },
+    "weekend": {
+      "id": "photo-1765044203136-fa42c59771ff",
+      "by": "Denise Jans",
+      "page": "https://unsplash.com/photos/d0sB-mg46Cw"
+    },
+    "lamps": {
+      "id": "photo-1762173886363-de541417e48e",
+      "by": "Kushali Bhagat",
+      "page": "https://unsplash.com/photos/lmkp4jfmy4Q"
+    },
+    "oon": {
+      "id": "photo-1670764732222-e787bccd934f",
+      "by": "Edo",
+      "page": "https://unsplash.com/photos/dHJ7ACrfRQ0"
+    },
+    "lights": {
+      "id": "photo-1608991969807-3833f043d0ca",
+      "by": "Yana Lysenko",
+      "page": "https://unsplash.com/photos/DuL_c3Ay2to"
+    },
+    "banjara": {
+      "id": "photo-1772648892987-d61017c13073",
+      "by": "Navya B",
+      "page": "https://unsplash.com/photos/__sG4YQtHtM"
+    },
+    "puppets": {
+      "id": "photo-1766585705105-803ea65bce82",
+      "by": "Neelam Bharti",
+      "page": "https://unsplash.com/photos/CXscqa374aI"
+    },
+    "textile": {
+      "id": "photo-1766585749270-441fb7a3a11f",
+      "by": "Neelam Bharti",
+      "page": "https://unsplash.com/photos/tal4BRRWiwc"
+    }
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "photo": "textile",
+      "kicker": "Market guide",
+      "title": "What's on in <em>Delhi NCR</em>",
+      "dates": "19 – 28 December 2026",
+      "facts": [
+        [
+          "9",
+          "markets in the next ten days"
+        ],
+        [
+          "3",
+          "cities: Delhi, Gurugram, Noida"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "photo": "weekend",
+      "kicker": "This weekend",
+      "title": "Sat 19 & Sun 20 Dec",
+      "groups": [
+        {
+          "label": "Both days",
+          "rows": [
+            [
+              "The Sorbet Soiree Christmas Market",
+              "JLN Stadium, Gate 1",
+              "₹199 onwards"
+            ],
+            [
+              "Boho Bazaar, Christmas Edition",
+              "JLN Stadium, Gate 14",
+              "Early bird from ₹399"
+            ]
+          ]
+        },
+        {
+          "label": "Saturday only",
+          "rows": [
+            [
+              "MyDelhi Events Winter Soirée",
+              "Punjabi Bagh Club, Front Lawn",
+              "Free"
+            ],
+            [
+              "The Great Christmas Carnival",
+              "Excelsior American School, Sec 43, Gurugram",
+              "Free"
+            ]
+          ]
+        },
+        {
+          "label": "Sunday only",
+          "rows": [
+            [
+              "Artworm Collective 2026",
+              "Museo Camera, DLF Phase IV, Gurugram",
+              "Free"
+            ],
+            [
+              "Ikigai Christmas Carnival & Food Festival",
+              "Ikigai Farm, Sec 134, Noida",
+              "₹199 / ₹149 kids"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "lamps",
+      "tag": "On till 28 Dec",
+      "title": "Dastkar: The Winter Mela",
+      "rows": [
+        [
+          "When",
+          "17 – 28 December"
+        ],
+        [
+          "Where",
+          "Dastkar Nature Bazaar, Andheria Modh, Chhatarpur"
+        ],
+        [
+          "Entry",
+          "Tickets at the venue"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "oon",
+      "tag": "Last weekend",
+      "title": "Desi Oon Bazaar",
+      "sub": "Charvaha Utsav",
+      "rows": [
+        [
+          "When",
+          "11 – 20 December, ends this Sunday"
+        ],
+        [
+          "Where",
+          "Triveni Kala Sangam, 205 Tansen Marg"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "lights",
+      "tag": "Till 27 Dec",
+      "title": "Zoofari Christmas Wonderland",
+      "rows": [
+        [
+          "When",
+          "18 – 27 December"
+        ],
+        [
+          "Where",
+          "Republic of Zoofari, Mandi"
+        ],
+        [
+          "Entry",
+          "From ₹2,999 (BookMyShow)"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "banjara",
+      "tag": "Every day",
+      "title": "Banjara Market, Gurugram",
+      "rows": [
+        [
+          "When",
+          "Open daily"
+        ],
+        [
+          "Where",
+          "Bani Mandir Gaushala Rd, Ghatta Kanarpur, Sector 58"
+        ],
+        [
+          "Entry",
+          "Free"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "puppets",
+      "tag": "Save the date",
+      "title": "Surajkund International Crafts Mela",
+      "rows": [
+        [
+          "When",
+          "1 – 14 February 2027"
+        ],
+        [
+          "Where",
+          "Surajkund Mela Grounds, Faridabad"
+        ]
+      ]
+    },
+    {
+      "type": "notes",
+      "photo": "cover",
+      "title": "Good to know",
+      "items": [
+        [
+          "Two markets, one stadium",
+          "Sorbet Soiree (Gate 1) and Boho Bazaar (Gate 14) are both at JLN Stadium on 19–20 Dec."
+        ],
+        [
+          "Last call",
+          "Desi Oon Bazaar at Triveni Kala Sangam ends on Sunday, 20 Dec."
+        ],
+        [
+          "Free to walk in",
+          "MyDelhi Winter Soirée, The Great Christmas Carnival, Artworm Collective and Banjara Market."
+        ],
+        [
+          "Check before you go",
+          "Timings and entry can change. The organiser's page has the latest."
+        ]
+      ],
+      "close": "Save this for the weekend."
+    }
+  ]
+}
