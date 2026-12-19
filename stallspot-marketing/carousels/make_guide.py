@@ -3,7 +3,7 @@
 Usage:  python3 make_guide.py spec.json OUT_DIR
 
 Knowledge-post look in StallSpot's identity (owner, 19 Dec 2026): real photography under frosted-glass cards, the StallSpot
-logo (stallspot-web/public/brand), brand yellow/red/coral with navy ink, Plus Jakarta Sans + Inter. No cartoons, no launch
+logo (stallspot-web/public/brand/stallspot-logo-dark.png: white "stall", placed straight on the photo, never in a box), brand yellow/red/coral with navy ink, Plus Jakarta Sans + Inter. No cartoons, no launch
 lines, no website plugs, no photo-library names on the slides. One city per post; facts only from the Buzz market tracker.
 Photos: free-licence Unsplash only (source kept in the spec, not shown), labelled "Representative photo" on the slide.
 They are downloaded into OUT_DIR/../.photos (git-ignored) from images.unsplash.com by id.
@@ -41,7 +41,9 @@ mark{background:linear-gradient(180deg,transparent 58%,var(--y) 58%);color:inher
 .rep{position:absolute;font-size:16px;color:rgba(255,255,255,.88);text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .top{position:absolute;left:56px;right:56px;top:52px;display:flex;justify-content:space-between;align-items:center}
 .foot{position:absolute;left:56px;right:56px;bottom:44px;display:flex;justify-content:space-between;align-items:center}
-.foot .chip{font-family:'Plus Jakarta Sans';font-weight:700;font-size:20px;color:var(--ink)}
+.mark-logo{display:block;filter:drop-shadow(0 2px 12px rgba(0,0,0,.45)) drop-shadow(0 0 2px rgba(0,0,0,.25))}
+.label{font-family:'Plus Jakarta Sans';font-weight:700;font-size:19px;letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35);display:flex;align-items:center;gap:12px}
+.label i{width:10px;height:10px;border-radius:50%;background:var(--y);box-shadow:0 0 0 3px rgba(254,207,3,.25)}
 """
 
 
@@ -60,19 +62,20 @@ def photo_uri(spec, key, cache):
 
 
 LOGO = None
-def logo(h=64):
+def logo(h=74):
     global LOGO
-    LOGO = LOGO or img_uri(os.path.join(BRAND, 'stallspot-logo-light.png'), 'image/png')
-    return f'<img src="{LOGO}" style="height:{h}px;display:block">'
+    LOGO = LOGO or img_uri(os.path.join(BRAND, 'stallspot-logo-dark.png'), 'image/png')
+    return f'<img src="{LOGO}" class="mark-logo" style="height:{h}px">'
 
 
 def top(spec, s):
-    return f'<div class="top"><div class="glass chip" style="padding:8px 26px 10px">{logo(58)}</div>' \
-           f'<div class="glass chip eyebrow" style="font-size:20px">{esc(s.get("kicker") or spec["series_short"])}</div></div>'
+    return '<div style="position:absolute;left:0;right:0;top:0;height:280px;background:linear-gradient(180deg,rgba(10,12,20,.62),rgba(10,12,20,.28) 55%,rgba(10,12,20,0))"></div>' \
+           f'<div class="top"><div style="position:relative"><div style="position:absolute;left:-90px;top:-70px;width:420px;height:230px;background:radial-gradient(closest-side,rgba(10,12,20,.6),rgba(10,12,20,.3) 55%,rgba(10,12,20,0))"></div><div style="position:relative">{logo(74)}</div></div><div class="label"><i></i>{esc(s.get("kicker") or spec["series_short"])}</div></div>'
 
 
 def foot(spec, i, n):
-    return f'<div class="foot"><div class="glass chip">{esc(spec["series"])}</div><div class="glass chip">{i} / {n}</div></div>'
+    return '<div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(0deg,rgba(10,12,20,.55),rgba(10,12,20,0))"></div>' \
+           f'<div class="foot"><div class="label">{esc(spec["series"])}</div><div class="label">{i:02d} / {n:02d}</div></div>'
 
 
 def rep(top_px, right=60): return f'<div class="rep" style="top:{top_px}px;right:{right}px">Representative photo</div>'
@@ -84,7 +87,7 @@ def cover(spec, s, uri, i, n):
                     f'<div style="font-size:25px;line-height:1.3;margin-top:6px;font-weight:600">{esc(b)}</div></div>' for a, b in s['facts'])
     return f'''<div class="bg" style="background-image:url({uri})"></div><div class="wash"></div>
 <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.15),rgba(16,23,42,0) 30%,rgba(16,23,42,.25))"></div>
-{top(spec, s)}{rep(150)}
+{top(spec, s)}{rep(146)}
 <div class="glass" style="position:absolute;left:56px;right:56px;bottom:124px;padding:44px 44px 40px">
   <div class="eyebrow">{esc(s['dates'])}</div>
   <div class="h" style="font-size:100px;line-height:1.02;margin-top:14px">{s['title']}</div>
@@ -117,7 +120,7 @@ def feature(spec, s, uri, i, n):
     sub = f'<div style="font-size:30px;color:var(--ink2);margin-top:8px;font-weight:600">{esc(s["sub"])}</div>' if s.get('sub') else ''
     return f'''<div class="bg" style="background-image:url({uri})"></div><div class="wash" style="opacity:.7"></div>
 <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.2),rgba(16,23,42,0) 25%,rgba(16,23,42,.1) 55%,rgba(16,23,42,.35))"></div>
-{top(spec, s)}{rep(150)}
+{top(spec, s)}{rep(146)}
 <div class="glass" style="position:absolute;left:56px;right:56px;bottom:124px;padding:40px 44px 26px">
   <span class="pill">{esc(s['tag'])}</span>
   <div class="h" style="font-size:72px;line-height:1.02;margin-top:20px">{esc(s['title'])}</div>{sub}
