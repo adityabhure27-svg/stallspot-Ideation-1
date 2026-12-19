@@ -13,8 +13,3 @@ export const loadLegal = () => (cache ??= rpc('get_legal_info', {}).then(v => (v
 export const clearLegalCache = () => { cache = null }
 
 /** Pages under /legal, in footer order. */
-export const LEGAL_DOCS: [slug: string, title: string][] = [
-  ['terms', 'Terms of Use'], ['privacy', 'Privacy Policy'], ['organizer-terms', 'Organizer Terms'], ['vendor-terms', 'Vendor Terms'],
-  ['refunds', 'Refunds & Cancellation'], ['community', 'Community Guidelines'], ['cookies', 'Cookies & Storage'],
-  ['grievance', 'Grievances & Contact'], ['licences', 'Licences & Credits'],
-]

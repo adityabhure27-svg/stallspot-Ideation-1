@@ -1,0 +1,147 @@
+{
+  "series": "StallSpot Stories 01: Numaish (Hindi)",
+  "caption": "Hyderabad ki Numaish 1938 mein sirf lagbhag 50 stalls se shuru hui thi, Public Gardens mein. Pichhle saal Nampally mein 1,000 se zyada vendors aaye.\n86vi Numaish 1 January se. Aapka plan kya hai: pehle khaana ya pehle shopping? Comment karo!\nFollow StallSpot for India's market calendar.\n\n#Numaish #Hyderabad #Nampally #HyderabadEvents #fleamarket #smallbusinessindia #stallspot",
+  "source": "Wikipedia 'Numaish' (1938 start, Numaish Masnuat-e-Mulki, Osmania Graduates Association's Economic Committee, about 50 stalls at Public Gardens, Nampally from 1946, 1 Jan-15 Feb); Siasat archive 'Hyderabad's famous Numaish had a humble beginning' (about 50 kiosks, first edition 10 days, moved 1946 near the railway station, common platform for local industries); Siasat 2026 'Numaish opens in Hyderabad, over 1,000 vendors set up stalls'; Buzz tracker row 'Numaish 2027 (86th All India Industrial Exhibition)', 1 Jan-15 Feb 2027, dates as published by organisers. Photos: Unsplash licence, generic Hyderabad and fair photos (not of Numaish itself).",
+  "voice": "hm_psi",
+  "speed": 1.0,
+  "photos": {
+    "charminar_crowd": {
+      "url": "https://images.unsplash.com/photo-1787044050216-19d30c0aeaf5?auto=format&fit=max&w=1600&q=85",
+      "credit": "Mr Cool Hitman / Unsplash"
+    },
+    "charminar": {
+      "url": "https://images.unsplash.com/photo-1787043940937-4c6f89b92bdf?auto=format&fit=max&w=1600&q=85",
+      "credit": "Mr Cool Hitman / Unsplash"
+    },
+    "street_night": {
+      "url": "https://images.unsplash.com/photo-1589820745312-e04227bf8843?auto=format&fit=max&w=1600&q=85",
+      "credit": "Aman Upadhyay / Unsplash"
+    },
+    "fair_aerial": {
+      "url": "https://images.unsplash.com/photo-1738488640492-bc8539d2d1cd?auto=format&fit=max&w=1600&q=85",
+      "credit": "Gaurav Yadav / Unsplash"
+    },
+    "lights_crowd": {
+      "url": "https://images.unsplash.com/photo-1770049770541-b131e8d714c8?auto=format&fit=max&w=1600&q=85",
+      "credit": "Pratik Dugam / Unsplash"
+    },
+    "carved": {
+      "url": "https://images.unsplash.com/photo-1644384361246-2dc1e2672061?auto=format&fit=max&w=1600&q=85",
+      "credit": "Daniil Zameshaev / Unsplash"
+    },
+    "wheel": {
+      "url": "https://images.unsplash.com/photo-1728659964703-4ba9f849d52b?auto=format&fit=max&w=1600&q=85",
+      "credit": "yash rai / Unsplash"
+    }
+  },
+  "scenes": [
+    {
+      "type": "title",
+      "photo": "charminar_crowd",
+      "kicker": "STALLSPOT STORIES · 01",
+      "top": "NUMAISH",
+      "mid": "shuru hui sirf",
+      "big": "50 STALLS",
+      "vo": "Arre Hyderabad, suno! Numaish ki shuruaat sirf *pachaas* stalls se hui thi.",
+      "say": "अरे हैदराबाद, सुनो! नुमाइश की शुरुआत सिर्फ पचास स्टॉल्स से हुई थी."
+    },
+    {
+      "type": "photo",
+      "photo": "charminar",
+      "label": "1938",
+      "vo": "Pachaas! Socho zara. Hyderabad, 1938.",
+      "say": "पचास! सोचो ज़रा. हैदराबाद, उन्नीस सौ अड़तीस."
+    },
+    {
+      "type": "type",
+      "kicker": "THE IDEA",
+      "lines": [
+        "OSMANIA GRADUATES'",
+        "ASSOCIATION:",
+        "A FAIR FOR",
+        "LOCAL INDUSTRY"
+      ],
+      "vo": "Osmania ke kuch graduates ko ek idea aaya. Kyun na apne _local_ karigaron aur karobariyon ko ek jagah laaya jaaye?",
+      "say": "उस्मानिया के कुछ ग्रैजुएट्स को एक आइडिया आया. क्यों न अपने लोकल कारीगरों और कारोबारियों को एक जगह लाया जाए?"
+    },
+    {
+      "type": "equals",
+      "left": "NUMAISH",
+      "right": "EXHIBITION",
+      "note": "Numaish Masnuat-e-Mulki: an exhibition of local products",
+      "vo": "Aur naam rakha, *Numaish*. Matlab, exhibition.",
+      "say": "और नाम रखा, नुमाइश. मतलब, एग्ज़िबिशन."
+    },
+    {
+      "type": "type",
+      "kicker": "THE FIRST ONE",
+      "lines": [
+        "PUBLIC GARDENS",
+        "ABOUT 50 STALLS",
+        "10 DAYS"
+      ],
+      "stamp": "1938",
+      "vo": "Pehla saal? Public Gardens. Lagbhag pachaas stalls. Bas das din. Bas itna hi!",
+      "say": "पहला साल? पब्लिक गार्डन्स. लगभग पचास स्टॉल्स. बस दस दिन. बस इतना ही!"
+    },
+    {
+      "type": "print",
+      "photo": "street_night",
+      "label": "1946",
+      "vo": "Phir 1946 mein, Numaish shift hui Nampally. Bilkul railway station ke paas.",
+      "say": "फिर उन्नीस सौ छियालीस में, नुमाइश शिफ्ट हुई नामपल्ली. बिल्कुल रेलवे स्टेशन के पास."
+    },
+    {
+      "type": "stat",
+      "a": "50",
+      "a_label": "stalls in 1938",
+      "b": "1,000+",
+      "b_label": "vendors in 2026",
+      "vo": "Ab zara socho. Tab pachaas stalls... Aur pichhle saal? *Hazaar* se zyada vendors!",
+      "say": "अब ज़रा सोचो. तब पचास स्टॉल्स... और पिछले साल? हज़ार से ज़्यादा वेंडर्स!"
+    },
+    {
+      "type": "photo",
+      "photo": "fair_aerial",
+      "label": "46 DAYS",
+      "zoom": "out",
+      "vo": "Poore chhiyalees din ka mela. Ek January se pandrah February tak.",
+      "say": "पूरे छियालीस दिन का मेला. एक जनवरी से पंद्रह फ़रवरी तक."
+    },
+    {
+      "type": "print",
+      "photo": "carved",
+      "tilt": 2,
+      "vo": "Aur mera favourite part? 1938 wala idea aaj bhi wahi hai. _Local_ karigar, ek platform.",
+      "say": "और मेरा फ़ेवरेट पार्ट? उन्नीस सौ अड़तीस वाला आइडिया आज भी वही है. लोकल कारीगर, एक प्लेटफ़ॉर्म."
+    },
+    {
+      "type": "poll",
+      "question": "Numaish mein pehle kya?",
+      "options": [
+        "PEHLE KHAANA",
+        "PEHLE SHOPPING"
+      ],
+      "vo": "Toh batao. Numaish mein pehle kya, khaana ya shopping? Comment karo!",
+      "say": "तो बताओ. नुमाइश में पहले क्या, खाना या शॉपिंग? कमेंट करो!"
+    },
+    {
+      "type": "end",
+      "photo": "wheel",
+      "top": "NUMAISH 2027",
+      "mid": "1 January se, Nampally",
+      "did": "DID YOU KNOW THIS?",
+      "follow": "FOLLOW",
+      "note": "India's market calendar · stallspot.in",
+      "vo": "86vi Numaish khul rahi hai ek January ko. India ke market calendar ke liye, follow karo StallSpot.",
+      "say": "छियासीवीं नुमाइश खुल रही है एक जनवरी को. इंडिया के मार्केट कैलेंडर के लिए, फ़ॉलो करो स्टॉल स्पॉट."
+    }
+  ],
+  "lang": "hi",
+  "tts": {
+    "engine": "elevenlabs",
+    "model": "elevenlabs/eleven-v3",
+    "voice": "4BoDaQ6aygOP6fpsUmJe",
+    "voice_name": "Raghav (ElevenLabs Hindi library: calm, confident, engaging)"
+  }
+}

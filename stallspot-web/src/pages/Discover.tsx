@@ -4,7 +4,9 @@ import { supabase } from '../lib/supabase'
 import { friendlyError, likeText, must, ok } from '../lib/api'
 import { useSession } from '../lib/session'
 import { MODE, when } from '../lib/labels'
-import { BrandLogo, CATEGORIES, catOf, CoverArt, HeroArt, Icon } from '../components/Brand'
+import { BrandLogo, CoverArt, HeroArt, Icon } from '../components/Brand'
+import { CATEGORIES, catOf } from '../lib/categories'
+import { coverSrcSet } from '../lib/seo'
 import { CityArt, cityKey } from '../components/CityArt'
 import { PILLARS } from '../lib/family'
 import { ALL_INDIA, openCityPicker, regionFor, useMyCity } from '../lib/city'
@@ -79,7 +81,8 @@ export function SaveButton({ row, className = 'icon-btn save', withText = false 
 
 export function Cover({ row, wide = false }: { row: { id: string; category?: string | null; cover_image_path?: string | null; city?: string | null }; wide?: boolean }) {
   const url = coverUrl(row.cover_image_path)
-  return url ? <img src={url} alt="" loading="lazy" /> : cityKey(row.city) ? <CityArt city={row.city} wide={wide} /> : <CoverArt seed={row.id} category={row.category} wide={wide} />
+  // Phones get a 400–800 px copy instead of the 1200 px original (cards are ~360 px wide).
+  return url ? <img src={url} srcSet={coverSrcSet(url)} sizes={wide ? '(max-width: 900px) 100vw, 900px' : '(max-width: 640px) 92vw, 380px'} alt="" loading="lazy" decoding="async" /> : cityKey(row.city) ? <CityArt city={row.city} wide={wide} /> : <CoverArt seed={row.id} category={row.category} wide={wide} />
 }
 
 export function EventCard({ e }: { e: DiscoverRow }) {
@@ -326,7 +329,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const mine = useMyCity()
   // Your city applies unless the link names a city, asks for all of India, or this is the Saved list.
   const region = !savedOnly && !city && !india ? regionFor(mine) : null
-  useTitle(savedOnly ? 'Saved events' : [category && catOf(category).label, city && `in ${city}`].filter(Boolean).join(' ') || 'Explore events')
+  useTitle(savedOnly ? 'Saved events' : category || city ? `${category ? catOf(category).label : 'Markets, festivals and pop-ups'}${city ? ` in ${city}` : ''}` : 'Explore events')  // same wording as the server-rendered title (lib/seo.ts)
   const sort = (sp.get('sort') === 'newest' ? 'newest' : 'soonest') as 'soonest' | 'newest'
   const cityQ = useAsync(cities, [])
   const [rows, setRows] = useState<DiscoverRow[] | null>(null)

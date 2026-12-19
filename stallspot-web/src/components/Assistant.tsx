@@ -9,7 +9,7 @@ import { rowCodes } from '../lib/stalls'
 import { parseDate, searchHelp, understand, type HelpItem, type Intent } from '../lib/assistant'
 import { GROUPS } from '../pages/Help'
 import { discover, type DiscoverRow } from '../pages/Discover'
-import { CATEGORIES } from './Brand'
+import { CATEGORIES } from '../lib/categories'
 import { consentMeta } from './Consent'
 import { Badge, Button } from '../ui'
 

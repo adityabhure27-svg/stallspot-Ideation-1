@@ -1,6 +1,7 @@
 """StallSpot story reels: short documentary-style stories about markets, events and brands.
 
-Usage:  python3 make_story.py spec.json out.mp4 [--stills DIR]
+Usage:  python3 make_story.py spec.json out.mp4 [--stills DIR] [--offline]
+        --offline uses the built-in voice even when the spec asks for ElevenLabs.
         --stills writes one PNG per scene (at 80% of the scene) to check layout before the full render.
 
 Look: warm dark "archive desk", real photos with slow push-ins (free-licence or sent to us by the brand/organiser, never
@@ -8,7 +9,7 @@ taken from social media without permission), photos as prints, typewriter notes,
 (*word* = yellow, _word_ = italic serif), a poll card and a follow card. Voice and sound effects reuse make_reel.py;
 the music bed and hits are original and made here.
 
-Spec: {"series", "voice", "speed", "caption", "source",
+Spec: {"series", "voice", "speed", "lang" ("en-us" or "hi": then "say" is Devanagari, "vo" the Hinglish captions), "caption", "source",
        "photos": {"key": {"url": "https://images.unsplash.com/photo-...", "credit": "Name / Unsplash"}},
        "scenes": [{"type": ..., "vo": "...", "say"?: "...", "label"?: "TOP TEXT", "kicker"?: "small line"}, ...]}
   title  {photo, kicker, top, mid, big}           hook: photo + headline block
@@ -20,7 +21,7 @@ Spec: {"series", "voice", "speed", "caption", "source",
   poll   {question, options: [x, y]}               comment prompt
   end    {photo, top, mid, did, follow, note}      closing card
 """
-import json, math, os, subprocess, sys, tempfile, hashlib, urllib.request, io
+import json, math, os, subprocess, sys, tempfile, hashlib, urllib.request, urllib.error, io
 import numpy as np
 import cairocffi as cairo
 from PIL import Image, ImageEnhance
@@ -33,7 +34,7 @@ LOGO = os.path.join(HERE, '..', '..', 'stallspot-web', 'public', 'brand', 'stall
 CACHE = os.path.expanduser('~/.cache/stallspot-photos')
 DISPLAY, SERIF, TYPE, SANS = 'Unbounded', 'Instrument Serif', 'Special Elite', 'Poppins'
 CREAM, YELLOW, RED, INK, PAPER = '#F4EDE1', '#FECF03', '#DE252D', '#1B1510', '#EFE6D5'
-LEAD, TAIL = 0.08, 0.3
+LEAD, TAIL = 0.35, 0.25
 CAP_Y = 1330
 
 
@@ -307,37 +308,71 @@ def captions(cr, s, t):
 # ---------- sound ----------
 # Delivery (owner, 17 Dec 2026): a bold radio-jockey storyteller, not a script reader. Pace changes by line: punchy
 # one- or two-word lines land slower with a beat after them, questions sit back, build-ups run faster, and a line
-# ending in "..." gets a dramatic pause. The voice gets a radio chain: warmth, presence, compression, light drive.
-def deliver(scenes, voice, base):
+# ending in "..." gets a dramatic pause. 18 Dec: owner found it robotic, so each scene is now one take with light
+# processing, a small room and breaths; a human or ElevenLabs voice is the real fix (see README).
+def deliver(scenes, voice, base, lang='en-us'):
+    """Each scene is spoken in one take, so the model keeps a natural flow across sentences (sentence-by-sentence
+    synthesis sounded read out). Caption timings are spread over the take by sentence length."""
     k = R.kokoro(); style = R.voice_style(k, voice); out = []
     for s in scenes:
         text_ = s.get('say') or s.get('vo', '').replace('*', '').replace('_', '')
         if not text_: out.append((np.zeros(0, np.float32), [])); continue
-        parts, segs, t = [], [], 0.0
-        for sent in R.sentences(text_):
-            n = len(sent.split())
-            sp = base * (0.9 if n <= 2 else (0.98 if sent.endswith('?') else 1.1))
-            pause = 0.45 if sent.endswith('...') else (0.3 if n <= 2 or sent.endswith('!') else 0.1)
-            a, sr = k.create(sent, voice=style, speed=sp, lang='en-us')
-            a = np.interp(np.arange(0, len(a) * SR / sr) * sr / SR, np.arange(len(a)), a)
-            nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(nz[0] - 400, 0): nz[-1] + 900] if len(nz) else a
-            segs.append((t, t + len(a) / SR)); parts += [a, np.zeros(int(pause * SR))]; t += len(a) / SR + pause
-        out.append((np.concatenate(parts[:-1]).astype(np.float32), segs))
+        a, sr = k.create(text_, voice=style, speed=base * s.get('speed', 1.0), lang=lang)
+        a = np.interp(np.arange(0, len(a) * SR / sr) * sr / SR, np.arange(len(a)), a)
+        nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(nz[0] - 400, 0): nz[-1] + 900] if len(nz) else a
+        sents = R.sentences(text_); lens = [len(x) + 6 for x in sents]; tot = sum(lens); dur = len(a) / SR; segs, acc = [], 0
+        for n in lens: segs.append((dur * acc / tot, dur * (acc + n) / tot)); acc += n
+        out.append((a.astype(np.float32), segs))
     return out
 
-def radio(v):
+GATEWAY = 'https://ai-gateway.vercel.sh/v4/ai/speech-model'
+
+def deliver_elevenlabs(scenes, tts):
+    """Human-sounding narration from ElevenLabs through the Vercel AI Gateway (owner's choice, 18 Dec 2026).
+    Needs AI_GATEWAY_API_KEY and network access to ai-gateway.vercel.sh. One request per scene."""
+    import base64
+    key = os.environ.get('AI_GATEWAY_API_KEY')
+    if not key: raise SystemExit('AI_GATEWAY_API_KEY is not set (create one for team adhi-designs in Vercel > AI Gateway)')
+    out = []
+    for i, s in enumerate(scenes):
+        text_ = s.get('say') or s.get('vo', '').replace('*', '').replace('_', '')
+        if not text_: out.append((np.zeros(0, np.float32), [])); continue
+        body = {'text': text_, 'voice': tts.get('voice', '4BoDaQ6aygOP6fpsUmJe'), 'outputFormat': 'mp3'}
+        if tts.get('options'): body['providerOptions'] = {'elevenlabs': tts['options']}
+        req = urllib.request.Request(GATEWAY, data=json.dumps(body).encode(), headers={
+            'Authorization': 'Bearer ' + key, 'ai-gateway-protocol-version': '0.0.1', 'ai-speech-model-specification-version': '4',
+            'ai-model-id': tts.get('model', 'elevenlabs/eleven-v3'), 'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r: res = json.load(r)
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f'ElevenLabs via AI Gateway failed on scene {i + 1}: {e.code} {e.read()[:300]!r}')
+        mp3 = base64.b64decode(res['audio'])
+        pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-f', 'f32le', '-ac', '1', '-ar', str(SR), 'pipe:1'],
+                             input=mp3, capture_output=True, check=True).stdout
+        a = np.frombuffer(pcm, np.float32).copy()
+        nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(nz[0] - 400, 0): nz[-1] + 900] if len(nz) else a
+        sents = R.sentences(text_); lens = [len(x) + 6 for x in sents]; tot = sum(lens); dur = len(a) / SR; segs, acc = [], 0
+        for n in lens: segs.append((dur * acc / tot, dur * (acc + n) / tot)); acc += n
+        out.append((a, segs))
+    return out
+
+def natural(v):
+    """Light touch: trim rumble, a little clarity, gentle levelling and a small room, so it sounds recorded, not processed."""
     if not len(v): return v
     X = np.fft.rfft(v); f = np.fft.rfftfreq(len(v), 1 / SR); g = np.ones_like(f)
-    g[f < 110] = 0.15; g[(f >= 110) & (f < 160)] = 0.45
-    g *= 1 + 0.9 * np.exp(-((np.log2(np.maximum(f, 1) / 1600)) ** 2) / 0.5)    # forward mids
-    g *= 1 + 1.8 * np.exp(-((np.log2(np.maximum(f, 1) / 3200)) ** 2) / 0.7)   # presence
-    g *= 1 + 0.6 * np.exp(-((np.log2(np.maximum(f, 1) / 8000)) ** 2) / 0.5)   # air
+    g[f < 75] = 0.2
+    g *= 1 + 0.3 * np.exp(-((np.log2(np.maximum(f, 1) / 3000)) ** 2) / 0.8)
     v = np.fft.irfft(X * g, len(v))
-    w = int(0.012 * SR); env = np.sqrt(np.convolve(v ** 2, np.ones(w) / w, 'same')) + 1e-6
-    thr = 0.12 * env.max(); gain = np.where(env > thr, (thr / env) ** 0.7, 1.0)          # ~3.3:1
-    gain = np.convolve(gain, np.ones(w) / w, 'same'); v = v * gain
-    v = v / (np.abs(v).max() + 1e-9); v = np.tanh(1.6 * v) / np.tanh(1.6)
-    return v.astype(np.float32)
+    w = int(0.05 * SR); env = np.sqrt(np.convolve(v ** 2, np.ones(w) / w, 'same')) + 1e-6
+    thr = 0.35 * env.max(); gain = np.where(env > thr, (thr / env) ** 0.33, 1.0); v = v * np.convolve(gain, np.ones(w) / w, 'same')
+    n = int(0.35 * SR); ir = np.random.default_rng(3).normal(0, 1, n) * np.exp(-np.arange(n) / SR * 14); ir = R.lp(ir, 5)
+    N = 1 << (len(v) + n - 1).bit_length(); wet = np.fft.irfft(np.fft.rfft(v, N) * np.fft.rfft(ir, N), N)[:len(v)]
+    v = v + 0.09 * wet / (np.abs(wet).max() + 1e-9) * np.abs(v).max()
+    return (v / (np.abs(v).max() + 1e-9)).astype(np.float32)
+
+def breath(seed):
+    n = int(0.32 * SR); x = R.lp(R.hp(R.noise(0.32, seed), 3), 3); e = np.sin(np.pi * np.arange(n) / n) ** 2
+    return x * e * 0.06
 
 def reverb(x, secs=2.2, seed=4):
     n = int(secs * SR); ir = np.random.default_rng(seed).normal(0, 1, n) * np.exp(-np.arange(n) / SR * 3.2)
@@ -395,7 +430,8 @@ def plan(spec):
             vos.append((np.zeros(int(max(t - R.PAUSE, 0.1) * SR), np.float32), segs))
     else:
         for s in scenes: s.setdefault('say', s.get('vo', '').replace('*', '').replace('_', ''))
-        vos = deliver(scenes, spec.get('voice', 'hm_psi:0.6+am_fenrir:0.4'), spec.get('speed', 1.0))
+        if spec.get('tts', {}).get('engine') == 'elevenlabs' and '--offline' not in sys.argv: vos = deliver_elevenlabs(scenes, spec['tts'])
+        else: vos = deliver(scenes, spec.get('voice', 'hm_psi:0.6+am_fenrir:0.4'), spec.get('speed', 1.0), spec.get('lang', 'en-us'))
     durs = []
     for s, (v, segs) in zip(scenes, vos):
         s['_vo'] = len(v) / SR; s['_segs'] = segs; s['_chunks'] = caption_plan(s)
@@ -418,7 +454,7 @@ def main():
     total = sum(durs); work = tempfile.mkdtemp(prefix='story-')
     voice = np.zeros(int((total + 3) * SR)); fx = np.zeros_like(voice); duck = np.zeros_like(voice); t0 = 0.0; cuts = []
     for s, v, d in zip(scenes, vos, durs):
-        R.add(voice, radio(v), t0 + LEAD); i0 = int((t0 + LEAD) * SR); duck[i0:i0 + len(v)] = 1
+        R.add(voice, v / (np.abs(v).max() + 1e-9) if spec.get('tts', {}).get('engine') == 'elevenlabs' and '--offline' not in sys.argv else natural(v), t0 + LEAD); R.add(voice, breath(len(cuts)), t0 + LEAD - 0.3) if len(v) and len(cuts) % 2 == 0 else None; i0 = int((t0 + LEAD) * SR); duck[i0:i0 + len(v)] = 1
         for at, name in SCENES[s['type']][1](s, d): R.add(fx, sfx(name), t0 + at)
         cuts.append(t0); t0 += d
     k = int(.3 * SR); duck = np.convolve(duck, np.ones(k) / k, 'same')

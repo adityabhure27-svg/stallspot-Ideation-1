@@ -12,6 +12,7 @@ on:
       - 'stallspot-web/public/manifest.webmanifest'
       - 'stallspot-web/public/brand/app-icon-*'
       - '.github/workflows/android-test-apk.yml'
+      - 'stallspot-web/public/.well-known/assetlinks.json'
 
 permissions:
   contents: write
@@ -41,8 +42,12 @@ jobs:
 
       - name: Build the test APK (the runner already has the Android SDK)
         working-directory: stallspot-android/android
+        env:
+          TEST_KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE_B64 }}
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
+          # one permanent TEST key (encrypted GitHub secret ANDROID_TEST_KEYSTORE_B64), so each new test build installs over the previous one
+          if [ -n "$TEST_KEYSTORE" ]; then mkdir -p ~/.android && echo "$TEST_KEYSTORE" | base64 -d > ~/.android/debug.keystore; else echo '::warning::ANDROID_TEST_KEYSTORE_B64 not set: throwaway key, this build will not install over earlier ones'; fi
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/StallSpot-test-0.1.${{ github.run_number }}.apk"
@@ -54,4 +59,4 @@ jobs:
           gh release create "android-test-${{ github.run_number }}" "StallSpot-test-0.1.${{ github.run_number }}.apk" \
             --prerelease --target "${{ github.sha }}" \
             --title "StallSpot Android test 0.1.${{ github.run_number }}" \
-            --notes "Test build for StallSpot founders only (debug-signed, not for the Play Store). Install: open this page on an Android phone, tap the .apk file, allow installing from your browser if asked. The app opens stallspot.in full screen; a thin address bar may show until the app is signed with the real StallSpot key."
+            --notes "Test build for StallSpot founders only (debug-signed, not for the Play Store). Install: open this page on an Android phone, tap the .apk file, allow installing from your browser if asked. The app opens stallspot.in full screen; the app opens full screen. Next versions install over this one (same test key), no uninstall needed."

@@ -1,0 +1,147 @@
+{
+  "series": "StallSpot Stories 02: Bhimthadi Jatra (Hindi)",
+  "voice": "hm_psi",
+  "lang": "hi",
+  "speed": 1.1,
+  "caption": "Kya aapne aisa mela dekha hai jahan lagbhag 350 women-led groups aur entrepreneurs ek saath stall lagate hain? Ye hai Bhimthadi Jatra, Pune: 20th edition, 310 stalls.\nPuran poli, hurda, khapli gehun ki kheer, Kanchipuram sarees, Northeast ki baskets aur folk art. Agriculture College Ground, Shivajinagar, 20 December tak, 10am to 10pm.\nPehle kya try karoge: puran poli ya hurda? Comment karo! Follow StallSpot for India's market calendar.\n\n#BhimthadiJatra #Pune #PuneEvents #womenentrepreneurs #handmadeinindia #fleamarket #stallspot",
+  "source": "Punekar News, 10 Dec 2026 'Bhimthadi Jatra 2026 ... 20th edition from December 16' (16-20 Dec, College of Agriculture grounds Shivajinagar, 310 stalls, about 350 women-led self-help groups and entrepreneurs, Northeast baskets, Kanchipuram sarees, home decor, garments, jewellery, folk and tribal artworks; began as a three-day exhibition, five days from 2009-10); Punekar News '20th Bhimthadi Jatra begins' (organised by Agricultural Development Trust Baramati, timings 10am-10pm from 17-20 Dec, puran poli, hurda, bhakri, khapri wheat kheer, folk dances and music, rural artisans and self-help groups); Wikipedia 'Bhimthadi horse' (horse breed from the Bhima river valley, developed under Maratha rule). Buzz tracker row 'Bhimthadi Jatra (20th edition)'. The fair's own reason for its name is not stated in these sources, so the video only says the horse breed shares the name. Photos: Unsplash licence, generic (not of this fair).",
+  "photos": {
+    "spread": {
+      "url": "https://images.unsplash.com/photo-1712757248842-04f6e3844374?auto=format&fit=max&w=1600&q=85",
+      "credit": "Sumeet Ahire / Unsplash"
+    },
+    "thali": {
+      "url": "https://images.unsplash.com/photo-1680993032090-1ef7ea9b51e5?auto=format&fit=max&w=1600&q=85",
+      "credit": "Zoshua Colah / Unsplash"
+    },
+    "textile": {
+      "url": "https://images.unsplash.com/photo-1616986491129-3e37cb654c82?auto=format&fit=max&w=1600&q=85",
+      "credit": "soumya parthasarathy / Unsplash"
+    },
+    "baskets": {
+      "url": "https://images.unsplash.com/photo-1758487424832-a53ae6cdefdb?auto=format&fit=max&w=1600&q=85",
+      "credit": "Kushali Bhagat / Unsplash"
+    },
+    "lamps": {
+      "url": "https://images.unsplash.com/photo-1764218057040-5427eb0f1f5a?auto=format&fit=max&w=1600&q=85",
+      "credit": "Kushali Bhagat / Unsplash"
+    },
+    "folk": {
+      "url": "https://images.unsplash.com/photo-1759607236409-1df137ecb3b6?auto=format&fit=max&w=1600&q=85",
+      "credit": "Kushali Bhagat / Unsplash"
+    }
+  },
+  "scenes": [
+    {
+      "type": "title",
+      "photo": "spread",
+      "kicker": "STALLSPOT STORIES · 02",
+      "top": "350",
+      "mid": "women-led groups,",
+      "big": "EK MELA?",
+      "vo": "Kya aapne kabhi aisa mela dekha hai, jahan lagbhag *saade teen sau* women-led groups ek saath stall lagate hain?",
+      "say": "क्या आपने कभी ऐसा मेला देखा है, जहां लगभग साढ़े तीन सौ विमेन लेड ग्रुप्स एक साथ स्टॉल लगाते हैं?"
+    },
+    {
+      "type": "type",
+      "kicker": "YE HAI",
+      "lines": [
+        "BHIMTHADI JATRA",
+        "PUNE · 20TH EDITION",
+        "16-20 DECEMBER"
+      ],
+      "vo": "Guys, ye hai *Bhimthadi Jatra*, Pune. Aur abhi iska beesvaan edition chal raha hai!",
+      "say": "गाइज़, ये है भीमथड़ी जत्रा, पुणे. और अभी इसका बीसवां एडिशन चल रहा है!"
+    },
+    {
+      "type": "type",
+      "kicker": "FUN FACT",
+      "lines": [
+        "BHIMTHADI (n.)",
+        "1. A HORSE BREED,",
+        "   BHIMA RIVER VALLEY",
+        "2. A JATRA IN PUNE"
+      ],
+      "vo": "Ek fun fact. Bhimthadi ek purani Maratha ghode ki nasl ka naam bhi hai, Bhima nadi ki ghaati se. Crazy na?",
+      "say": "एक फ़न फ़ैक्ट. भीमथड़ी एक पुरानी मराठा घोड़े की नस्ल का नाम भी है, भीमा नदी की घाटी से. क्रेज़ी ना?"
+    },
+    {
+      "type": "print",
+      "photo": "thali",
+      "label": "KHAANA",
+      "vo": "Ab khaane ki baat. Puran poli, hurda, bhakri, aur _khapli_ gehun ki kheer!",
+      "say": "अब खाने की बात. पूरन पोली, हुरडा, भाकरी, और खपली गेहूं की खीर!"
+    },
+    {
+      "type": "print",
+      "photo": "textile",
+      "label": "SHOPPING",
+      "tilt": 2,
+      "vo": "Shopping? Kanchipuram sarees, Northeast ki baskets, home decor, jewellery.",
+      "say": "शॉपिंग? कांचीपुरम साड़ियां, नॉर्थ ईस्ट की बास्केट्स, होम डेकोर, ज्वेलरी."
+    },
+    {
+      "type": "photo",
+      "photo": "lamps",
+      "label": "FOLK ART",
+      "vo": "Folk aur tribal artworks bhi. Aur saath mein folk dance aur music!",
+      "say": "फ़ोक और ट्राइबल आर्टवर्क्स भी. और साथ में फ़ोक डांस और म्यूज़िक!"
+    },
+    {
+      "type": "stat",
+      "a": "3 DIN",
+      "a_label": "shuruaat mein",
+      "b": "5 DIN",
+      "b_label": "2009-10 se",
+      "vo": "Shuruaat mein ye sirf teen din ka tha. Aur ab? *Paanch* din!",
+      "say": "शुरुआत में ये सिर्फ़ तीन दिन का था. और अब? पांच दिन!"
+    },
+    {
+      "type": "print",
+      "photo": "baskets",
+      "label": "MERA FAVOURITE",
+      "tilt": -2,
+      "vo": "Mera favourite part? Gaon ke karigar aur women-led groups, seedha Pune ke customers ke saamne.",
+      "say": "मेरा फ़ेवरेट पार्ट? गांव के कारीगर और विमेन लेड ग्रुप्स, सीधा पुणे के कस्टमर्स के सामने."
+    },
+    {
+      "type": "type",
+      "kicker": "JAANA HAI?",
+      "lines": [
+        "AGRICULTURE COLLEGE",
+        "GROUND, SHIVAJINAGAR",
+        "10 AM - 10 PM"
+      ],
+      "stamp": "20 DEC TAK",
+      "vo": "Jaana hai? Agriculture College Ground, Shivajinagar. Sirf *bees December* tak, subah das se raat das!",
+      "say": "जाना है? एग्रीकल्चर कॉलेज ग्राउंड, शिवाजीनगर. सिर्फ़ बीस दिसंबर तक, सुबह दस से रात दस!"
+    },
+    {
+      "type": "poll",
+      "question": "Pehle kya try karoge?",
+      "options": [
+        "PURAN POLI",
+        "HURDA"
+      ],
+      "vo": "Toh batao, pehle kya try karoge? Puran poli ya hurda? Comment karo!",
+      "say": "तो बताओ, पहले क्या ट्राई करोगे? पूरन पोली या हुरडा? कमेंट करो!"
+    },
+    {
+      "type": "end",
+      "photo": "folk",
+      "top": "BHIMTHADI JATRA",
+      "mid": "Pune, 20 December tak",
+      "did": "SAVE KAR LO!",
+      "follow": "FOLLOW",
+      "note": "India's market calendar · stallspot.in",
+      "vo": "Save kar lo, aur dosto ko bhejo. Aise hi markets ke liye, follow karo StallSpot!",
+      "say": "सेव कर लो, और दोस्तों को भेजो. ऐसे ही मार्केट्स के लिए, फ़ॉलो करो स्टॉल स्पॉट!"
+    }
+  ],
+  "tts": {
+    "engine": "elevenlabs",
+    "model": "elevenlabs/eleven-v3",
+    "voice": "4BoDaQ6aygOP6fpsUmJe",
+    "voice_name": "Raghav (ElevenLabs Hindi library: calm, confident, engaging)"
+  }
+}

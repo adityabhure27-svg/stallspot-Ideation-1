@@ -4,5 +4,22 @@
   "installCommand": "cd stallspot-web && npm ci",
   "buildCommand": "cd stallspot-web && npm run build",
   "outputDirectory": "stallspot-web/dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "functions": {
+    "api/page.ts": { "includeFiles": "stallspot-web/dist/app.html", "maxDuration": 10 },
+    "api/sitemap.ts": { "maxDuration": 10 }
+  },
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/(vendor|organizer|staff|admin|signin|signup|start|reset-password|support|delete-account|saved|claim)(/.*)?", "destination": "/app.html" },
+    { "source": "/(.*)", "destination": "/api/page?__p=/$1" }
+  ],
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+    ] }
+  ]
 }
