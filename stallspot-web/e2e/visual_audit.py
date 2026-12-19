@@ -23,7 +23,7 @@ PAGES = {
     'candle-craft-co': ['/vendor', '/vendor/requests', '/vendor/bookings', '/vendor/payments', '/vendor/help', '/vendor/brand', '/vendor/profile'],
     'kp-collective': ['/organizer', '/organizer/events', '/organizer/events/#first', '/organizer/leads', '/organizer/vendors', '/organizer/bookings',
                       '/organizer/payments', '/organizer/plans', '/organizer/analytics', '/organizer/help', '/organizer/staff', '/organizer/settings'],
-    'admin': ['/admin', '/admin/organizers', '/admin/plans', '/admin/payments', '/admin/reports', '/admin/audit', '/admin/family', '/admin/outreach', '/admin/brands', '/admin/team', '/admin/settings'],
+    'admin': ['/admin', '/admin/customers', '/admin/support', '/admin/sales', '/admin/setup', '/admin/organizers', '/admin/plans', '/admin/payments', '/admin/reports', '/admin/audit', '/admin/family', '/admin/outreach', '/admin/brands', '/admin/team', '/admin/settings'],
 }
 
 # Yellow buttons actually on screen together at the current scroll position (pinned bars can hide themselves while the
@@ -108,7 +108,7 @@ PROBE = r"""(isPhone) => {
 def sign_in(ctx, who):
     pg = ctx.new_page()
     url = '/admin/login' if who == 'admin' else '/signin'
-    pg.goto(BASE + url); pg.get_by_label('Work email or mobile number' if who == 'admin' else 'Email', exact=True).fill(f'{who}@demo.stallspot.test'); pg.get_by_label('Password').fill(PW)
+    pg.goto(BASE + url); pg.get_by_label('Work email or mobile number' if who == 'admin' else 'Email or mobile number', exact=True).fill(f'{who}@demo.stallspot.test'); pg.get_by_label('Password').fill(PW)
     pg.get_by_role('button', name='Sign in to admin' if who == 'admin' else 'Sign in', exact=True).click(); pg.wait_for_timeout(4000); return pg
 
 

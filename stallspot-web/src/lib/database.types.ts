@@ -539,6 +539,115 @@ export type Database = {
           },
         ]
       }
+      brand_prospects: {
+        Row: {
+          buzz_id: string | null
+          category: string | null
+          city: string | null
+          contact_source: string | null
+          created_at: string
+          email: string | null
+          first_seen: string
+          id: string
+          instagram: string | null
+          invite_body: string | null
+          invite_edited_at: string | null
+          invite_subject: string | null
+          joined_user: string | null
+          last_checked: string | null
+          name: string
+          phone: string | null
+          seen_at: string | null
+          stage: string
+          status: string
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          buzz_id?: string | null
+          category?: string | null
+          city?: string | null
+          contact_source?: string | null
+          created_at?: string
+          email?: string | null
+          first_seen?: string
+          id?: string
+          instagram?: string | null
+          invite_body?: string | null
+          invite_edited_at?: string | null
+          invite_subject?: string | null
+          joined_user?: string | null
+          last_checked?: string | null
+          name: string
+          phone?: string | null
+          seen_at?: string | null
+          stage?: string
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          buzz_id?: string | null
+          category?: string | null
+          city?: string | null
+          contact_source?: string | null
+          created_at?: string
+          email?: string | null
+          first_seen?: string
+          id?: string
+          instagram?: string | null
+          invite_body?: string | null
+          invite_edited_at?: string | null
+          invite_subject?: string | null
+          joined_user?: string | null
+          last_checked?: string | null
+          name?: string
+          phone?: string | null
+          seen_at?: string | null
+          stage?: string
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_prospects_joined_user_fkey"
+            columns: ["joined_user"]
+            isOneToOne: false
+            referencedRelation: "vendor_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      census_sources: {
+        Row: {
+          city: string | null
+          first_read: string
+          found: number
+          last_read: string
+          topic: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          first_read?: string
+          found?: number
+          last_read?: string
+          topic: string
+          url: string
+        }
+        Update: {
+          city?: string | null
+          first_read?: string
+          found?: number
+          last_read?: string
+          topic?: string
+          url?: string
+        }
+        Relationships: []
+      }
       community_groups: {
         Row: {
           audience: string
@@ -553,6 +662,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           audience?: string
           city?: string | null
@@ -579,7 +689,15 @@ export type Database = {
           sort_order?: number
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "community_groups_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       coupons: {
         Row: {
@@ -676,6 +794,89 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "event_categories_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_claim_invites: {
+        Row: {
+          channel: string
+          claimed_at: string | null
+          claimed_by_org: string | null
+          contact_email: string | null
+          contact_name: string | null
+          created_at: string
+          created_by: string | null
+          event_id: string
+          expires_at: string
+          id: string
+          note: string | null
+          opened_at: string | null
+          sent_at: string | null
+          status: string
+          token_hash: string
+          updated_at: string
+          watch_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel?: string
+          claimed_at?: string | null
+          claimed_by_org?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id: string
+          expires_at?: string
+          id?: string
+          note?: string | null
+          opened_at?: string | null
+          sent_at?: string | null
+          status?: string
+          token_hash: string
+          updated_at?: string
+          watch_until?: string | null
+        }
+        Update: {
+          channel?: string
+          claimed_at?: string | null
+          claimed_by_org?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string
+          expires_at?: string
+          id?: string
+          note?: string | null
+          opened_at?: string | null
+          sent_at?: string | null
+          status?: string
+          token_hash?: string
+          updated_at?: string
+          watch_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_claim_invites_claimed_by_org_fkey"
+            columns: ["claimed_by_org"]
+            isOneToOne: false
+            referencedRelation: "organizer_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_claim_invites_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_claim_invites_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
@@ -865,10 +1066,103 @@ export type Database = {
           },
         ]
       }
+      event_vendor_invites: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          event_id: string
+          expires_at: string
+          id: string
+          message: string | null
+          organizer_id: string
+          request_id: string | null
+          responded_at: string | null
+          stall_id: string | null
+          status: string
+          updated_at: string
+          vendor_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          event_id: string
+          expires_at?: string
+          id?: string
+          message?: string | null
+          organizer_id: string
+          request_id?: string | null
+          responded_at?: string | null
+          stall_id?: string | null
+          status?: string
+          updated_at?: string
+          vendor_user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          event_id?: string
+          expires_at?: string
+          id?: string
+          message?: string | null
+          organizer_id?: string
+          request_id?: string | null
+          responded_at?: string | null
+          stall_id?: string | null
+          status?: string
+          updated_at?: string
+          vendor_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_vendor_invites_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_vendor_invites_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_vendor_invites_organizer_id_fkey"
+            columns: ["organizer_id"]
+            isOneToOne: false
+            referencedRelation: "organizer_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_vendor_invites_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "booking_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_vendor_invites_stall_id_fkey"
+            columns: ["stall_id"]
+            isOneToOne: false
+            referencedRelation: "event_stalls"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_vendor_invites_vendor_user_id_fkey"
+            columns: ["vendor_user_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       events: {
         Row: {
           allow_callback: boolean
           allow_enquiry: boolean
+          booking_info: string | null
           booking_requires_approval: boolean
           cancellation_policy: string | null
           capacity: number | null
@@ -877,20 +1171,19 @@ export type Database = {
           compliance_declared_at: string | null
           compliance_declared_by: string | null
           country: string
+          cover_credit: string | null
           cover_image_path: string | null
           created_at: string
           created_by: string | null
           description: string | null
           ends_at: string | null
+          external_url: string | null
           geo_city_id: number | null
           geo_state_id: number | null
           id: string
           is_original: boolean
-          listing_only: boolean
-          external_url: string | null
-          cover_credit: string | null
-          booking_info: string | null
           listed_from: string | null
+          listing_only: boolean
           operating_mode: Database["public"]["Enums"]["event_mode"]
           organizer_id: string | null
           pricing_display: string | null
@@ -901,6 +1194,7 @@ export type Database = {
           registration_opens_at: string | null
           rules: string | null
           slug: string
+          staff_prepared: boolean
           stall_presentation: Database["public"]["Enums"]["stall_presentation"]
           starts_at: string | null
           status: Database["public"]["Enums"]["event_status"]
@@ -915,6 +1209,7 @@ export type Database = {
         Insert: {
           allow_callback?: boolean
           allow_enquiry?: boolean
+          booking_info?: string | null
           booking_requires_approval?: boolean
           cancellation_policy?: string | null
           capacity?: number | null
@@ -923,20 +1218,19 @@ export type Database = {
           compliance_declared_at?: string | null
           compliance_declared_by?: string | null
           country?: string
+          cover_credit?: string | null
           cover_image_path?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           ends_at?: string | null
+          external_url?: string | null
           geo_city_id?: number | null
           geo_state_id?: number | null
           id?: string
           is_original?: boolean
-          listing_only?: boolean
-          external_url?: string | null
-          cover_credit?: string | null
-          booking_info?: string | null
           listed_from?: string | null
+          listing_only?: boolean
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id?: string | null
           pricing_display?: string | null
@@ -947,6 +1241,7 @@ export type Database = {
           registration_opens_at?: string | null
           rules?: string | null
           slug: string
+          staff_prepared?: boolean
           stall_presentation?: Database["public"]["Enums"]["stall_presentation"]
           starts_at?: string | null
           status?: Database["public"]["Enums"]["event_status"]
@@ -960,6 +1255,7 @@ export type Database = {
         Update: {
           allow_callback?: boolean
           allow_enquiry?: boolean
+          booking_info?: string | null
           booking_requires_approval?: boolean
           cancellation_policy?: string | null
           capacity?: number | null
@@ -968,20 +1264,19 @@ export type Database = {
           compliance_declared_at?: string | null
           compliance_declared_by?: string | null
           country?: string
+          cover_credit?: string | null
           cover_image_path?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           ends_at?: string | null
+          external_url?: string | null
           geo_city_id?: number | null
           geo_state_id?: number | null
           id?: string
           is_original?: boolean
-          listing_only?: boolean
-          external_url?: string | null
-          cover_credit?: string | null
-          booking_info?: string | null
           listed_from?: string | null
+          listing_only?: boolean
           operating_mode?: Database["public"]["Enums"]["event_mode"]
           organizer_id?: string | null
           pricing_display?: string | null
@@ -992,6 +1287,7 @@ export type Database = {
           registration_opens_at?: string | null
           rules?: string | null
           slug?: string
+          staff_prepared?: boolean
           stall_presentation?: Database["public"]["Enums"]["stall_presentation"]
           starts_at?: string | null
           status?: Database["public"]["Enums"]["event_status"]
@@ -1235,6 +1531,33 @@ export type Database = {
           },
         ]
       }
+      listing_views: {
+        Row: {
+          day: string
+          event_id: string
+          n: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          event_id: string
+          n?: number
+        }
+        Update: {
+          day?: string
+          event_id?: string
+          n?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_views_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string | null
@@ -1402,7 +1725,6 @@ export type Database = {
       }
       organizer_staff_memberships: {
         Row: {
-          staff_code: string
           created_at: string
           created_by: string | null
           display_label: string | null
@@ -1410,13 +1732,13 @@ export type Database = {
           id: string
           organizer_id: string
           permissions: string[]
+          staff_code: string
           status: Database["public"]["Enums"]["membership_status"]
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
-          staff_code?: string
           created_at?: string
           created_by?: string | null
           display_label?: string | null
@@ -1424,12 +1746,12 @@ export type Database = {
           id?: string
           organizer_id: string
           permissions?: string[]
+          staff_code: string
           status?: Database["public"]["Enums"]["membership_status"]
           updated_at?: string
           user_id: string
         }
         Update: {
-          staff_code?: string
           created_at?: string
           created_by?: string | null
           display_label?: string | null
@@ -1437,6 +1759,7 @@ export type Database = {
           id?: string
           organizer_id?: string
           permissions?: string[]
+          staff_code?: string
           status?: Database["public"]["Enums"]["membership_status"]
           updated_at?: string
           user_id?: string
@@ -1536,6 +1859,100 @@ export type Database = {
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      outreach_opt_outs: {
+        Row: {
+          created_at: string
+          email_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email_hash: string
+        }
+        Update: {
+          created_at?: string
+          email_hash?: string
+        }
+        Relationships: []
+      }
+      partner_prospects: {
+        Row: {
+          buzz_ref: string | null
+          city: string | null
+          contact_source: string | null
+          created_at: string
+          email: string | null
+          first_seen: string
+          id: string
+          instagram: string | null
+          invite_body: string | null
+          invite_edited_at: string | null
+          invite_subject: string | null
+          joined_org: string | null
+          kind: string
+          last_checked: string | null
+          name: string
+          phone: string | null
+          status: string
+          updated_at: string
+          website: string | null
+          what: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          buzz_ref?: string | null
+          city?: string | null
+          contact_source?: string | null
+          created_at?: string
+          email?: string | null
+          first_seen?: string
+          id?: string
+          instagram?: string | null
+          invite_body?: string | null
+          invite_edited_at?: string | null
+          invite_subject?: string | null
+          joined_org?: string | null
+          kind: string
+          last_checked?: string | null
+          name: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+          what?: string | null
+        }
+        Update: {
+          buzz_ref?: string | null
+          city?: string | null
+          contact_source?: string | null
+          created_at?: string
+          email?: string | null
+          first_seen?: string
+          id?: string
+          instagram?: string | null
+          invite_body?: string | null
+          invite_edited_at?: string | null
+          invite_subject?: string | null
+          joined_org?: string | null
+          kind?: string
+          last_checked?: string | null
+          name?: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+          what?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_prospects_joined_org_fkey"
+            columns: ["joined_org"]
+            isOneToOne: false
+            referencedRelation: "organizer_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1846,6 +2263,148 @@ export type Database = {
           },
         ]
       }
+      sales_lead_notes: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          id: string
+          lead_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          lead_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          lead_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_lead_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_lead_notes_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "sales_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_leads: {
+        Row: {
+          business: string | null
+          category: string | null
+          city: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          event_id: string | null
+          follow_up_at: string | null
+          id: string
+          instagram: string | null
+          kind: string
+          linked_user_id: string | null
+          lost_reason: string | null
+          name: string
+          next_step: string | null
+          owner_id: string | null
+          phone: string | null
+          source: string
+          stage: string
+          stage_changed_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          business?: string | null
+          category?: string | null
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          event_id?: string | null
+          follow_up_at?: string | null
+          id?: string
+          instagram?: string | null
+          kind?: string
+          linked_user_id?: string | null
+          lost_reason?: string | null
+          name: string
+          next_step?: string | null
+          owner_id?: string | null
+          phone?: string | null
+          source?: string
+          stage?: string
+          stage_changed_at?: string
+          updated_at?: string
+        }
+        Update: {
+          business?: string | null
+          category?: string | null
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          event_id?: string | null
+          follow_up_at?: string | null
+          id?: string
+          instagram?: string | null
+          kind?: string
+          linked_user_id?: string | null
+          lost_reason?: string | null
+          name?: string
+          next_step?: string | null
+          owner_id?: string | null
+          phone?: string | null
+          source?: string
+          stage?: string
+          stage_changed_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_leads_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_leads_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_leads_linked_user_id_fkey"
+            columns: ["linked_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_leads_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_events: {
         Row: {
           created_at: string
@@ -1929,6 +2488,218 @@ export type Database = {
             foreignKeyName: "subscription_plans_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_ticket_notes: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          id: string
+          is_reply: boolean
+          ticket_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          is_reply?: boolean
+          ticket_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          is_reply?: boolean
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_ticket_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_ticket_notes_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          assigned_to: string | null
+          channel: string
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          created_by: string | null
+          event_id: string | null
+          follow_up_at: string | null
+          id: string
+          priority: string
+          ref: string
+          resolved_at: string | null
+          status: string
+          subject: string
+          topic: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          channel?: string
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          follow_up_at?: string | null
+          id?: string
+          priority?: string
+          ref?: string
+          resolved_at?: string | null
+          status?: string
+          subject: string
+          topic?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          channel?: string
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          follow_up_at?: string | null
+          id?: string
+          priority?: string
+          ref?: string
+          resolved_at?: string | null
+          status?: string
+          subject?: string
+          topic?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          emergency_contact: string | null
+          employee_code: string
+          ends_on: string | null
+          full_name: string
+          id: string
+          joined_on: string
+          notes: string | null
+          phone: string | null
+          photo_path: string | null
+          role_code: string
+          status: string
+          title: string | null
+          updated_at: string
+          user_id: string | null
+          work_email: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          emergency_contact?: string | null
+          employee_code: string
+          ends_on?: string | null
+          full_name: string
+          id?: string
+          joined_on?: string
+          notes?: string | null
+          phone?: string | null
+          photo_path?: string | null
+          role_code: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string | null
+          work_email?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          emergency_contact?: string | null
+          employee_code?: string
+          ends_on?: string | null
+          full_name?: string
+          id?: string
+          joined_on?: string
+          notes?: string | null
+          phone?: string | null
+          photo_path?: string | null
+          role_code?: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string | null
+          work_email?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -2026,7 +2797,6 @@ export type Database = {
       vendor_leads: {
         Row: {
           callback_window: string | null
-          wants_help: boolean
           created_at: string
           event_id: string
           id: string
@@ -2040,11 +2810,11 @@ export type Database = {
           vendor_reply: string | null
           vendor_user_id: string
           waitlisted: boolean
+          wants_help: boolean
         }
         ComputedFields: never
         Insert: {
           callback_window?: string | null
-          wants_help?: boolean
           created_at?: string
           event_id: string
           id?: string
@@ -2058,10 +2828,10 @@ export type Database = {
           vendor_reply?: string | null
           vendor_user_id: string
           waitlisted?: boolean
+          wants_help?: boolean
         }
         Update: {
           callback_window?: string | null
-          wants_help?: boolean
           created_at?: string
           event_id?: string
           id?: string
@@ -2075,6 +2845,7 @@ export type Database = {
           vendor_reply?: string | null
           vendor_user_id?: string
           waitlisted?: boolean
+          wants_help?: boolean
         }
         Relationships: [
           {
@@ -2100,95 +2871,39 @@ export type Database = {
           },
         ]
       }
-      team_members: {
+      vendor_muted_organizers: {
         Row: {
-          id: string
-          employee_code: string
-          role_code: string
-          full_name: string
-          title: string | null
-          work_email: string | null
-          phone: string | null
-          emergency_contact: string | null
-          joined_on: string
-          ends_on: string | null
-          status: string
-          user_id: string | null
-          photo_path: string | null
-          notes: string | null
-          created_by: string | null
           created_at: string
-          updated_at: string
+          organizer_id: string
+          vendor_user_id: string
         }
+        ComputedFields: never
         Insert: {
-          id?: string
-          employee_code?: string
-          role_code?: string
-          full_name?: string
-          title?: string | null
-          work_email?: string | null
-          phone?: string | null
-          emergency_contact?: string | null
-          joined_on?: string
-          ends_on?: string | null
-          status?: string
-          user_id?: string | null
-          photo_path?: string | null
-          notes?: string | null
-          created_by?: string | null
           created_at?: string
-          updated_at?: string
+          organizer_id: string
+          vendor_user_id: string
         }
         Update: {
-          id?: string
-          employee_code?: string
-          role_code?: string
-          full_name?: string
-          title?: string | null
-          work_email?: string | null
-          phone?: string | null
-          emergency_contact?: string | null
-          joined_on?: string
-          ends_on?: string | null
-          status?: string
-          user_id?: string | null
-          photo_path?: string | null
-          notes?: string | null
-          created_by?: string | null
           created_at?: string
-          updated_at?: string
+          organizer_id?: string
+          vendor_user_id?: string
         }
-        Relationships: []
-      }
-      brand_prospects: {
-        Row: { id: string; buzz_id: string | null; name: string; city: string | null; category: string | null; instagram: string | null; website: string | null; email: string | null; phone: string | null; seen_at: string | null; contact_source: string | null; status: string; invite_subject: string | null; invite_body: string | null; invite_edited_at: string | null; joined_user: string | null; first_seen: string; last_checked: string | null; stage: string; created_at: string; updated_at: string }
-        Insert: { id?: string; buzz_id?: string | null; name: string; city?: string | null; category?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; seen_at?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; joined_user?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
-        Update: { id?: string; buzz_id?: string | null; name?: string; city?: string | null; category?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; seen_at?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; joined_user?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      census_sources: {
-        Row: { url: string; topic: string; city: string | null; found: number; first_read: string; last_read: string }
-        Insert: { url: string; topic: string; city?: string | null; found?: number; first_read?: string; last_read?: string }
-        Update: { url?: string; topic?: string; city?: string | null; found?: number; first_read?: string; last_read?: string }
-        Relationships: []
-      }
-      partner_prospects: {
-        Row: { id: string; buzz_ref: string | null; kind: string; name: string; city: string | null; what: string | null; instagram: string | null; website: string | null; email: string | null; phone: string | null; contact_source: string | null; status: string; invite_subject: string | null; invite_body: string | null; invite_edited_at: string | null; joined_org: string | null; first_seen: string; last_checked: string | null; created_at: string; updated_at: string }
-        Insert: { id?: string; buzz_ref?: string | null; kind: string; name: string; city?: string | null; what?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; invite_edited_at?: string | null; joined_org?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
-        Update: { id?: string; buzz_ref?: string | null; kind?: string; name?: string; city?: string | null; what?: string | null; instagram?: string | null; website?: string | null; email?: string | null; phone?: string | null; contact_source?: string | null; status?: string; invite_subject?: string | null; invite_body?: string | null; invite_edited_at?: string | null; joined_org?: string | null; first_seen?: string; last_checked?: string | null; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      event_vendor_invites: {
-        Row: { id: string; event_id: string; organizer_id: string; vendor_user_id: string; stall_id: string | null; message: string | null; status: string; request_id: string | null; expires_at: string; created_by: string | null; responded_at: string | null; created_at: string; updated_at: string }
-        Insert: { id?: string; event_id: string; organizer_id: string; vendor_user_id: string; stall_id?: string | null; message?: string | null; status?: string; request_id?: string | null; expires_at?: string; created_by?: string | null; responded_at?: string | null; created_at?: string; updated_at?: string }
-        Update: { id?: string; event_id?: string; organizer_id?: string; vendor_user_id?: string; stall_id?: string | null; message?: string | null; status?: string; request_id?: string | null; expires_at?: string; created_by?: string | null; responded_at?: string | null; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      vendor_muted_organizers: {
-        Row: { vendor_user_id: string; organizer_id: string; created_at: string }
-        Insert: { vendor_user_id: string; organizer_id: string; created_at?: string }
-        Update: { vendor_user_id?: string; organizer_id?: string; created_at?: string }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "vendor_muted_organizers_organizer_id_fkey"
+            columns: ["organizer_id"]
+            isOneToOne: false
+            referencedRelation: "organizer_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendor_muted_organizers_vendor_user_id_fkey"
+            columns: ["vendor_user_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       vendor_profiles: {
         Row: {
@@ -2196,25 +2911,25 @@ export type Database = {
           category: string | null
           city: string | null
           contact_phone: string | null
+          cover_path: string | null
           created_at: string
           description: string | null
           fssai_number: string | null
-          geo_city_id: number | null
-          instagram: string | null
-          updated_at: string
-          user_id: string
-          website: string | null
-          handle: string | null
-          tagline: string | null
-          logo_path: string | null
-          cover_path: string | null
           gallery: string[]
-          price_range: string | null
-          stall_size: string | null
+          geo_city_id: number | null
+          handle: string | null
+          instagram: string | null
+          is_public: boolean
+          logo_path: string | null
           needs_power: boolean
           needs_table: boolean
           open_to_invites: boolean
-          is_public: boolean
+          price_range: string | null
+          stall_size: string | null
+          tagline: string | null
+          updated_at: string
+          user_id: string
+          website: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2222,50 +2937,50 @@ export type Database = {
           category?: string | null
           city?: string | null
           contact_phone?: string | null
+          cover_path?: string | null
           created_at?: string
           description?: string | null
           fssai_number?: string | null
-          geo_city_id?: number | null
-          instagram?: string | null
-          updated_at?: string
-          user_id: string
-          website?: string | null
-          handle?: string | null
-          tagline?: string | null
-          logo_path?: string | null
-          cover_path?: string | null
           gallery?: string[]
-          price_range?: string | null
-          stall_size?: string | null
+          geo_city_id?: number | null
+          handle?: string | null
+          instagram?: string | null
+          is_public?: boolean
+          logo_path?: string | null
           needs_power?: boolean
           needs_table?: boolean
           open_to_invites?: boolean
-          is_public?: boolean
+          price_range?: string | null
+          stall_size?: string | null
+          tagline?: string | null
+          updated_at?: string
+          user_id: string
+          website?: string | null
         }
         Update: {
           business_name?: string
           category?: string | null
           city?: string | null
           contact_phone?: string | null
+          cover_path?: string | null
           created_at?: string
           description?: string | null
           fssai_number?: string | null
-          geo_city_id?: number | null
-          instagram?: string | null
-          updated_at?: string
-          user_id?: string
-          website?: string | null
-          handle?: string | null
-          tagline?: string | null
-          logo_path?: string | null
-          cover_path?: string | null
           gallery?: string[]
-          price_range?: string | null
-          stall_size?: string | null
+          geo_city_id?: number | null
+          handle?: string | null
+          instagram?: string | null
+          is_public?: boolean
+          logo_path?: string | null
           needs_power?: boolean
           needs_table?: boolean
           open_to_invites?: boolean
-          is_public?: boolean
+          price_range?: string | null
+          stall_size?: string | null
+          tagline?: string | null
+          updated_at?: string
+          user_id?: string
+          website?: string | null
         }
         Relationships: [
           {
@@ -2301,12 +3016,128 @@ export type Database = {
         Args: { p_note: string; p_organizer: string; p_plan: string }
         Returns: string
       }
+      admin_add_sales_note: {
+        Args: { p_body: string; p_lead: string }
+        Returns: undefined
+      }
+      admin_add_ticket_note: {
+        Args: { p_body: string; p_reply?: boolean; p_ticket: string }
+        Returns: undefined
+      }
+      admin_brand_census: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_create_claim_invite: {
+        Args: {
+          p_channel?: string
+          p_contact_email?: string
+          p_contact_name?: string
+          p_event: string
+          p_note?: string
+        }
+        Returns: string
+      }
+      admin_customer: { Args: { p_user: string }; Returns: Json }
+      admin_desk_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_edit_invite: {
+        Args: {
+          p_body: string
+          p_id: string
+          p_kind: string
+          p_subject: string
+        }
+        Returns: undefined
+      }
+      admin_find_customers: {
+        Args: { p_q: string }
+        Returns: {
+          created_at: string
+          email: string
+          email_confirmed: boolean
+          full_name: string
+          last_sign_in_at: string
+          organizer_name: string
+          phone: string
+          roles: string[]
+          user_id: string
+          vendor_business: string
+        }[]
+      }
+      admin_link_team_login: {
+        Args: { p_admin?: boolean; p_email: string; p_id: string }
+        Returns: undefined
+      }
+      admin_listing_vendors: {
+        Args: { p_event: string }
+        Returns: {
+          business_name: string
+          category: string
+          city: string
+          created_at: string
+          handle: string
+          lead_id: string
+          note: string
+          phone: string
+          status: string
+          wants_help: boolean
+        }[]
+      }
       admin_load_geo: {
         Args: { p_kind: string; p_rows: Json }
         Returns: number
       }
+      admin_outreach_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          channel: string
+          city: string
+          contact_email: string
+          contact_name: string
+          event_id: string
+          external_url: string
+          interested: number
+          invite_created_at: string
+          invite_id: string
+          invite_status: string
+          invites: number
+          listing_only: boolean
+          slug: string
+          starts_at: string
+          title: string
+          wants_help: number
+        }[]
+      }
+      admin_partner_census: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_phone_login_lookup: { Args: { p_phone: string }; Returns: Json }
+      admin_prepare_event: { Args: { p: Json }; Returns: string }
+      admin_prepared_events: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          city: string
+          claimed: boolean
+          contact_name: string
+          event_id: string
+          invite_created_at: string
+          invite_status: string
+          organizer_name: string
+          slug: string
+          stalls: number
+          starts_at: string
+          status: string
+          title: string
+          updated_at: string
+        }[]
+      }
       admin_publish_plan: {
         Args: { p_id: string; p_publish: boolean }
+        Returns: undefined
+      }
+      admin_record_account_action: {
+        Args: {
+          p_action: string
+          p_detail?: string
+          p_email: string
+          p_user?: string
+        }
         Returns: undefined
       }
       admin_relink_geo: { Args: Record<PropertyKey, never>; Returns: number }
@@ -2314,14 +3145,63 @@ export type Database = {
         Args: { p_approve: boolean; p_note?: string; p_order: string }
         Returns: undefined
       }
+      admin_revoke_team_admin: { Args: { p_id: string }; Returns: undefined }
       admin_save_community_group: { Args: { p: Json }; Returns: string }
-      admin_set_original: { Args: { p_event: string; p_on: boolean }; Returns: undefined }
+      admin_save_sales_lead: {
+        Args: { p: Json; p_id?: string }
+        Returns: string
+      }
+      admin_save_team_member: {
+        Args: { p: Json }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          emergency_contact: string | null
+          employee_code: string
+          ends_on: string | null
+          full_name: string
+          id: string
+          joined_on: string
+          notes: string | null
+          phone: string | null
+          photo_path: string | null
+          role_code: string
+          status: string
+          title: string | null
+          updated_at: string
+          user_id: string | null
+          work_email: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "team_members"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_save_ticket: { Args: { p: Json; p_id?: string }; Returns: string }
+      admin_set_brand_status: {
+        Args: { p_id: string; p_status: string }
+        Returns: undefined
+      }
+      admin_set_invite_status: {
+        Args: { p_invite: string; p_status: string }
+        Returns: undefined
+      }
       admin_set_organizer_status: {
         Args: {
           p_organizer: string
           p_reason?: string
           p_status: Database["public"]["Enums"]["organizer_status"]
         }
+        Returns: undefined
+      }
+      admin_set_original: {
+        Args: { p_event: string; p_on: boolean }
+        Returns: undefined
+      }
+      admin_set_partner_status: {
+        Args: { p_id: string; p_status: string }
         Returns: undefined
       }
       admin_set_setting: {
@@ -2336,6 +3216,28 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_team: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          emergency_contact: string
+          employee_code: string
+          ends_on: string
+          full_name: string
+          id: string
+          is_admin: boolean
+          joined_on: string
+          login_email: string
+          notes: string
+          phone: string
+          photo_path: string
+          role_code: string
+          status: string
+          title: string
+          user_id: string
+          work_email: string
+        }[]
+      }
+      admin_unlist_market: { Args: { p_event: string }; Returns: undefined }
       admin_unlisted_places: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2345,6 +3247,10 @@ export type Database = {
           region: string
           source: string
         }[]
+      }
+      admin_update_customer: {
+        Args: { p: Json; p_reason: string; p_user: string }
+        Returns: undefined
       }
       admin_update_report: {
         Args: {
@@ -2370,6 +3276,7 @@ export type Database = {
         }
         Returns: string
       }
+      admin_upsert_listed_market: { Args: { p: Json }; Returns: string }
       admin_upsert_plan: {
         Args: {
           p_description: string
@@ -2407,16 +3314,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      brand_pool: { Args: { p_city?: string }; Returns: Json }
+      brand_profile: { Args: { p_handle: string }; Returns: Json }
       cancel_allocation: {
         Args: { p_allocation: string; p_reason: string }
         Returns: undefined
       }
-      cancel_rsvp: { Args: { p_event: string }; Returns: undefined }
       cancel_booking: {
         Args: { p_booking: string; p_reason: string }
         Returns: undefined
       }
       cancel_plan_order: { Args: { p_order: string }; Returns: undefined }
+      cancel_rsvp: { Args: { p_event: string }; Returns: undefined }
+      claim_event: { Args: { p_token: string }; Returns: string }
+      claim_invite_decline: { Args: { p_token: string }; Returns: undefined }
+      claim_invite_opt_out: { Args: { p_token: string }; Returns: undefined }
+      claim_invite_watch: { Args: { p_token: string }; Returns: string }
       create_assistance_request: {
         Args: {
           p_attachment_path?: string
@@ -2429,51 +3342,24 @@ export type Database = {
         Returns: string
       }
       create_event: { Args: { p: Json }; Returns: string }
+      create_support_ticket: {
+        Args: {
+          p_event?: string
+          p_message: string
+          p_subject: string
+          p_topic?: string
+        }
+        Returns: string
+      }
       declare_event_compliance: {
         Args: { p_event: string }
         Returns: undefined
       }
       delete_my_account: { Args: { p_confirm: string }; Returns: undefined }
-      admin_create_claim_invite: { Args: { p_event: string; p_contact_email?: string; p_contact_name?: string; p_channel?: string; p_note?: string }; Returns: string }
-      admin_outreach_overview: {
-        Args: Record<PropertyKey, never>
-        Returns: { event_id: string; slug: string; title: string; city: string; starts_at: string; listing_only: boolean; external_url: string; interested: number; wants_help: number; invite_id: string; invite_status: string; contact_name: string; contact_email: string; channel: string; invite_created_at: string; invites: number }[]
-      }
-      admin_set_invite_status: { Args: { p_invite: string; p_status: string }; Returns: undefined }
-      admin_unlist_market: { Args: { p_event: string }; Returns: undefined }
-      admin_upsert_listed_market: { Args: { p: Json }; Returns: string }
-      claim_event: { Args: { p_token: string }; Returns: string }
-      claim_invite_opt_out: { Args: { p_token: string }; Returns: undefined }
-      get_claim_invite: { Args: { p_token: string }; Returns: Json }
-      listing_contact_request: { Args: { p_event: string; p_kind: string; p_contact: string; p_note?: string }; Returns: undefined }
-      listing_status: { Args: { p_event: string }; Returns: Json }
-      want_stall: { Args: { p_event: string; p_note?: string; p_help?: boolean }; Returns: string }
-      withdraw_stall_interest: { Args: { p_event: string }; Returns: undefined }
-      brand_pool: { Args: { p_city?: string }; Returns: Json }
-      admin_team: { Args: Record<PropertyKey, never>; Returns: { id: string; employee_code: string; role_code: string; full_name: string; title: string | null; work_email: string | null; phone: string | null; emergency_contact: string | null; joined_on: string; ends_on: string | null; status: string; user_id: string | null; photo_path: string | null; notes: string | null; login_email: string | null; is_admin: boolean }[] }
-      admin_save_team_member: { Args: { p: Json }; Returns: Database['public']['Tables']['team_members']['Row'] }
-      admin_link_team_login: { Args: { p_id: string; p_email: string; p_admin?: boolean }; Returns: undefined }
-      admin_revoke_team_admin: { Args: { p_id: string }; Returns: undefined }
-      verify_id: { Args: { p_code: string }; Returns: Json }
-      claim_invite_decline: { Args: { p_token: string }; Returns: undefined }
-      claim_invite_watch: { Args: { p_token: string }; Returns: string }
-      record_listing_view: { Args: { p_event: string }; Returns: undefined }
-      admin_brand_census: { Args: Record<PropertyKey, never>; Returns: Json }
-      admin_set_brand_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
-      admin_set_partner_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
-      admin_edit_invite: { Args: { p_kind: string; p_id: string; p_subject?: string; p_body: string }; Returns: undefined }
-      admin_partner_census: { Args: Record<PropertyKey, never>; Returns: Json }
-      admin_listing_vendors: { Args: { p_event: string }; Returns: { lead_id: string; business_name: string; category: string; city: string; phone: string; handle: string; wants_help: boolean; status: string; note: string; created_at: string }[] }
-      brand_profile: { Args: { p_handle: string }; Returns: Json }
-      find_vendors: { Args: { p_event?: string; p_q?: string; p_category?: string; p_city?: string; p_limit?: number; p_offset?: number }; Returns: Json }
-      invite_vendors: { Args: { p_event: string; p_vendors: string[]; p_message?: string; p_stall?: string }; Returns: Json }
-      mute_organizer: { Args: { p_organizer: string; p_mute: boolean }; Returns: undefined }
-      respond_vendor_invite: { Args: { p_invite: string; p_accept: boolean; p_notes?: string }; Returns: string }
-      save_brand_profile: { Args: { p: Json }; Returns: string }
-      withdraw_vendor_invite: { Args: { p_invite: string }; Returns: undefined }
       discover_events: {
         Args: {
           p_category?: string
+          p_cities?: string[]
           p_city?: string
           p_from?: string
           p_limit?: number
@@ -2485,11 +3371,11 @@ export type Database = {
           p_to?: string
         }
         Returns: {
+          capacity: number
           category: string
           city: string
           cover_image_path: string
           ends_at: string
-          capacity: number
           id: string
           is_original: boolean
           is_saved: boolean
@@ -2511,6 +3397,35 @@ export type Database = {
       event_seller: { Args: { p_event: string }; Returns: Json }
       expire_allocations: { Args: Record<PropertyKey, never>; Returns: number }
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      find_vendors: {
+        Args: {
+          p_category?: string
+          p_city?: string
+          p_event?: string
+          p_limit?: number
+          p_offset?: number
+          p_q?: string
+        }
+        Returns: {
+          business_name: string
+          busy: boolean
+          category: string
+          city: string
+          cover_path: string
+          food_licensed: boolean
+          gallery: string[]
+          handle: string
+          invited: boolean
+          logo_path: string
+          needs_power: boolean
+          price_range: string
+          requested: boolean
+          stats: Json
+          tagline: string
+          total_count: number
+          user_id: string
+        }[]
+      }
       get_category_balance: {
         Args: { p_event: string }
         Returns: {
@@ -2524,6 +3439,7 @@ export type Database = {
           warning: string
         }[]
       }
+      get_claim_invite: { Args: { p_token: string }; Returns: Json }
       get_legal_info: { Args: Record<PropertyKey, never>; Returns: Json }
       get_platform_payment: { Args: Record<PropertyKey, never>; Returns: Json }
       get_stall_availability: {
@@ -2552,7 +3468,31 @@ export type Database = {
         }
         Returns: string
       }
+      invite_vendors: {
+        Args: {
+          p_event: string
+          p_message?: string
+          p_stall?: string
+          p_vendors: string[]
+        }
+        Returns: Json
+      }
+      listing_contact_request: {
+        Args: {
+          p_contact: string
+          p_event: string
+          p_kind: string
+          p_note?: string
+        }
+        Returns: undefined
+      }
+      listing_status: { Args: { p_event: string }; Returns: Json }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      meetup_status: { Args: { p_event: string }; Returns: Json }
+      mute_organizer: {
+        Args: { p_mute: boolean; p_organizer: string }
+        Returns: undefined
+      }
       my_legal_status: { Args: Record<PropertyKey, never>; Returns: Json }
       my_workspaces: { Args: Record<PropertyKey, never>; Returns: Json }
       order_plan: {
@@ -2591,11 +3531,19 @@ export type Database = {
           price_amount: number
         }[]
       }
-      meetup_status: { Args: { p_event: string }; Returns: Json }
       publish_event: { Args: { p_event: string }; Returns: undefined }
       quote_plan: { Args: { p_coupon?: string; p_plan: string }; Returns: Json }
+      record_listing_view: { Args: { p_event: string }; Returns: undefined }
+      reply_support_ticket: {
+        Args: { p_body: string; p_ticket: string }
+        Returns: undefined
+      }
       respond_to_allocation: {
         Args: { p_accept: boolean; p_allocation: string }
+        Returns: string
+      }
+      respond_vendor_invite: {
+        Args: { p_accept: boolean; p_invite: string; p_notes?: string }
         Returns: string
       }
       review_booking_request: {
@@ -2615,6 +3563,15 @@ export type Database = {
         Returns: undefined
       }
       revoke_staff: { Args: { p_membership: string }; Returns: undefined }
+      rsvp_meetup: {
+        Args: { p_event: string; p_note?: string }
+        Returns: string
+      }
+      save_brand_profile: { Args: { p: Json }; Returns: string }
+      send_meetup_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       set_assistance_status: {
         Args: {
           p_request: string
@@ -2622,11 +3579,12 @@ export type Database = {
         }
         Returns: undefined
       }
-      rsvp_meetup: { Args: { p_event: string; p_note?: string }; Returns: string }
-      send_meetup_reminders: { Args: Record<PropertyKey, never>; Returns: number }
-      set_event_capacity: { Args: { p_capacity: number; p_event: string }; Returns: undefined }
       set_event_cancellation_policy: {
         Args: { p_event: string; p_policy: string }
+        Returns: undefined
+      }
+      set_event_capacity: {
+        Args: { p_capacity: number; p_event: string }
         Returns: undefined
       }
       set_event_status: {
@@ -2703,10 +3661,17 @@ export type Database = {
         Args: { p_notes: string; p_request: string }
         Returns: undefined
       }
+      verify_id: { Args: { p_code: string }; Returns: Json }
+      want_stall: {
+        Args: { p_event: string; p_help?: boolean; p_note?: string }
+        Returns: string
+      }
       withdraw_booking_request: {
         Args: { p_request: string }
         Returns: undefined
       }
+      withdraw_stall_interest: { Args: { p_event: string }; Returns: undefined }
+      withdraw_vendor_invite: { Args: { p_invite: string }; Returns: undefined }
     }
     Enums: {
       allocation_status:
@@ -2995,3 +3960,4 @@ export const Constants = {
     },
   },
 } as const
+

@@ -30,7 +30,7 @@ ev = None
 
 def sign_in(ctx, email):
     pg = ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.goto(BASE + '/signin'); pg.get_by_label('Email', exact=True).fill(email); pg.get_by_label('Password').fill(PW)
+    pg.goto(BASE + '/signin'); pg.get_by_label('Email or mobile number', exact=True).fill(email); pg.get_by_label('Password').fill(PW)
     pg.get_by_role('button', name='Sign in', exact=True).click(); pg.wait_for_timeout(3500); return pg
 
 with sync_playwright() as p:

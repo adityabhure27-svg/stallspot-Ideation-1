@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTitle } from '../ui'
+import { SupportRequests } from '../components/SupportRequests'
 
 /* Help & FAQ: short answers in plain words, grouped by who's asking. Every answer matches how the app works today;
    change it here when the rules change. Deep links: /help#<id>. */
@@ -45,6 +46,7 @@ export const GROUPS: { key: string; title: string; items: QA[] }[] = [
     { id: 'event-cancelled', q: 'What if the event is cancelled?', a: <>You’ll get a notification. The organizer contacts you about refunds under their terms. If they don’t respond, <Link to="/legal/grievance">raise a grievance</Link>.</>, words: 'called off postponed' },
   ] },
   { key: 'organizers', title: 'Running an event (organizers)', items: [
+    { id: 'set-up-for-me', q: 'Can StallSpot set up my event for me?', a: <>Yes. Message us (below) or call the team: we add your event details, stalls, layout picture, UPI details and refund terms for you, then send you a private claim link. Sign in as an organizer, open the link and the event becomes your draft. Check everything, tick the permissions declaration and publish. Publishing uses a plan credit as usual (your first event is free with code FIRSTEVENT); there’s no commission on stall bookings.</>, words: 'help setup set up for me claim link team assisted' },
     { id: 'modes', q: 'Collect leads or book stalls online: which should I pick?', a: <>
       <p><strong>Collect leads</strong>: vendors send enquiries and callback requests; you talk to them and arrange stalls and payment yourself. Good for curated or very large events.</p>
       <p><strong>Book stalls online</strong>: vendors pick a stall on your layout and request it; you offer it, they pay you directly, you verify. Good for markets with a stall map and fixed prices.</p>
@@ -56,6 +58,7 @@ export const GROUPS: { key: string; title: string; items: QA[] }[] = [
     { id: 'cancel-event', q: 'I have to cancel my event', a: <>Use <em>Cancel event</em> on the event page and give a reason. Vendors with bookings are notified. Refund them under your published terms.</> },
   ] },
   { key: 'account', title: 'Your account & data', items: [
+    { id: 'contact', q: 'How do I contact StallSpot?', a: <>Sign in and use <a href="#my-requests">Message StallSpot support</a> at the bottom of this page. Our reply appears there and in your notifications, usually within a working day. The team can also send you a link to set a new password, resend your confirmation email, or correct your details; we never ask for your password. For a complaint or a privacy request, use the <Link to="/legal/grievance">contact & grievance page</Link>.</>, words: 'contact support help message team whatsapp call password email ticket' },
     { id: 'export', q: 'Can I get a copy of my data?', a: <>Yes. Go to your profile (vendors) or settings (organizers) and tap <em>Download my data</em>.</>, words: 'privacy dpdp export' },
     { id: 'delete', q: 'How do I delete my account?', a: <>Use <Link to="/delete-account">Delete account</Link>. If you have upcoming confirmed bookings or live events, finish or cancel those first.</>, words: 'remove close' },
     { id: 'report', q: 'How do I report an event or a problem?', a: <>Use <em>Report this event</em> on the event page, or the <Link to="/legal/grievance">grievance form</Link>. You get a ticket number; we acknowledge within 24 hours and aim to resolve within 15 days.</>, words: 'complaint fraud fake grievance' },
@@ -72,7 +75,7 @@ export function HelpPage() {
   return (
     <div className="page help-page">
       <h1>Help & FAQ</h1>
-      <p className="muted">Short answers about booking stalls, payments, refunds and running events. Prefer to ask? <button type="button" className="linklike" onClick={() => window.dispatchEvent(new Event('stallspot:assistant'))}>Ask the StallSpot assistant</button>.</p>
+      <p className="muted">Short answers about booking stalls, payments, refunds and running events. Prefer to ask? <button type="button" className="linklike" style={{ padding: "10px 0" }} onClick={() => window.dispatchEvent(new Event('stallspot:assistant'))}>Ask the StallSpot assistant</button>.</p>
       <label className="field help-search" data-tour="help-search"><span className="sr-only">Search help</span>
         <input type="search" placeholder="Search, e.g. refund, UTR, on hold" value={q} onChange={e => setQ(e.target.value)} /></label>
       <nav className="help-jump" aria-label="Topics" data-tour="help-topics">{GROUPS.map(g => <a key={g.key} href={`#${g.key}`} className="pill">{g.title}</a>)}</nav>
@@ -88,7 +91,7 @@ export function HelpPage() {
           ))}
         </section>
       ))}
-      <div className="card help-more"><strong>Still stuck?</strong><span className="small muted">Write to us from the <Link to="/legal/grievance">contact & grievance page</Link>. You’ll get a ticket number.</span></div>
+      <SupportRequests />
     </div>
   )
 }

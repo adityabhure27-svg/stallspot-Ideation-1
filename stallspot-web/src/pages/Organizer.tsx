@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase, type Tables } from '../lib/supabase'
 import { checkImage, must, ok, rpc, slugify, storagePath, toMarker } from '../lib/api'
@@ -155,7 +155,9 @@ export function OrgEvents() {
 const toLocal = (s?: string | null) => (s ? new Date(new Date(s).getTime() - new Date(s).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '')
 const fromLocal = (s: string) => (s ? new Date(s).toISOString() : null)
 
-export function OrgEventEditor() {
+/** `admin`: the StallSpot team editing a prepared event (Admin › Event setup): its own back link, and the
+    hand-over panel instead of the publish controls (the organizer publishes after claiming). */
+export function OrgEventEditor({ admin }: { admin?: { back: string; backLabel: string; panel: (ev: Tables<'events'>) => ReactNode } } = {}) {
   const { id = '' } = useParams()
   const [tick, setTick] = useState(0)
   const bump = () => setTick(t => t + 1)
@@ -175,12 +177,12 @@ export function OrgEventEditor() {
   const needsStalls = ev.operating_mode !== 'lead_generation'
   return (
     <div className="page">
-      <Link to="/organizer/events" className="small">← Events</Link>
+      <Link to={admin?.back ?? '/organizer/events'} className="small">{admin?.backLabel ?? '← Events'}</Link>
       <div className="row between"><h1>{ev.title}</h1><div className="row"><Badge>{MODE[ev.operating_mode]}</Badge><StatusBadge value={label(EVENT, ev.status)} />
         <a className="btn" href={`/e/${ev.slug}`} target="_blank" rel="noreferrer">{ev.status === 'draft' ? 'Preview event page' : 'View event page'}</a></div></div>
-      <StatusPanel ev={ev} onDone={bump} />
+      {admin ? admin.panel(ev) : <StatusPanel ev={ev} onDone={bump} />}
       <CoverForm ev={ev} onDone={bump} />
-          <DetailsForm ev={ev} onDone={bump} />
+      <DetailsForm ev={ev} onDone={bump} />
       <Categories ev={ev} cats={data.cats} bal={data.bal} onDone={bump} />
       {needsStalls && <LayoutEditor ev={ev} stalls={data.stalls} reloadKey={tick} onDone={bump} />}
       {needsStalls && <Stalls ev={ev} stalls={data.stalls} cats={data.cats} onDone={bump} />}

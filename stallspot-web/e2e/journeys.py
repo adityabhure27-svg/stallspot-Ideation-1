@@ -42,7 +42,7 @@ class Journey:
         return r
 
 def signed_in(ctx, email, home='/'):
-    pg = ctx.new_page(); pg.goto(BASE + '/signin'); pg.get_by_label('Email', exact=True).fill(email); pg.get_by_label('Password').fill(PW)
+    pg = ctx.new_page(); pg.goto(BASE + '/signin'); pg.get_by_label('Email or mobile number', exact=True).fill(email); pg.get_by_label('Password').fill(PW)
     pg.get_by_role('button', name='Sign in', exact=True).click(); pg.wait_for_timeout(3500); pg.goto(BASE + home); pg.wait_for_timeout(2000); return pg
 
 results = []

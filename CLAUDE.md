@@ -5,7 +5,7 @@ This is the existing StallSpot product. Never create a new project, repository, 
 ## Infrastructure (use what exists)
 - **GitHub:** `adityabhure27-svg/stallspot-Ideation-1`. `main` = production (protected). Development branch: `develop`. Ordinary changes never go straight to `main`.
 - **Vercel:** project `stallspot.in` (id `prj_Ka2xcerHGzQ9w7k5uZHgXOCTg7lo`, renamed from `stallspot-webv2` on 14 Dec 2026; team `adhi-designs`), built from the repo root by `vercel.json` (installs and builds `stallspot-web`, serves `stallspot-web/dist`). Pushes to `develop` produce preview deployments; `main` produces production. Never replace the project.
-- **Live site:** https://stallspot.in is served by this project's production (from `main`) since 14 Dec 2026, on the StallSpot Dev database below; `www.stallspot.in` redirects to it (308). Releases: the owner merges a PR `develop` → `main` on GitHub (base: main ← compare: develop).
+- **Live site:** https://stallspot.in is served by this project's production (from `main`) since 14 Dec 2026, on the StallSpot Dev database below; `www.stallspot.in` redirects to it (308). Releases (owner's rule, 19 Dec 2026): Claude opens the PR `develop` → `main`, checks the preview, merges it and confirms stallspot.in, then reports. If GitHub refuses (permissions), give the owner the compare link instead.
 - **Supabase:** StallSpot Dev (`fyqdyvkrxywhzerdcunx`, Mumbai). Do not touch the live StallSpot project (`xsqpxdpcwfpjjxjlmdzi`) or its data unless the owner explicitly says so.
 - **Secrets:** only `VITE_SUPABASE_URL` and the publishable `VITE_SUPABASE_ANON_KEY` reach the browser, via Vercel env vars / local `.env` (git-ignored). Never commit `.env`. Never put the service-role key in frontend code.
 
@@ -27,7 +27,7 @@ This is the existing StallSpot product. Never create a new project, repository, 
 
 ## Database rules
 - Preserve existing records. Never reset or recreate the database.
-- Schema changes = new versioned migration file, reviewed and explained before applying; test locally first.
+- Schema changes = new versioned migration file, tested locally first (`stallspot-backend/tests/run_all.sh` must pass). Owner's rule (19 Dec 2026): changes that only ADD (new tables, columns, functions, indexes, policies that don't loosen access) are applied to StallSpot Dev without asking, then listed in the completion report and EOD log. Ask first before anything that can lose or change existing data or widen access: drops, deletes, column type changes, renames, loosened RLS.
 - Keep RLS and role permissions intact. Ask before anything destructive (drops, data deletes, column type changes).
 
 ## Product rules

@@ -42,7 +42,7 @@ utr1, utr2 = f'99{int(time.time())}', f'77{int(time.time())}'
 def sign_in(ctx, email, admin=False):
     pg = ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto(BASE + ('/admin/login' if admin else '/signin'))
-    pg.get_by_label('Work email or mobile number' if admin else 'Email', exact=True).fill(email); pg.get_by_label('Password').fill(PW)
+    pg.get_by_label('Work email or mobile number' if admin else 'Email or mobile number', exact=True).fill(email); pg.get_by_label('Password').fill(PW)
     pg.get_by_role('button', name='Sign in to admin' if admin else 'Sign in', exact=True).click(); pg.wait_for_timeout(3500); return pg
 
 with sync_playwright() as p:

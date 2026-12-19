@@ -44,7 +44,7 @@ with sync_playwright() as p:
                 ctx = b.new_context(viewport={'width': w, 'height': h}); ctx.add_init_script("try { sessionStorage.setItem('stallspot.intro', '1') } catch (e) {}"); pg = ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
                 if who:
                     api('/auth/v1/user', {'data': {'tours_seen': []}}, api('/auth/v1/token?grant_type=password', {'email': who, 'password': PW})['access_token'], 'PUT')
-                    pg.goto(f'{BASE}/signin?next={path}'); pg.get_by_label('Email', exact=True).fill(who); pg.get_by_label('Password').fill(PW)
+                    pg.goto(f'{BASE}/signin?next={path}'); pg.get_by_label('Email or mobile number', exact=True).fill(who); pg.get_by_label('Password').fill(PW)
                     pg.get_by_role('button', name='Sign in', exact=True).click(); pg.wait_for_url(f'**{path}', timeout=20000)
                 else:
                     pg.goto(BASE + path)

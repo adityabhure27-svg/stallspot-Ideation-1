@@ -24,7 +24,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
     try:
         oc = b.new_context(viewport={'width': 1280, 'height': 900}); oc.add_init_script(NOTOUR); org = oc.new_page(); org.on('pageerror', lambda e: errors.append(str(e)))
-        org.goto(f'{BASE}/signin?next=/organizer/events'); org.get_by_label('Email', exact=True).fill(ORG); org.get_by_label('Password').fill(PW)
+        org.goto(f'{BASE}/signin?next=/organizer/events'); org.get_by_label('Email or mobile number', exact=True).fill(ORG); org.get_by_label('Password').fill(PW)
         org.get_by_role('button', name='Sign in', exact=True).click(); org.wait_for_url('**/organizer/events*', timeout=20000)
         org.get_by_role('link', name=TITLE).first.click()
         form = org.locator('form', has=org.get_by_text('Add a row of stalls'))
