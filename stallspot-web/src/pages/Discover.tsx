@@ -329,7 +329,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const mine = useMyCity()
   // Your city applies unless the link names a city, asks for all of India, or this is the Saved list.
   const region = !savedOnly && !city && !india ? regionFor(mine) : null
-  useTitle(savedOnly ? 'Saved events' : [category && catOf(category).label, city && `in ${city}`].filter(Boolean).join(' ') || 'Explore events')
+  useTitle(savedOnly ? 'Saved events' : category || city ? `${category ? catOf(category).label : 'Markets, festivals and pop-ups'}${city ? ` in ${city}` : ''}` : 'Explore events')  // same wording as the server-rendered title (lib/seo.ts)
   const sort = (sp.get('sort') === 'newest' ? 'newest' : 'soonest') as 'soonest' | 'newest'
   const cityQ = useAsync(cities, [])
   const [rows, setRows] = useState<DiscoverRow[] | null>(null)
