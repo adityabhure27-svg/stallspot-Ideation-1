@@ -1,0 +1,60 @@
+{
+  "series": "Made in Hyderabad",
+  "series_short": "Made in Hyderabad",
+  "caption": "Next to the Charminar is a street that's been selling bangles for generations 💍\nHow Hyderabad's lac bangles are made, and what their 2024 GI tag means when you buy one. Swipe through.\n\n#hyderabad #laadbazaar #lacbangles #charminar #madeinindia #gitag",
+  "source": "Hyderabad Lac Bangles: GI registration (application no. 917, certificate no. 570), filed June 2022 by the Creasent Handicraft Artisans Welfare Association, registered March 2024 (1 Mar per telangana360.com, 2 Mar per newstap.in; the post says only 'March 2024'), Telangana's 17th GI product (newstap.in). Lac = resin secreted by the Kerria lacca insect; refined lac is shellac; making steps (heat, colour, shape on a ring, cool, trim, embellish with glass/beads/stones/mirrors, polish); Laad Bazaar / Chudi Bazaar, roughly 1 km historic street beside the Charminar in the Old City; craft linked to the Qutb Shahi period and continued under the Nizams; GI does not mean every bangle sold there is registered; buyer tips (ask about GI coverage, authorised-user documentation, receipt). Sources: https://www.telangana360.com/2024/12/lacquer-or-lac-bangles-of-hyderabad.html and https://www.newstap.in/city-news/hyderabad-lac-bangles-from-laad-bazaar-get-gi-tag-17th-product-to-get-recognition-1523522 (read 19 Dec 2026). The '500 years' claim in one source is left out (history not firmly documented). Photos: free Unsplash licence, representative only.",
+  "photos": {
+    "cover":   {"id": "photo-1634957975483-17a583180cbf", "by": "Sneha Latha", "page": "https://unsplash.com/photos/R9Tw6EeqCBw"},
+    "stack":   {"id": "photo-1723144290967-b9a692207d04", "by": "Koushalya Karthikeyan", "page": "https://unsplash.com/photos/1co0FGg8_W4"},
+    "stand":   {"id": "photo-1648395862836-03514a44400e", "by": "Saubhagya gandharv", "page": "https://unsplash.com/photos/d424GZg_sfA"},
+    "charminar": {"id": "photo-1787044050335-fd4b6d34c8db", "by": "Mr Cool Hitman", "page": "https://unsplash.com/photos/l4oyIeiGbGI"},
+    "arm":     {"id": "photo-1724720790533-160d6280fd81", "by": "Somesh Harshavardhan", "page": "https://unsplash.com/photos/-6BnuhdITGs"},
+    "pile":    {"id": "photo-1718878404004-6502a550c23b", "by": "Pyrp Vingeran", "page": "https://unsplash.com/photos/GKk7d-qvl2A"}
+  },
+  "slides": [
+    {
+      "type": "cover", "photo": "cover",
+      "dates": "Made in Hyderabad",
+      "title": "The lac bangles of <mark style=\"white-space:nowrap\">Laad Bazaar</mark>",
+      "lede": "A short story of one of the Old City's best-known crafts."
+    },
+    {
+      "type": "story", "photo": "stack",
+      "tag": "First, what's lac?",
+      "title": "A resin made by an insect",
+      "body": "Lac is a natural resin secreted by the tiny lac insect, Kerria lacca, on host trees. Refined, it's known as shellac."
+    },
+    {
+      "type": "notes", "photo": "stand",
+      "title": "How a bangle is made",
+      "items": [
+        ["Heat", "The lac is warmed until it's soft, then coloured."],
+        ["Shape", "It's worked around a ring and rolled to the right thickness."],
+        ["Set", "Once cool, it's trimmed and set with glass, beads, stones or mirrors."],
+        ["Polish", "A final polish gives the glossy finish."]
+      ]
+    },
+    {
+      "type": "story", "photo": "charminar",
+      "tag": "Where to find them",
+      "title": "Laad Bazaar, beside the Charminar",
+      "body": "A historic street of roughly one kilometre in Hyderabad's Old City, also called Chudi Bazaar. The craft is linked to the Qutb Shahi era and carried on under the Nizams."
+    },
+    {
+      "type": "story", "photo": "arm",
+      "tag": "March 2024",
+      "title": "Now a GI-tagged craft",
+      "body": "Hyderabad Lac Bangles were registered as a Geographical Indication in March 2024, Telangana's 17th GI product. The application came from a local artisans' welfare association in 2022."
+    },
+    {
+      "type": "notes", "photo": "pile",
+      "title": "Buying a pair?",
+      "items": [
+        ["Ask about the GI", "Not every bangle on the street is covered. Ask the seller if theirs is."],
+        ["Ask for proof", "GI authorised users can show documents for their products."],
+        ["Keep the bill", "For higher-value pieces, ask for a receipt."]
+      ],
+      "close": "Save this for your next Old City visit."
+    }
+  ]
+}

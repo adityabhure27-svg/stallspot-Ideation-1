@@ -14,6 +14,8 @@ Spec: {"series", "series_short", "caption", "source", "photos": {key: {id, by, p
   list    {photo, kicker, title, groups: [{label, rows: [[name, place, entry], ...]}]}
   feature {photo, tag, title, sub?, rows: [[label, value], ...]}
   notes   {photo, title, items: [[heading, text], ...], close?}
+  story   {photo, tag, title, body, rep?}           one idea in a short paragraph (craft stories, tips)
+  cover also takes lede? (a line under the title) and facts is optional
 """
 import base64, html, json, os, subprocess, sys
 
@@ -84,14 +86,15 @@ def rep(top_px, right=60): return f'<div class="rep" style="top:{top_px}px;right
 def cover(spec, s, uri, i, n):
     facts = ''.join(f'<div class="glass glass2" style="flex:1;border-radius:28px;padding:22px 26px">'
                     f'<div class="h" style="font-size:84px;line-height:1;color:var(--red)">{esc(a)}</div>'
-                    f'<div style="font-size:25px;line-height:1.3;margin-top:6px;font-weight:600">{esc(b)}</div></div>' for a, b in s['facts'])
+                    f'<div style="font-size:25px;line-height:1.3;margin-top:6px;font-weight:600">{esc(b)}</div></div>' for a, b in s.get('facts', []))
     return f'''<div class="bg" style="background-image:url({uri})"></div><div class="wash"></div>
 <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.15),rgba(16,23,42,0) 30%,rgba(16,23,42,.25))"></div>
 {top(spec, s)}{rep(146)}
 <div class="glass" style="position:absolute;left:56px;right:56px;bottom:124px;padding:44px 44px 40px">
   <div class="eyebrow">{esc(s['dates'])}</div>
   <div class="h" style="font-size:100px;line-height:1.02;margin-top:14px">{s['title']}</div>
-  <div style="display:flex;gap:22px;margin-top:32px">{facts}</div></div>
+  {f'<div style="font-size:30px;line-height:1.4;color:var(--ink2);margin-top:20px;font-weight:500">{esc(s["lede"])}</div>' if s.get('lede') else ''}
+  {f'<div style="display:flex;gap:22px;margin-top:32px">{facts}</div>' if facts else ''}</div>
 {foot(spec, i, n)}'''
 
 
@@ -129,20 +132,33 @@ def feature(spec, s, uri, i, n):
 
 
 def notes(spec, s, uri, i, n):
-    items = ''.join(f'''<div class="glass glass2" style="display:flex;gap:24px;align-items:flex-start;border-radius:30px;padding:32px 32px;margin-top:22px">
-  <div class="h" style="flex:none;width:58px;height:58px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:30px">{k + 1}</div>
-  <div style="flex:1"><div class="h" style="font-size:33px;font-weight:800;letter-spacing:-.01em">{esc(a)}</div>
-  <div style="font-size:26px;line-height:1.4;color:var(--ink2);margin-top:4px">{esc(b)}</div></div></div>'''
+    few = len(s['items']) <= 3
+    hp, bp, pad, gap, num = (38, 30, 42, 28, 66) if few else (33, 26, 32, 22, 58)
+    items = ''.join(f'''<div class="glass glass2" style="display:flex;gap:26px;align-items:flex-start;border-radius:32px;padding:{pad}px 36px;margin-top:{gap}px">
+  <div class="h" style="flex:none;width:{num}px;height:{num}px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:{num // 2}px">{k + 1}</div>
+  <div style="flex:1"><div class="h" style="font-size:{hp}px;font-weight:800;letter-spacing:-.01em">{esc(a)}</div>
+  <div style="font-size:{bp}px;line-height:1.42;color:var(--ink2);margin-top:6px">{esc(b)}</div></div></div>'''
                     for k, (a, b) in enumerate(s['items']))
-    close = f'<div style="text-align:center;margin-top:40px"><span class="pill" style="font-size:32px;padding:16px 34px;box-shadow:0 14px 34px rgba(16,23,42,.25)">{esc(s["close"])}</span></div>' if s.get('close') else ''
+    close = f'<div style="text-align:center;margin-top:44px"><span class="pill" style="font-size:32px;padding:16px 34px;box-shadow:0 14px 34px rgba(16,23,42,.25)">{esc(s["close"])}</span></div>' if s.get('close') else ''
     return f'''<div class="blur" style="background-image:url({uri})"></div><div class="wash"></div>
 {top(spec, s)}
-<div style="position:absolute;left:56px;right:56px;top:176px">
-  <div class="h" style="font-size:88px;line-height:1;color:#fff;text-shadow:0 4px 24px rgba(16,23,42,.45)">{esc(s['title'])}</div>{items}{close}</div>
+<div style="position:absolute;left:56px;right:56px;top:176px;bottom:120px;display:flex;flex-direction:column;justify-content:center">
+  <div class="h" style="font-size:{96 if few else 88}px;line-height:1;color:#fff;text-shadow:0 4px 24px rgba(16,23,42,.45)">{esc(s['title'])}</div>{items}{close}</div>
 {foot(spec, i, n)}'''
 
 
-KINDS = {'cover': cover, 'list': list_, 'feature': feature, 'notes': notes}
+def story(spec, s, uri, i, n):
+    return f'''<div class="bg" style="background-image:url({uri})"></div><div class="wash" style="opacity:.7"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,42,.2),rgba(16,23,42,0) 25%,rgba(16,23,42,.1) 55%,rgba(16,23,42,.35))"></div>
+{top(spec, s)}{rep(146) if s.get('rep', True) else ''}
+<div class="glass" style="position:absolute;left:56px;right:56px;bottom:124px;padding:42px 44px 40px">
+  <span class="pill">{esc(s['tag'])}</span>
+  <div class="h" style="font-size:72px;line-height:1.02;margin-top:20px">{s['title']}</div>
+  <div style="font-size:31px;line-height:1.45;color:var(--ink);margin-top:20px;font-weight:500">{esc(s['body'])}</div></div>
+{foot(spec, i, n)}'''
+
+
+KINDS = {'story': story, 'cover': cover, 'list': list_, 'feature': feature, 'notes': notes}
 
 
 def main(spec_path, out):

@@ -1,0 +1,83 @@
+{
+  "series": "Stall Notes",
+  "series_short": "Stall Notes",
+  "caption": "Booking your first market stall? Six things worth asking the organiser before any money moves 📝\nSave it for your next booking, and send it to a friend who sells at markets.\n\n#stallnotes #vendorlife #fleamarket #smallbusinessindia #popupmarket #homegrownbrands",
+  "source": "Advice post for vendors: general practice, no statistics, no named people, events or brands. Photos: free Unsplash licence, representative only.",
+  "photos": {
+    "cover": {
+      "id": "photo-1772648892987-d61017c13073",
+      "by": "Navya B",
+      "page": "https://unsplash.com/photos/__sG4YQtHtM"
+    },
+    "pots": {
+      "id": "photo-1762173886363-de541417e48e",
+      "by": "Kushali Bhagat",
+      "page": "https://unsplash.com/photos/lmkp4jfmy4Q"
+    },
+    "lights": {
+      "id": "photo-1608991969807-3833f043d0ca",
+      "by": "Yana Lysenko",
+      "page": "https://unsplash.com/photos/DuL_c3Ay2to"
+    },
+    "baskets": {
+      "id": "photo-1679958854536-a1bb774ef8ab",
+      "by": "Wan Salahuddin Wan Ismail",
+      "page": "https://unsplash.com/photos/ZZVDfKqkGJ0"
+    }
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "photo": "cover",
+      "dates": "Stall Notes · for vendors",
+      "title": "Before you pay for a <mark style=\"white-space:nowrap\">stall</mark>",
+      "lede": "Six questions to ask the organiser first."
+    },
+    {
+      "type": "notes",
+      "photo": "pots",
+      "title": "The space",
+      "items": [
+        [
+          "Stall size and what's included",
+          "Table, chairs, power points, lights, a canopy? Ask what you need to bring yourself."
+        ],
+        [
+          "Setup and pack-up times",
+          "When can you get in, and how late can you stay to pack?"
+        ],
+        [
+          "Market hours",
+          "The exact open hours for each day, so you can plan stock and staff."
+        ]
+      ]
+    },
+    {
+      "type": "notes",
+      "photo": "lights",
+      "title": "The money",
+      "items": [
+        [
+          "Payment terms",
+          "How much now, how much later, how to pay, and whether you'll get a receipt."
+        ],
+        [
+          "Refunds and cancellation",
+          "What happens if you can't come, or the event is moved or called off."
+        ],
+        [
+          "Who's next to you",
+          "Will a stall selling the same thing be placed beside yours?"
+        ]
+      ]
+    },
+    {
+      "type": "story",
+      "photo": "baskets",
+      "tag": "One last thing",
+      "title": "Get it in writing",
+      "body": "A WhatsApp message or email with these answers beats a phone call you can't look back at. Keep it until the market is over.",
+      "rep": true
+    }
+  ]
+}

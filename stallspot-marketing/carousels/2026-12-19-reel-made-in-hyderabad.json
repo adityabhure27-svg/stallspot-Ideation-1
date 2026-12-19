@@ -1,0 +1,21 @@
+{
+  "series": "Made in Hyderabad",
+  "caption": "Laad Bazaar, beside the Charminar ✨\nWhere Hyderabad's lac bangles are shaped by hand, one at a time.\n\n#hyderabad #laadbazaar #charminar #lacbangles #madeinindia #oldcity",
+  "source": "Facts: Laad Bazaar is the historic bangle street beside the Charminar; Hyderabad Lac Bangles registered as a GI in March 2024 (telangana360.com, newstap.in; see 2026-12-19-made-in-hyderabad-lac-bangles.json). Footage: Pexels free licence, representative only (the craft clips are not stated to be filmed in Hyderabad, hence 'Representative footage' on every frame): aerial Charminar by Santhosh Peddi (29719767), bazaar scene by srikanth explore (35678932), bangle crafting by Subham Das (35755403, 35755442), bangles by Lara Jameson (8844352), Charminar night street by Balaraju Bhukya (20031164).",
+  "clips": {
+    "aerial": {"url": "https://videos.pexels.com/video-files/29719767/12778630_2560_1440_30fps.mp4", "by": "Santhosh Peddi", "page": "https://www.pexels.com/video/aerial-drone-view-of-charminar-hyderabad-29719767/"},
+    "bazaar": {"url": "https://videos.pexels.com/video-files/35678932/15119745_2560_1440_50fps.mp4", "by": "srikanth explore", "page": "https://www.pexels.com/video/bustling-market-scene-in-indian-bazaar-35678932/"},
+    "craft1": {"url": "https://videos.pexels.com/video-files/35755403/15157590_1440_3364_24fps.mp4", "by": "Subham Das", "page": "https://www.pexels.com/video/crafting-traditional-indian-bangles-35755403/"},
+    "craft2": {"url": "https://videos.pexels.com/video-files/35755442/15157585_1440_3364_24fps.mp4", "by": "Subham Das", "page": "https://www.pexels.com/video/traditional-indian-jewelry-crafting-process-35755442/"},
+    "wear":   {"url": "https://videos.pexels.com/video-files/8844352/8844352-uhd_1440_2560_30fps.mp4", "by": "Lara Jameson", "page": "https://www.pexels.com/video/a-person-wearing-bangles-8844352/"},
+    "night":  {"url": "https://videos.pexels.com/video-files/20031164/20031164-uhd_2560_1440_30fps.mp4", "by": "Balaraju Bhukya", "page": "https://www.pexels.com/video/charminar-night-street-hyderabad-20031164/"}
+  },
+  "shots": [
+    {"clip": "aerial", "start": 3, "seconds": 4.2, "eyebrow": "Old City, Hyderabad", "title": "Laad <mark>Bazaar</mark>"},
+    {"clip": "bazaar", "start": 3, "seconds": 3.6, "sub": "A bangle street, right beside the Charminar."},
+    {"clip": "craft1", "start": 0.5, "seconds": 3.6, "sub": "Lac, warmed and shaped by hand."},
+    {"clip": "craft2", "start": 10, "seconds": 3.4, "sub": "One bangle at a time."},
+    {"clip": "wear", "start": 2, "seconds": 3.6, "sub": "GI-tagged since March 2024."},
+    {"clip": "night", "start": 2, "seconds": 4.6, "align": "center", "eyebrow": "Made in", "title": "<mark>Hyderabad</mark>", "size": 120}
+  ]
+}
