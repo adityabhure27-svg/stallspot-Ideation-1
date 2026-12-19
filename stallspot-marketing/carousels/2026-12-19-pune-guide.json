@@ -1,0 +1,193 @@
+{
+  "series": "Pune Market Guide",
+  "series_short": "Market guide",
+  "caption": "What's on in Pune, 19–25 Dec 🗓️\n4 markets, from Bhimthadi Jatra's last weekend to two Christmas Day flea markets. Swipe for details.\nDates as published by organisers.\n\n#punemarkets #punevents #thingstodoinpune #pune #fleamarket #christmasmarket",
+  "source": "Buzz market tracker (Supabase tvzgaauegzwntpvmdhdr, public.buzz_events), queried 19 Dec 2026: India, Pune area, dated events open on any day from 19 Dec 2026 = 4 (Bhimthadi Jatra 16-20 Dec, Christmas Special Exhibition 19-20 Dec, Outlaws Christmas Wonderland 25 Dec, Korean Christmas Flea 25 Dec); 2 of them on 25 Dec. No recurring Pune rows. PULA Bazaar left out: kind 'watch', no dates, venue only 'likely'. Names, venues, dates and entry copied from the rows. Photos: free Unsplash licence, representative only, labelled \"Representative photo\" on each slide (library and photographer kept here, not on the post).",
+  "photos": {
+    "cover": {
+      "id": "photo-1712770932129-dae3379de7dc",
+      "by": "Rishabh Nimje",
+      "page": "https://unsplash.com/photos/syIo2aytrkY"
+    },
+    "wheel": {
+      "id": "photo-1738488640441-0a9542bc1fe4",
+      "by": "Gaurav Yadav",
+      "page": "https://unsplash.com/photos/hdNcxnxyxMo"
+    },
+    "produce": {
+      "id": "photo-1709450516752-ef31c0f0ed62",
+      "by": "Harshal More",
+      "page": "https://unsplash.com/photos/wguVC8oG3qw"
+    },
+    "ornament": {
+      "id": "photo-1772648892987-d61017c13073",
+      "by": "Navya B",
+      "page": "https://unsplash.com/photos/__sG4YQtHtM"
+    },
+    "fair": {
+      "id": "photo-1723140109753-36da47a9ad75",
+      "by": "kshirabdi 32",
+      "page": "https://unsplash.com/photos/9dxlkSREKe8"
+    },
+    "xmas": {
+      "id": "photo-1703435379717-4bf4c31742db",
+      "by": "Alexandra",
+      "page": "https://unsplash.com/photos/bHoF3RP_isc"
+    },
+    "baskets": {
+      "id": "photo-1679958854536-a1bb774ef8ab",
+      "by": "Wan Salahuddin Wan Ismail",
+      "page": "https://unsplash.com/photos/ZZVDfKqkGJ0"
+    }
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "photo": "cover",
+      "dates": "19 – 25 December 2026",
+      "title": "What's on in <mark style=\"white-space:nowrap\">Pune</mark>",
+      "facts": [
+        [
+          "4",
+          "markets, 19–25 Dec"
+        ],
+        [
+          "2",
+          "on Christmas Day"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "photo": "wheel",
+      "kicker": "This week",
+      "title": "4 markets, <mark>one week</mark>",
+      "groups": [
+        {
+          "label": "Sat 19 & Sun 20 Dec",
+          "rows": [
+            [
+              "Bhimthadi Jatra, 20th edition",
+              "Agricultural College Ground, Shivajinagar",
+              "Till 20 Dec"
+            ],
+            [
+              "Christmas Special Exhibition",
+              "Miwa Banquet, Pink City Road, Wakad",
+              "Free"
+            ]
+          ]
+        },
+        {
+          "label": "Christmas Day, Fri 25 Dec",
+          "rows": [
+            [
+              "Outlaws Christmas Wonderland",
+              "Ganga Legends Sports Complex, Bavdhan",
+              "25 Dec"
+            ],
+            [
+              "Korean Christmas Flea",
+              "Mayfield Ivy Garden, Aundh–Baner Link Rd",
+              "25 Dec"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "produce",
+      "tag": "Last weekend",
+      "title": "Bhimthadi Jatra",
+      "sub": "20th edition",
+      "rows": [
+        [
+          "When",
+          "16 – 20 December, ends this Sunday"
+        ],
+        [
+          "Where",
+          "Agricultural College Ground, Shivajinagar"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "ornament",
+      "tag": "This weekend",
+      "title": "Christmas Special Exhibition",
+      "rows": [
+        [
+          "When",
+          "19 – 20 December"
+        ],
+        [
+          "Where",
+          "Miwa Banquet, Pink City Road, Wakad"
+        ],
+        [
+          "Entry",
+          "Free"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "fair",
+      "tag": "Christmas Day",
+      "title": "Outlaws Christmas Wonderland",
+      "sub": "Carnival & flea",
+      "rows": [
+        [
+          "When",
+          "Friday, 25 December"
+        ],
+        [
+          "Where",
+          "Ganga Legends Sports Complex, Sus Rd, Bavdhan"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "xmas",
+      "tag": "Christmas Day",
+      "title": "Korean Christmas Flea",
+      "rows": [
+        [
+          "When",
+          "Friday, 25 December"
+        ],
+        [
+          "Where",
+          "Mayfield Ivy Garden, Aundh–Baner Link Road"
+        ]
+      ]
+    },
+    {
+      "type": "notes",
+      "photo": "baskets",
+      "title": "Good to know",
+      "items": [
+        [
+          "Last call",
+          "Bhimthadi Jatra's 20th edition ends on Sunday, 20 Dec."
+        ],
+        [
+          "Free to walk in",
+          "The Christmas Special Exhibition in Wakad, 19–20 Dec."
+        ],
+        [
+          "Christmas Day double",
+          "Outlaws Christmas Wonderland (Bavdhan) and Korean Christmas Flea (Aundh–Baner) are both on 25 Dec."
+        ],
+        [
+          "Check before you go",
+          "Timings and entry can change. The organiser's page has the latest."
+        ]
+      ],
+      "close": "Save this for the weekend."
+    }
+  ]
+}
