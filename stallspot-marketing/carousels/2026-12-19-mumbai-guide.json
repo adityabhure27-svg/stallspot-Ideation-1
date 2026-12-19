@@ -1,0 +1,228 @@
+{
+  "series": "Mumbai Market Guide",
+  "series_short": "Market guide",
+  "caption": "What's on in Mumbai, 20 Dec – 9 Jan 🗓️\n5 markets across the city and beyond, 4 of them open over the Christmas weekend. Swipe for details.\nDates as published by organisers.\n\n#mumbaimarkets #mumbaievents #thingstodoinmumbai #mumbai #christmasmarket #fleamarket",
+  "source": "Buzz market tracker (Supabase tvzgaauegzwntpvmdhdr, public.buzz_events), queried 19 Dec 2026: India, Mumbai area (Mumbai, Bhiwandi, Karjat). Dated events open on any day 20 Dec 2026 - 9 Jan 2027 = 5 (World of Christmas at Jio World Drive 11-27 Dec, Grand Winter Carnival 23 Dec-1 Jan, Mumbai Christmas Carnival 25-27 Dec, Saltt's Christmas Bazaar 25-27 Dec, Sustainable Fashion & Lifestyle Exhibition 8-9 Jan); open on any day 25-27 Dec = 4. Christmas@The Lane (18-19 Dec) left out: ends before the post goes out. Save the date: Kala Ghoda Arts Festival 2027, 30 Jan-7 Feb. No recurring Mumbai rows. Names, venues, dates and entry copied from the rows. Photos: free Unsplash licence, representative only, labelled \"Representative photo\" on each slide (library and photographer kept here, not on the post).",
+  "photos": {
+    "cover": {
+      "id": "photo-1687931139179-42dfd2101c44",
+      "by": "Purvesh Parmar",
+      "page": "https://unsplash.com/photos/rQBsJ33_ZKY"
+    },
+    "csmt": {
+      "id": "photo-1788358007341-a17836faec4d",
+      "by": "Kruti Mehta",
+      "page": "https://unsplash.com/photos/tFjIRBvxwuw"
+    },
+    "tree": {
+      "id": "photo-1766470656778-21982300bbdd",
+      "by": "Carnet de Voyage d'Alex",
+      "page": "https://unsplash.com/photos/eQ9TslUNuJI"
+    },
+    "crowd": {
+      "id": "photo-1767370568475-6b208ddf01dd",
+      "by": "Sarah",
+      "page": "https://unsplash.com/photos/IiTYvrNcFMo"
+    },
+    "lanterns": {
+      "id": "photo-1543726919-16f6f4adbf64",
+      "by": "Siddhant Ranjan Singh",
+      "page": "https://unsplash.com/photos/eSBRd3-Z5Yo"
+    },
+    "wicker": {
+      "id": "photo-1670171336158-69b76ceb55d0",
+      "by": "Jonny Gios",
+      "page": "https://unsplash.com/photos/ZEIy1sUc-Kc"
+    },
+    "boats": {
+      "id": "photo-1673353348607-ab796515c64c",
+      "by": "Pratik Patil",
+      "page": "https://unsplash.com/photos/7Vp__pcqZz4"
+    }
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "photo": "cover",
+      "dates": "20 Dec 2026 – 9 Jan 2027",
+      "title": "What's on in <mark style=\"white-space:nowrap\">Mumbai</mark>",
+      "facts": [
+        [
+          "5",
+          "markets till 9 Jan"
+        ],
+        [
+          "4",
+          "open 25–27 Dec"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "photo": "boats",
+      "kicker": "Coming up",
+      "title": "5 markets, <mark>3 weeks</mark>",
+      "groups": [
+        {
+          "label": "On now",
+          "rows": [
+            [
+              "World of Christmas at Jio World Drive",
+              "BKC",
+              "Till 27 Dec"
+            ]
+          ]
+        },
+        {
+          "label": "Christmas week",
+          "rows": [
+            [
+              "Grand Winter Carnival",
+              "Outlet Mall of India, Bhiwandi",
+              "23 Dec – 1 Jan"
+            ],
+            [
+              "Mumbai Christmas Carnival",
+              "Central Railway Indoor Sports Hall, Parel",
+              "25–27 Dec"
+            ],
+            [
+              "Saltt's Christmas Bazaar",
+              "Oleander Farms, Karjat",
+              "25–27 Dec"
+            ]
+          ]
+        },
+        {
+          "label": "New year",
+          "rows": [
+            [
+              "Sustainable Fashion & Lifestyle Exhibition",
+              "Valecha Hall, Juhu",
+              "8–9 Jan"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "tree",
+      "tag": "On till 27 Dec",
+      "title": "World of Christmas",
+      "sub": "at Jio World Drive",
+      "rows": [
+        [
+          "When",
+          "11 – 27 December"
+        ],
+        [
+          "Where",
+          "Jio World Drive, BKC"
+        ],
+        [
+          "Entry",
+          "From ₹499 (BookMyShow)"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "crowd",
+      "tag": "From 23 Dec",
+      "title": "Grand Winter Carnival",
+      "sub": "Christmas market",
+      "rows": [
+        [
+          "When",
+          "23 December – 1 January"
+        ],
+        [
+          "Where",
+          "Outlet Mall of India, Bhiwandi, Mumbai–Nashik Hwy"
+        ],
+        [
+          "Entry",
+          "₹499 (BookMyShow)"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "lanterns",
+      "tag": "25 – 27 Dec",
+      "title": "Mumbai Christmas Carnival",
+      "rows": [
+        [
+          "When",
+          "25 – 27 December"
+        ],
+        [
+          "Where",
+          "Central Railway Indoor Sports Hall, Parel"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "wicker",
+      "tag": "25 – 27 Dec",
+      "title": "Saltt's Christmas Bazaar",
+      "rows": [
+        [
+          "When",
+          "25 – 27 December"
+        ],
+        [
+          "Where",
+          "Oleander Farms, Karjat Chowk Road, Vavarle Village, Karjat"
+        ],
+        [
+          "Entry",
+          "From ₹700 (District)"
+        ]
+      ]
+    },
+    {
+      "type": "feature",
+      "photo": "csmt",
+      "tag": "Save the date",
+      "title": "Kala Ghoda Arts Festival",
+      "sub": "2027 edition",
+      "rows": [
+        [
+          "When",
+          "30 January – 7 February 2027"
+        ],
+        [
+          "Where",
+          "Kala Ghoda precinct: Cross Maidan, Horniman Circle, CSMVS and more"
+        ]
+      ]
+    },
+    {
+      "type": "notes",
+      "photo": "crowd",
+      "title": "Good to know",
+      "items": [
+        [
+          "Christmas weekend",
+          "4 markets are open 25–27 Dec: BKC, Bhiwandi, Parel and Karjat."
+        ],
+        [
+          "Free to walk in",
+          "Sustainable Fashion & Lifestyle Exhibition, Valecha Hall, Juhu, 8–9 Jan."
+        ],
+        [
+          "Tickets online",
+          "World of Christmas and Grand Winter Carnival list entry on BookMyShow; Saltt's on District."
+        ],
+        [
+          "Check before you go",
+          "Timings and entry can change. The organiser's page has the latest."
+        ]
+      ],
+      "close": "Save this for the weekend."
+    }
+  ]
+}

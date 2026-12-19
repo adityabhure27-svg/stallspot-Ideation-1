@@ -96,20 +96,20 @@ def cover(spec, s, uri, i, n):
 
 
 def list_(spec, s, uri, i, n):
-    nrows = sum(len(g['rows']) for g in s['groups']); big = nrows <= 4
-    fn, fs, pad = (36, 26, 26) if big else (31, 23, 18)
+    nrows = sum(len(g['rows']) for g in s['groups']); big = nrows <= 5
+    fn, fs, pad = (35, 25, 20) if big else (31, 23, 18)
     groups = ''
     for g in s['groups']:
         rows = ''.join(f'''<div style="display:flex;align-items:center;gap:20px;padding:{pad}px 0;border-top:1px solid rgba(16,23,42,.08)">
   <div style="flex:1"><div class="h" style="font-size:{fn}px;font-weight:700;letter-spacing:-.01em;line-height:1.2">{esc(a)}</div>
   <div style="font-size:{fs}px;color:var(--ink2);margin-top:4px">{esc(b)}</div></div>
   <div style="font-size:{fs}px;font-weight:700;color:var(--redink);white-space:nowrap">{esc(c)}</div></div>''' for a, b, c in g['rows'])
-        groups += f'<div style="margin-top:{36 if big else 28}px"><span class="pill" style="font-size:{22 if big else 20}px;padding:8px 18px;margin-bottom:10px">{esc(g["label"])}</span>{rows}</div>'
-    box = 'top:50%;transform:translateY(-50%)' if big else 'top:160px;bottom:124px'
+        groups += f'<div style="margin-top:{28 if big else 28}px"><span class="pill" style="font-size:{22 if big else 20}px;padding:8px 18px;margin-bottom:10px">{esc(g["label"])}</span>{rows}</div>'
     return f'''<div class="blur" style="background-image:url({uri})"></div><div class="wash"></div>
 {top(spec, s)}
-<div class="glass" style="position:absolute;left:56px;right:56px;{box};padding:44px 44px 36px">
-  <div class="h" style="font-size:{80 if big else 70}px;line-height:1">{s['title']}</div>{groups}</div>
+<div style="position:absolute;left:56px;right:56px;top:168px;bottom:120px;display:flex;flex-direction:column;justify-content:center">
+<div class="glass" style="padding:40px 44px 34px;{'' if big else 'flex:1'}">
+  <div class="h" style="font-size:{76 if big else 70}px;line-height:1">{s['title']}</div>{groups}</div></div>
 {foot(spec, i, n)}'''
 
 
